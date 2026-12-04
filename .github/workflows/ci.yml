@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: ucrt64
+          update: true
+          install: >
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-qt6-svg
+            mingw-w64-ucrt-x86_64-googletest
+            mingw-w64-ucrt-x86_64-cli11
+            git
+
+      - name: Configure (Release)
+        run: cmake --preset windows-release
+
+      - name: Build
+        run: cmake --build build/release --config Release --parallel
+
+      - name: Run core unit tests
+        run: ctest --test-dir build/release --output-on-failure
+
+      - name: Build Qt desktop GUI
+        run: cmake --build build/release --config Release --target hsa-uq-desktop
