@@ -27,9 +27,9 @@ Implemented code is never confused with validated engineering evidence.
 
 ## Pending (not executed)
 
-- **CalculiX FEA integration:** No CalculiX or Gmsh executable detected in the environment. The twelve-run experimental matrix (mesh × weld × method × distance) has not been executed. Mesh study structures exist but all records are `DataOrigin::Synthetic` with `feaExecuted = false`; the report flags them as not executed. No solver results are fabricated.
-- **Gmsh mesh generation:** Scripts not created.
-- **py_fatigue independent comparison:** Not executed (optional research dependency).
+- **CalculiX FEA integration:** CalculiX 2.23 and Gmsh 4.15.2 ARE available. Gmsh `.geo` scripts exist under `fea/geometry/` and generate meshes successfully. CalculiX input decks are generated under `fea/calculix/`. However, the installed Windows `ccx` build crashes (PaStiX solver access violation) on the generated quadratic-hex (C3D20) decks, even for a single-element model, while a minimal hand-written deck runs to completion. Consequently the twelve-run experimental matrix could NOT be executed on this toolchain. Mesh study records remain `DataOrigin::Synthetic` with `feaExecuted = false`; no solver results are fabricated. This is an environment/toolchain limitation, not a missing implementation: the deck generator, mesh generator, and report integration are all in place and ready to run on a toolchain where `ccx` is stable.
+- **Gmsh mesh generation:** Scripts exist under `fea/geometry/` (`gen_geo.py`, `plate.geo`) and generate `.msh` meshes successfully.
+- **py_fatigue independent comparison:** NOT executed. Could not build py_fatigue 3.1.0: it requires Rust/maturin to build from source, and no Rust toolchain or prebuilt wheel exists for Python 3.14 in this environment. Documented as a blocker. A pure-Python reference rainflow counter (thesis four-point convention) is provided under `scripts/python/reference_rainflow.py` for independent cross-validation of the C++ counter.
 - **Direct PDF export:** Not implemented; reports use browser print-to-PDF.
 - **Cross-platform byte-identical determinism:** Not guaranteed (floating-point). Numerical equivalence criterion: same inputs on the same toolchain produce bit-identical outputs; across toolchains, results agree within a verified tolerance (to be quantified).
 

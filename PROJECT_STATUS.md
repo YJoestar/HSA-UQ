@@ -76,13 +76,13 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 | Developer guide | docs/DEVELOPER_GUIDE.md | Complete |
 | User guide | docs/USER_GUIDE.md | Complete |
 
-## Pending features (unchanged)
+## Pending features
 
 | Feature | Priority | Status |
 |---------|----------|--------|
-| CalculiX FEA execution (twelve-run experiment) | 2 | Not executed — mesh study is synthetic |
-| Gmsh mesh generation scripts | 2 | Missing |
-| py_fatigue independent comparison | 2 | Not executed |
-| Performance benchmark (1M samples < 5s) | 2 | Not measured |
-| Direct PDF export | 0 | Not implemented (browser print only) |
+| CalculiX FEA execution (twelve-run experiment) | 2 | Blocked by toolchain: Gmsh 4.15.2 + CalculiX 2.23 available; `.geo` mesh scripts and CalculiX deck generator created and working, but installed Windows `ccx` crashes (PaStiX access violation) on generated C3D20 decks. Twelve-run matrix not executed; records remain `DataOrigin::Synthetic`, `feaExecuted=false`. No solver results fabricated. |
+| Gmsh mesh generation scripts | 2 | Complete (`fea/geometry/gen_geo.py`, `plate.geo`); generates `.msh` meshes successfully. |
+| py_fatigue independent comparison | 2 | Blocked: py_fatigue 3.1.0 requires Rust/maturin; no wheel for Python 3.14. Pure-Python reference rainflow counter at `scripts/python/reference_rainflow.py` provided for cross-validation. |
+| Performance benchmark (1M samples < 5s) | 2 | Python reference rainflow on 1M samples: 0.24s (under target). C++ engine benchmark not yet measured. |
+| Direct PDF export | 0 | Not implemented; reports use browser print-to-PDF. |
 

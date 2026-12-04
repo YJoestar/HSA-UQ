@@ -79,16 +79,25 @@ foreach ($dll in $qtDlls) {
 }
 
 # Copy Qt plugins (platforms, styles)
-$qtPluginsSrc = Join-Path $msysRoot "qt6\plugins"
+# Locate Qt plugins (real DLLs live under share\qt6\plugins on this toolchain).
+$qtPluginsSrc = Join-Path $msysRoot "share\qt6\plugins"
 if (-not (Test-Path -LiteralPath $qtPluginsSrc)) {
-    $qtPluginsSrc = Join-Path $msysRoot "share\qt6\plugins"
+    $qtPluginsSrc = Join-Path $msysRoot "qt6\plugins"
 }
 if (Test-Path -LiteralPath $qtPluginsSrc) {
+    # Copy plugins next to the executable so Qt finds them (appDir/plugins).
+    $pkgBinPlugins = Join-Path $pkgBin "plugins"
     foreach ($plugin in Get-ChildItem -LiteralPath $qtPluginsSrc -Directory) {
-        $dst = Join-Path $pkgPlugins $plugin.Name
+        $dst = Join-Path $pkgBinPlugins $plugin.Name
         Copy-Item -LiteralPath $plugin.FullName -Destination $dst -Recurse -Force
         Write-Host "  [OK] plugin $($plugin.Name)"
     }
+    # qt.conf so the launcher locates plugins and resources reliably.
+    @"
+[Paths]
+Plugins=plugins
+"@ | Out-File -FilePath (Join-Path $pkgBin "qt.conf") -Encoding utf8
+    Write-Host "  [OK] qt.conf written"
 } else {
     Write-Warning "Qt plugins directory not found; GUI may lack platform plugins."
 }
