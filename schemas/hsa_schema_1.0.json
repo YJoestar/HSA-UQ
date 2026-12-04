@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "$id": "https://hsa-uq.local/schemas/hsa_schema_1.0.json",
+  "title": "HSA-UQ Assessment Configuration",
+  "description": "Versioned input configuration for hot-spot stress fatigue assessment (HSA-UQ). Schema version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "provenance",
+    "geometry",
+    "material",
+    "stress_history",
+    "extrapolation",
+    "s_n",
+    "thickness_correction"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0"],
+      "description": "Input schema version. Invalid versions are rejected."
+    },
+    "project": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string" },
+        "assessment_id": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["data_origin", "solver", "solver_version", "stress_recovery", "git_sha"],
+      "properties": {
+        "data_origin": {
+          "type": "string",
+          "enum": ["analytical", "synthetic", "calculix_fea", "independent_benchmark", "experimental"]
+        },
+        "solver": { "type": "string" },
+        "solver_version": { "type": "string" },
+        "stress_recovery": { "type": "string" },
+        "git_sha": { "type": "string" },
+        "source_description": { "type": "string" },
+        "created_utc": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["plate_thickness_mm", "hot_spot_type", "joint_family"],
+      "properties": {
+        "plate_thickness_mm": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Plate thickness in mm"
+        },
+        "hot_spot_type": {
+          "type": "string",
+          "enum": ["a"],
+          "description": "Only IIW type 'a' structural hot spots are supported"
+        },
+        "joint_family": {
+          "type": "string",
+          "enum": ["welded_plate"],
+          "description": "Only welded plate joints are supported"
+        }
+      },
+      "additionalProperties": false
+    },
+    "material": {
+      "type": "object",
+      "required": ["youngs_modulus_GPa", "poisson_ratio"],
+      "properties": {
+        "youngs_modulus_GPa": { "type": "number", "exclusiveMinimum": 0 },
+        "poisson_ratio": { "type": "number", "minimum": -1, "maximum": 0.5 },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "stress_history": {
+      "type": "object",
+      "required": ["file", "time_column", "stress_unit", "columns"],
+      "properties": {
+        "file": { "type": "string" },
+        "time_column": { "type": "string" },
+        "time_unit": { "type": "string", "enum": ["s"] },
+        "stress_unit": { "type": "string", "enum": ["MPa"] },
+        "representation": {
+          "type": "string",
+          "enum": ["sampled", "reversals"],
+          "description": "raw sampled history or already-extracted reversal sequence"
+        },
+        "columns": {
+          "type": "object",
+          "minProperties": 1,
+          "description": "Map of x/t ratio label to CSV column name",
+          "patternProperties": {
+            "^(0\\.4|0\\.9|1\\.0|1\\.4)$": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "extrapolation": {
+      "type": "object",
+      "required": ["method", "reference_distances_ratio"],
+      "properties": {
+        "method": {
+          "type": "string",
+          "enum": ["linear_iiw", "quadratic_iiw", "comparison"]
+        },
+        "reference_distances_ratio": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 1,
+          "description": "Reference distances as ratios of plate thickness (x/t)"
+        },
+        "rainflow_convention": {
+          "type": "string",
+          "enum": ["thesis_four_point", "consecutive_half_cycles"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "s_n": {
+      "type": "object",
+      "required": ["fatigue_class_mpa", "m1", "m2", "N_C", "N_knee", "N_cut", "convention"],
+      "properties": {
+        "fatigue_class_mpa": { "type": "number", "exclusiveMinimum": 0 },
+        "m1": { "type": "number", "exclusiveMinimum": 1 },
+        "m2": { "type": "number", "exclusiveMinimum": 1 },
+        "N_C": { "type": "number", "exclusiveMinimum": 0 },
+        "N_knee": { "type": "number", "exclusiveMinimum": 0 },
+        "N_cut": { "type": "number", "exclusiveMinimum": 0 },
+        "convention": { "type": "string", "enum": ["CA", "VA"] }
+      },
+      "additionalProperties": false
+    },
+    "thickness_correction": {
+      "type": "object",
+      "required": ["t_ref_mm", "n_t"],
+      "properties": {
+        "t_ref_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "n_t": { "type": "number", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "robustness": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "samples_per_axis": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string" },
+        "intervals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["ratio", "nominal", "lower", "upper"],
+            "properties": {
+              "ratio": { "type": "number", "exclusiveMinimum": 0 },
+              "nominal": { "type": "number", "exclusiveMinimum": 0 },
+              "lower": { "type": "number", "exclusiveMinimum": 0 },
+              "upper": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
