@@ -6,7 +6,7 @@ A reproducible C++20 computational framework and Qt 6 desktop application for st
 
 **Research title:** Numerical Sensitivity and Uncertainty Propagation in Finite-Element-Based Hot-Spot Stress Fatigue Assessment of Welded Structures.
 
-**Primary specification:** `TheseHCQ.pdf` (the accompanying research thesis).
+**Primary specification:** `thesis_preview.pdf` (the accompanying research thesis).
 
 **Target users:** civil and structural engineers, university professors, and engineering researchers. The application prioritises usability, clarity, scientific credibility and traceability.
 
@@ -48,7 +48,7 @@ HSA-UQ/
   CMakeLists.txt            CMake build (C++20)
   CMakePresets.json         Configure/build presets
   PROJECT_STATUS.md         Feature, build, test and FEA status
-  TheseHCQ.pdf              Research thesis (source of truth)
+  thesis_preview.pdf              Research thesis (source of truth)
   include/hsa/              Public C++ headers (domain layer, no Qt)
   src/                      Domain, application, infrastructure, GUI, CLI, reporting
   tests/unit/               GoogleTest verification suite (52 tests)
@@ -157,4 +157,4 @@ See `LICENSE`.
 
 ## Citation
 
-If you use HSA-UQ in research, cite the accompanying thesis `TheseHCQ.pdf` and note the schema version (`1.0`) and the documented rainflow convention.
+If you use HSA-UQ in research, cite the accompanying thesis `thesis_preview.pdf` and note the schema version (`1.0`) and the documented rainflow convention.

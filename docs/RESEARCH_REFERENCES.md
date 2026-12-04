@@ -4,7 +4,7 @@ Sources consulted during implementation, with access dates. No citations are inv
 
 ## Primary specification
 
-- Research thesis `TheseHCQ.pdf` (Hot-Spot Analysis with Uncertainty Quantification). Primary research specification. Chapters 4–11 and Appendices A–C used as the source of truth for formulas, methodology and acceptance criteria. Accessed 2026-12-04 (local file).
+- Research thesis `thesis_preview.pdf` (Hot-Spot Analysis with Uncertainty Quantification). Primary research specification. Chapters 4–11 and Appendices A–C used as the source of truth for formulas, methodology and acceptance criteria. Accessed 2026-12-04 (local file).
 
 ## Standards and methodology (referenced, not reproduced)
 

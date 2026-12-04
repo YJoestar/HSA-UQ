@@ -1,7 +1,7 @@
 # HSA-UQ — Thesis Traceability Matrix
 
 Maps each research objective, functional requirement and acceptance criterion from
-`TheseHCQ.pdf` to its implementation component and its test.
+`thesis_preview.pdf` to its implementation component and its test.
 
 Legend:
 - [C] component implemented

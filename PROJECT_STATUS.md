@@ -9,7 +9,7 @@ Generated from the working tree. This file is updated after every meaningful mil
 - **Language standard:** C++20
 - **Schema version:** 1.0
 - **Research title:** Numerical Sensitivity and Uncertainty Propagation in Finite-Element-Based Hot-Spot Stress Fatigue Assessment of Welded Structures
-- **Primary research source:** `TheseHCQ.pdf` (thesis)
+- **Primary research source:** `thesis_preview.pdf` (thesis)
 
 ## Build status
 
