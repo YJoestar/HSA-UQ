@@ -105,28 +105,36 @@ Plugins=plugins
 # Copy resources
 $resSrc = Join-Path $root "resources"
 if (Test-Path -LiteralPath $resSrc) {
-    Copy-Item -LiteralPath $resSrc -Destination $pkgResources -Recurse -Force
+    foreach ($item in Get-ChildItem -LiteralPath $resSrc -Force) {
+        Copy-Item -LiteralPath $item.FullName -Destination $pkgResources -Recurse -Force
+    }
     Write-Host "Copied resources."
 }
 
 # Copy examples
 $exSrc = Join-Path $root "examples"
 if (Test-Path -LiteralPath $exSrc) {
-    Copy-Item -LiteralPath $exSrc -Destination $pkgExamples -Recurse -Force
+    foreach ($item in Get-ChildItem -LiteralPath $exSrc -Force) {
+        Copy-Item -LiteralPath $item.FullName -Destination $pkgExamples -Recurse -Force
+    }
     Write-Host "Copied examples."
 }
 
 # Copy datasets
 $dsSrc = Join-Path $root "datasets"
 if (Test-Path -LiteralPath $dsSrc) {
-    Copy-Item -LiteralPath $dsSrc -Destination $pkgDatasets -Recurse -Force
+    foreach ($item in Get-ChildItem -LiteralPath $dsSrc -Force) {
+        Copy-Item -LiteralPath $item.FullName -Destination $pkgDatasets -Recurse -Force
+    }
     Write-Host "Copied datasets."
 }
 
 # Copy schemas
 $scSrc = Join-Path $root "schemas"
 if (Test-Path -LiteralPath $scSrc) {
-    Copy-Item -LiteralPath $scSrc -Destination $pkgSchemas -Recurse -Force
+    foreach ($item in Get-ChildItem -LiteralPath $scSrc -Force) {
+        Copy-Item -LiteralPath $item.FullName -Destination $pkgSchemas -Recurse -Force
+    }
     Write-Host "Copied schemas."
 }
 
@@ -135,7 +143,8 @@ $reportOut = Join-Path $pkgReports "demo-001"
 if (Test-Path -LiteralPath $cliExe) {
     $plotlySrc = Join-Path $pkgResources "web\plotly.min.js"
     if (Test-Path -LiteralPath $plotlySrc) {
-        & $cliExe "examples/demo/assessment.json" --out $reportOut --plotly $plotlySrc
+        $demoConfig = Join-Path $pkgExamples "demo\assessment.json"
+        & $cliExe run $demoConfig --out $reportOut --plotly $plotlySrc
         if ($LASTEXITCODE -eq 0) {
             Write-Host "Generated example HTML report at $reportOut"
         } else {

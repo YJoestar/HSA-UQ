@@ -6,6 +6,8 @@
 class QPushButton;
 class QStackedWidget;
 class QWidget;
+class QLineEdit;
+class QListWidget;
 
 namespace hsa::gui {
 
@@ -31,12 +33,19 @@ private:
     void openProjectDialog();
     void saveProjectDialog();
     void showAbout();
+    void toggleTheme();
+    void showCommandPalette();
+    QWidget* createTopToolbar();
+    void toggleSidebar();
 
     ProjectModel* model_{nullptr};
     QStackedWidget* stack_{nullptr};
     QWidget* content_{nullptr};
     QVector<PageWidget*> pages_;
     QVector<QPushButton*> navButtons_;
+    QWidget* sidebar_{nullptr};
+    QWidget* topToolbar_{nullptr};
+    bool sidebarCollapsed_{false};
 };
 
 } // namespace hsa::gui

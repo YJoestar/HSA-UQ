@@ -4,6 +4,7 @@
 
 #include <QApplication>
 #include <QIcon>
+#include <QSettings>
 
 int main(int argc, char* argv[]) {
     QApplication application(argc, argv);
@@ -12,9 +13,15 @@ int main(int argc, char* argv[]) {
         QStringLiteral("HSA-UQ - Hot-Spot Analysis with Uncertainty Quantification"));
     QApplication::setOrganizationName(QStringLiteral("HSA-UQ Project"));
     QApplication::setApplicationVersion(QString::fromLatin1(hsa::kApplicationVersion));
-    QApplication::setWindowIcon(QIcon(QStringLiteral(":/resources/icons/hsa-uq.svg")));
+    QApplication::setWindowIcon(QIcon(QStringLiteral(":/resources/branding/app-icon.svg")));
     application.setFont(hsa::gui::baseFont(10, false));
-    application.setStyleSheet(hsa::gui::styleSheet());
+    QSettings settings;
+    const bool dark = settings.value(QStringLiteral("appearance/theme"),
+                                      QStringLiteral("light")).toString() ==
+                      QStringLiteral("dark");
+    hsa::gui::setTheme(dark ? hsa::gui::ThemeMode::Dark
+                            : hsa::gui::ThemeMode::Light);
+    application.setStyleSheet(hsa::gui::styleSheet(hsa::gui::currentTheme()));
 
     hsa::gui::MainWindow window;
     window.show();

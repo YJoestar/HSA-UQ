@@ -41,6 +41,7 @@
 #include <QTime>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QSettings>
 
 #include <algorithm>
 #include <cmath>
@@ -2702,6 +2703,20 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
                      QStringLiteral("info"));
     root->addWidget(header);
 
+    auto* appearance = new SectionPanel(
+        QStringLiteral("Appearance and language"),
+        QStringLiteral("Presentation preferences are separate from engineering values"));
+    auto* appearanceForm = makeForm();
+    themeSelector_ = new QComboBox;
+    themeSelector_->addItems({QStringLiteral("Light"), QStringLiteral("Dark")});
+    languageSelector_ = new QComboBox;
+    languageSelector_->addItems({QStringLiteral("English"),
+                                 QStringLiteral("French — translation pending")});
+    appearanceForm->addRow(QStringLiteral("Theme"), themeSelector_);
+    appearanceForm->addRow(QStringLiteral("Language"), languageSelector_);
+    appearance->body()->addLayout(appearanceForm);
+    root->addWidget(appearance);
+
     auto* paths = new SectionPanel(
         QStringLiteral("Paths"),
         QStringLiteral("Default report location and application data"));
@@ -2779,12 +2794,27 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
         QDesktopServices::openUrl(
             QUrl::fromLocalFile(model_->applicationDataDirectory()));
     });
+    connect(themeSelector_, &QComboBox::currentTextChanged, this, [](const QString& text) {
+        setTheme(text == QStringLiteral("Dark") ? ThemeMode::Dark : ThemeMode::Light);
+        qApp->setStyleSheet(hsa::gui::styleSheet(hsa::gui::currentTheme()));
+    });
+    connect(languageSelector_, &QComboBox::currentTextChanged, this, [](const QString&) {
+        QSettings settings;
+        settings.setValue(QStringLiteral("appearance/language"), QStringLiteral("en"));
+    });
     connect(model_, &ProjectModel::projectReset, this, [this] { refresh(); });
 
     refresh();
 }
 
 void SettingsPage::refresh() {
+    QSettings settings;
+    const QString theme = settings.value(QStringLiteral("appearance/theme"),
+                                         QStringLiteral("light")).toString();
+    if (themeSelector_) themeSelector_->setCurrentIndex(theme == QStringLiteral("dark") ? 1 : 0);
+    const QString language = settings.value(QStringLiteral("appearance/language"),
+                                            QStringLiteral("en")).toString();
+    if (languageSelector_) languageSelector_->setCurrentIndex(language == QStringLiteral("fr") ? 1 : 0);
     reportDirectory_->setText(model_->defaultReportDirectory());
     dataDirectory_->setText(model_->applicationDataDirectory());
     const QString plotly = model_->bundledPlotlyPath();

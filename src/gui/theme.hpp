@@ -6,6 +6,11 @@
 
 namespace hsa::gui {
 
+enum class ThemeMode {
+    Light,
+    Dark,
+};
+
 struct Palette {
     QColor ink{0x1c, 0x2a, 0x3a};
     QColor muted{0x5b, 0x6b, 0x7c};
@@ -23,6 +28,9 @@ struct Palette {
 
 const Palette& palette();
 QString styleSheet();
+QString styleSheet(ThemeMode mode);
+ThemeMode currentTheme();
+void setTheme(ThemeMode mode);
 QFont baseFont(int pointSize = 10, bool bold = false);
 
 } // namespace hsa::gui

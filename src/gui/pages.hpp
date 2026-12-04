@@ -12,6 +12,7 @@ class QLineEdit;
 class QPlainTextEdit;
 class QPushButton;
 class QSpinBox;
+class QComboBox;
 class QTableWidget;
 class QTabWidget;
 class QVBoxLayout;
@@ -278,6 +279,8 @@ private:
     QLineEdit* reportDirectory_{nullptr};
     QLabel* dataDirectory_{nullptr};
     QLabel* plotlyStatus_{nullptr};
+    QComboBox* themeSelector_{nullptr};
+    QComboBox* languageSelector_{nullptr};
 };
 
 } // namespace hsa::gui

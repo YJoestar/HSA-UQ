@@ -76,6 +76,15 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 | Developer guide | docs/DEVELOPER_GUIDE.md | Complete |
 | User guide | docs/USER_GUIDE.md | Complete |
 
+## UI/UX milestone
+
+- Original HSA-UQ SVG symbol, lockup, app icon and splash assets implemented.
+- Collapsible navigation, contextual top toolbar and `Ctrl+K` command palette implemented.
+- Light and dark native Qt themes implemented and verified through live window captures.
+- Settings exposes appearance and records an honest French-translation pending status.
+- Live screenshots: `docs/ui/screenshots/hsa-uq-light-window.png` and `docs/ui/screenshots/hsa-uq-dark-window.png`.
+- Remaining UI work: complete French source localization, wizard-focused project tabs and automated visual interaction checks.
+
 ## Pending features
 
 | Feature | Priority | Status |

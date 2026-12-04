@@ -23,6 +23,12 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QVBoxLayout>
+#include <QApplication>
+#include <QDialog>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QShortcut>
+#include <QSettings>
 
 #include <array>
 
@@ -78,14 +84,22 @@ MainWindow::~MainWindow() = default;
 
 void MainWindow::buildUi() {
     setWindowTitle(
-        QStringLiteral("HSA-UQ - Hot-Spot Analysis with Uncertainty Quantification"));
-    setWindowIcon(QIcon(QStringLiteral(":/resources/icons/hsa-uq.svg")));
+        QStringLiteral("HSA-UQ — Hot-Spot Analysis with Uncertainty Quantification"));
+    setWindowIcon(QIcon(QStringLiteral(":/resources/branding/app-icon.svg")));
     resize(1460, 940);
     setMinimumSize(1120, 720);
 
     content_ = new QWidget(this);
     content_->setObjectName(QStringLiteral("contentArea"));
-    auto* layout = new QHBoxLayout(content_);
+    auto* rootLayout = new QVBoxLayout(content_);
+    rootLayout->setContentsMargins(0, 0, 0, 0);
+    rootLayout->setSpacing(0);
+
+    topToolbar_ = createTopToolbar();
+    rootLayout->addWidget(topToolbar_);
+
+    auto* workspace = new QWidget(content_);
+    auto* layout = new QHBoxLayout(workspace);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
 
@@ -93,11 +107,17 @@ void MainWindow::buildUi() {
     stack_->setObjectName(QStringLiteral("contentArea"));
     createPages();
 
-    layout->addWidget(createSidebar());
+    sidebar_ = createSidebar();
+    layout->addWidget(sidebar_);
     layout->addWidget(stack_, 1);
+    rootLayout->addWidget(workspace, 1);
     setCentralWidget(content_);
 
     statusBar()->setSizeGripEnabled(true);
+    auto* commandShortcut = new QShortcut(
+        QKeySequence(QStringLiteral("Ctrl+K")), this);
+    connect(commandShortcut, &QShortcut::activated, this,
+            &MainWindow::showCommandPalette);
 }
 
 void MainWindow::createPages() {
@@ -154,7 +174,7 @@ QWidget* MainWindow::createSidebar() {
     brandRow->setContentsMargins(16, 0, 16, 0);
     brandRow->setSpacing(10);
     auto* logo = new QLabel(sidebar);
-    const QIcon icon(QStringLiteral(":/resources/icons/hsa-uq.svg"));
+    const QIcon icon(QStringLiteral(":/resources/branding/symbol.svg"));
     if (!icon.isNull()) {
         logo->setPixmap(icon.pixmap(36, 36));
     }
@@ -209,6 +229,138 @@ QWidget* MainWindow::createSidebar() {
     version->setContentsMargins(18, 8, 12, 0);
     layout->addWidget(version);
     return sidebar;
+}
+
+QWidget* MainWindow::createTopToolbar() {
+    auto* toolbar = new QFrame(this);
+    toolbar->setObjectName(QStringLiteral("topToolbar"));
+    toolbar->setFixedHeight(52);
+    auto* layout = new QHBoxLayout(toolbar);
+    layout->setContentsMargins(12, 6, 12, 6);
+    layout->setSpacing(8);
+
+    auto* collapse = new QPushButton(QStringLiteral("☰"), toolbar);
+    collapse->setToolTip(QStringLiteral("Collapse navigation"));
+    collapse->setFixedWidth(38);
+    collapse->setAccessibleName(QStringLiteral("Collapse navigation"));
+    layout->addWidget(collapse);
+    connect(collapse, &QPushButton::clicked, this, &MainWindow::toggleSidebar);
+
+    auto* breadcrumb = new QLabel(QStringLiteral("WORKSPACE  /  Overview"), toolbar);
+    breadcrumb->setObjectName(QStringLiteral("toolbarBreadcrumb"));
+    layout->addWidget(breadcrumb, 1);
+
+    auto* search = new QPushButton(QStringLiteral("Search or command  Ctrl+K"), toolbar);
+    search->setObjectName(QStringLiteral("toolbarSearch"));
+    search->setMinimumWidth(220);
+    search->setCursor(Qt::PointingHandCursor);
+    layout->addWidget(search);
+    connect(search, &QPushButton::clicked, this, &MainWindow::showCommandPalette);
+
+    auto* theme = new QPushButton(
+        currentTheme() == ThemeMode::Dark ? QStringLiteral("Light") : QStringLiteral("Dark"),
+        toolbar);
+    theme->setObjectName(QStringLiteral("toolbarTheme"));
+    theme->setAccessibleName(QStringLiteral("Toggle application theme"));
+    layout->addWidget(theme);
+    connect(theme, &QPushButton::clicked, this, [this, theme] {
+        toggleTheme();
+        theme->setText(currentTheme() == ThemeMode::Dark
+                           ? QStringLiteral("Light")
+                           : QStringLiteral("Dark"));
+    });
+
+    return toolbar;
+}
+
+void MainWindow::toggleSidebar() {
+    sidebarCollapsed_ = !sidebarCollapsed_;
+    if (sidebar_) sidebar_->setFixedWidth(sidebarCollapsed_ ? 72 : 252);
+    if (sidebarCollapsed_) {
+        for (auto* button : navButtons_) button->setText(QString());
+    } else {
+        for (int index = 0; index < navButtons_.size(); ++index) {
+            navButtons_[index]->setText(
+                QString::fromLatin1(kPageDefinitions[index].title));
+        }
+    }
+}
+
+void MainWindow::toggleTheme() {
+    const ThemeMode next = currentTheme() == ThemeMode::Light
+                               ? ThemeMode::Dark
+                               : ThemeMode::Light;
+    setTheme(next);
+    qApp->setStyleSheet(hsa::gui::styleSheet(next));
+    for (auto* page : pages_) page->refresh();
+}
+
+void MainWindow::showCommandPalette() {
+    QDialog dialog(this);
+    dialog.setWindowTitle(QStringLiteral("HSA-UQ Commands"));
+    dialog.resize(620, 420);
+    auto* layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(12, 12, 12, 12);
+    layout->setSpacing(8);
+    auto* search = new QLineEdit(&dialog);
+    search->setPlaceholderText(QStringLiteral("Find a page or command"));
+    search->setClearButtonEnabled(true);
+    layout->addWidget(search);
+    auto* list = new QListWidget(&dialog);
+    list->setObjectName(QStringLiteral("commandPalette"));
+    layout->addWidget(list, 1);
+
+    struct Entry {
+        QString title;
+        QString kind;
+        int page;
+    };
+    QVector<Entry> entries;
+    for (int index = 0; index < static_cast<int>(kPageDefinitions.size()); ++index) {
+        entries.push_back({QString::fromLatin1(kPageDefinitions[index].title),
+                           QStringLiteral("Page"), index});
+    }
+    entries.push_back({QStringLiteral("Toggle light/dark theme"),
+                       QStringLiteral("Command"), -1});
+    entries.push_back({QStringLiteral("Open project"),
+                       QStringLiteral("Command"), -2});
+    entries.push_back({QStringLiteral("Save project"),
+                       QStringLiteral("Command"), -3});
+    entries.push_back({QStringLiteral("About HSA-UQ"),
+                       QStringLiteral("Command"), -4});
+
+    auto refreshList = [&]() {
+        list->clear();
+        const QString query = search->text().trimmed().toLower();
+        for (const auto& entry : entries) {
+            if (!query.isEmpty() &&
+                !entry.title.toLower().contains(query) &&
+                !entry.kind.toLower().contains(query)) continue;
+            auto* item = new QListWidgetItem(
+                QStringLiteral("%1    %2").arg(entry.title, entry.kind), list);
+            item->setData(Qt::UserRole, entry.page);
+        }
+        if (list->count() > 0) list->setCurrentRow(0);
+    };
+    refreshList();
+
+    connect(search, &QLineEdit::textChanged, &dialog, [&](const QString&) { refreshList(); });
+    connect(search, &QLineEdit::returnPressed, &dialog, [&] {
+        if (list->currentItem()) list->setCurrentRow(list->currentRow());
+        dialog.accept();
+    });
+    connect(list, &QListWidget::itemActivated, &dialog,
+            [&](QListWidgetItem* item) {
+                const int action = item->data(Qt::UserRole).toInt();
+                if (action >= 0) navigateTo(action);
+                else if (action == -1) toggleTheme();
+                else if (action == -2) openProjectDialog();
+                else if (action == -3) saveProjectDialog();
+                else if (action == -4) showAbout();
+                dialog.accept();
+            });
+    search->setFocus();
+    dialog.exec();
 }
 
 void MainWindow::buildMenus() {

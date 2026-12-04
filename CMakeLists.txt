@@ -89,6 +89,12 @@ if(HSA_UQ_BUILD_GUI)
             resources/web/plotly.min.js
             resources/web/PLOTLY_LICENSE.txt
             resources/icons/hsa-uq.svg
+            resources/branding/app-icon.svg
+            resources/branding/symbol.svg
+            resources/branding/logo.svg
+            resources/branding/logo-light.svg
+            resources/branding/logo-dark.svg
+            resources/branding/splash.svg
             resources/demo/demo_stress_history.csv
     )
     target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg)
