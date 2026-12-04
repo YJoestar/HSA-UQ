@@ -1,0 +1,43 @@
+@'
+# Build directories
+build/
+out/
+bin/
+obj/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+Testing/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# CMake
+CMakeUserPresets.json
+
+# Compiled files
+*.exe
+*.dll
+*.lib
+*.obj
+*.o
+*.a
+*.pdb
+
+# Python
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+
+# Temporary files
+*.tmp
+*.log
+*.bak
+
+# OS
+Thumbs.db
+.DS_Store
+'@ | Set-Content -Encoding utf8 .gitignore

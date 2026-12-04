@@ -1,0 +1,1828 @@
+Engineering Research Thesis — Cycle Préparatoire Intégré 2 — ISIMM
+République Tunisienne
+Ministère de l’Enseignement Supérieur et de la Recherche Scientifique
+Université de Monastir
+Institut Supérieur d’Informatique et de Mathématiques de
+Monastir (ISIMM)
+Cycle Préparatoire Intégré — Deuxième Année
+Numerical Sensitivity and Uncertainty Propagation in
+Finite-Element-Based Hot-Spot Stress Fatigue
+Assessment of Welded Structures
+A Reproducible C++20 Computational Framework with Veriﬁcation and
+Benchmark Protocol
+Software: HSA-UQ — Hot-Spot Analysis with Uncertainty Quantiﬁcation
+Présenté par : Ben Othman Youssef
+Encadré par : Sakka Rouis Achraf
+Établissement : ISIMM, Université de Monastir
+Département : Cycle Préparatoire Intégré — 2
+Année universitaire : 2025–2026
+This document is a research and engineering thesis foundation. It is not a certiﬁed design package,
+does not replace commercial fatigue-design software, and does not constitute a substitute for
+qualiﬁed engineering judgement. Numerical results, unless explicitly executed and archived, are
+reported as pending.
+
+Abstract
+Welded structures are fatigue-critical because weld toes concentrate cyclic stress. The IIW
+structural hot-spot stress approach is a codiﬁed engineering method for assessing fatigue at
+weld toes without modelling the local notch. It extrapolates surface stresses from prescribed
+reference distances behind the weld toe. Reasonable numerical choices—mesh density, weld
+representation, element formulation, stress-recovery convention, and extrapolation method—can
+inﬂuence the computed hot-spot stress and the resulting Palmgren–Miner damage. This thesis
+develops the design of HSA-UQ, a reproducible C++20 computational framework that accepts
+spatially resolved surface-stress histories, performs IIW type “a” hot-spot stress extrapolation,
+ASTM E1049-85(2023) rainﬂow cycle counting, IIW fatigue-class S-N evaluation, and Palmgren–
+Miner damage accumulation. The thesis deﬁnes a formal, versioned input schema; speciﬁes
+exact mathematical extrapolation coeﬃcients and the relationship to rounded normative values;
+parameterises the S-N curve to distinguish constant-amplitude from variable-amplitude branches;
+parameterises the IIW thickness correction; and speciﬁes a veriﬁcation-and-validation protocol
+that separates algorithm veriﬁcation from physical validation. The uncertainty treatment is
+deliberately restricted to deterministic parameter sensitivity and a methodological robustness
+study of extrapolation-distance choice, explicitly distinguished from physical uncertainty. A
+reproducible benchmark corpus is speciﬁed in four categories: analytical veriﬁcation, independent
+algorithmic comparison, an open-source ﬁnite-element mesh study, and experimental validation
+(deferred). No experimental fatigue result, numerical FEA output, or software performance claim
+is fabricated. The thesis is written to be accessible to a software-engineering audience while
+preserving the engineering rigour expected of a civil-engineering research document.
+Keywords: structural hot-spot stress; welded joints; fatigue assessment; IIW 2024; ASTM E1049;
+rainﬂow counting; Palmgren–Miner damage; S-N curve; thickness correction; sensitivity analysis;
+interval robustness; C++20; reproducibility.
+i
+
+Résumé
+Les structures soudées sont critiques vis-à-vis de la fatigue, car les pieds de soudure concentrent
+les contraintes cycliques. La méthode de la contrainte structurale au point chaud de l’IIW est une
+méthode d’ingénierie codiﬁée qui permet d’évaluer la fatigue au pied de soudure sans modéliser
+l’entaille locale. Elle extrapole les contraintes de surface à partir de distances de référence prescrites
+derrière le pied de soudure. Des choix numériques raisonnables—densité de maillage, représentation
+de la soudure, formulation des éléments, convention de récupération des contraintes, méthode
+d’extrapolation—peuvent inﬂuencer la contrainte au point chaud calculée et l’endommagement
+de Palmgren–Miner qui en résulte. Cette thèse développe la conception de HSA-UQ, un cadre
+de calcul reproductible en C++20 qui accepte des historiques de contrainte de surface résolus
+spatialement, eﬀectue l’extrapolation de contrainte au point chaud de type « a » selon l’IIW, le
+comptage de cycles rainﬂow selon l’ASTM E1049-85(2023), l’évaluation des courbes S-N par classe
+de fatigue de l’IIW, et l’accumulation de dommage de Palmgren–Miner. La thèse déﬁnit un schéma
+d’entrée formel et versionné, spéciﬁe les coeﬃcients exacts d’extrapolation mathématique et leur
+relation avec les valeurs normatives arrondies, paramètre la courbe S-N pour distinguer les branches
+à amplitude constante et à amplitude variable, paramètre la correction d’épaisseur de l’IIW, et
+spéciﬁe un protocole de vériﬁcation et de validation qui sépare la vériﬁcation algorithmique de
+la validation physique. Le traitement de l’incertitude est volontairement restreint à une analyse
+de sensibilité paramétrique déterministe et à une étude de robustesse méthodologique du choix
+de la distance d’extrapolation, explicitement distinguée de l’incertitude physique. Un corpus de
+référence reproductible est spéciﬁé en quatre catégories : vériﬁcation analytique, comparaison
+algorithmique indépendante, étude de maillage par éléments ﬁnis open source, et validation
+expérimentale (reportée). Aucun résultat expérimental de fatigue, aucune sortie numérique d’EF
+et aucune performance logicielle ne sont fabriqués.
+Mots-clés : contrainte structurale au point chaud; joints soudés; évaluation de la fatigue;
+IIW 2024; ASTM E1049; comptage rainﬂow; règle de Palmgren–Miner; courbe S-N; correction
+d’épaisseur; analyse de sensibilité; robustesse par intervalles; C++20; reproductibilité.
+ii
+
+Acknowledgements
+The author thanks his supervisor, Mr. Sakka Rouis Achraf, for guidance on the research direction,
+and the teaching staﬀ of the Cycle Préparatoire Intégré at ISIMM for their support throughout
+the project.
+Contents
+Abstract i
+Résumé ii
+Acknowledgements iii
+Nomenclature iv
+Acronyms and Abbreviations v
+1 General Introduction 1
+1.1 Engineering Context . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+1.2 The Fatigue Problem in Welded Structures . . . . . . . . . . . . . . . . . . . . . . 1
+1.3 Why Numerical and Methodological Sensitivity Matters . . . . . . . . . . . . . . . 3
+1.4 Research Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+1.5 Research Questions and Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+1.6 Scope and Delineation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+1.7 Originality and Contribution . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+1.8 Thesis Organisation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+2 Scientiﬁc and Engineering Foundations 7
+2.1 Welded-Joint Fatigue Assessment Approaches . . . . . . . . . . . . . . . . . . . . . 7
+2.2 Structural Hot-Spot Stress: Deﬁnition and Extrapolation . . . . . . . . . . . . . . 7
+2.3 Mesh Sensitivity and Numerical Discretisation . . . . . . . . . . . . . . . . . . . . . 8
+2.4 Membrane and Bending Stress . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+2.5 Rainﬂow Cycle Counting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+2.6 S-N Curves and Damage Accumulation . . . . . . . . . . . . . . . . . . . . . . . . . 10
+2.7 Taxonomy of Uncertainty . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+iii
+
+Contents iv
+3 Literature Review and Research Gap 13
+3.1 Established Knowledge . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+3.2 Mesh and Modelling Sensitivity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+3.3 Existing Software and Tools . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 13
+3.4 Uncertainty in Fatigue Assessment . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+3.5 Research Gap . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+4 Standards and Engineering Methodology 15
+4.1 Relevant Standards . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+4.2 Selection of the Primary Methodology . . . . . . . . . . . . . . . . . . . . . . . . . 15
+4.3 Supported Joint Family and Stress Deﬁnition . . . . . . . . . . . . . . . . . . . . . 16
+4.4 Cycle Counting and Fatigue Curve . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+4.5 Boundaries of Implementation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+5 Mathematical Formulation 18
+5.1 Stress Deﬁnitions and Fatigue Cycle Parameters . . . . . . . . . . . . . . . . . . . 18
+5.2 Exact and Normative Extrapolation Coeﬃcients . . . . . . . . . . . . . . . . . . . 18
+5.2.1 Linear extrapolation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+5.2.2 Quadratic extrapolation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+5.3 Application of Extrapolation to Stress Histories . . . . . . . . . . . . . . . . . . . . 20
+5.4 Rainﬂow Cycle Counting . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+5.5 S-N Curve with Explicit CA/VA Branching . . . . . . . . . . . . . . . . . . . . . . 21
+5.6 Thickness Correction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+5.7 Palmgren–Miner Damage . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+5.8 Methodological Robustness Study of Reference Distances . . . . . . . . . . . . . . 22
+5.9 Numerical Considerations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+6 Research Methodology and Experimental Design 24
+6.1 Research Design Overview . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+6.2 Experimental Factors . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+6.3 Finite-Element Study Protocol . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24
+6.4 Benchmark Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+6.5 Threats to Validity . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 26
+7 Software Requirements and System Architecture 27
+7.1 Purpose and System Boundary . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+7.2 Functional Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+7.3 Non-Functional Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+7.4 Input Data Contract . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 29
+7.5 Architecture and Dependency Direction . . . . . . . . . . . . . . . . . . . . . . . . 30
+7.6 Data Flow and Error Handling . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30
+8 C++20 Implementation Design 32
+8.1 Implementation Strategy . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+8.2 Core Domain Types . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+8.3 Component Responsibilities . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 33
+8.4 Determinism and Auditability . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+8.5 Error Model . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+9 Veriﬁcation and Validation Protocol 35
+9.1 Veriﬁcation Versus Validation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+9.2 Analytical Veriﬁcation Cases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+9.3 Extrapolation Unit Tests . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+9.4 Rainﬂow Veriﬁcation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+9.5 Benchmark Acceptance Rules . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+9.6 Limitations of the Evidence . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+10 Evaluation Plan and Results Status 37
+10.1 Status of the Evaluation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+10.2 Planned Evaluation Metrics . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+10.3 Results Table Templates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+10.4 Interpretation Rules . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+11 Project Management, Risks and Reproducibility 39
+11.1 Development Phases . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+11.2 Risk Register . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+11.3 Reproducibility Package . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+11.4 Research Ethics and Engineering Responsibility . . . . . . . . . . . . . . . . . . . . 40
+12 Conclusion and Perspectives 41
+12.1 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+12.2 Perspectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+A Worked Rainﬂow Example 43
+B Analytical Extrapolation Checks 45
+C Reproducibility Checklist 46
+List of Figures
+1.1 Industrial contexts where welded-joint fatigue matters. . . . . . . . . . . . . . . . . 1
+1.2 Anatomy of a ﬁllet-welded plate joint. . . . . . . . . . . . . . . . . . . . . . . . . . 2
+1.3 Conceptual sequence of fatigue crack initiation at a weld toe. . . . . . . . . . . . . 2
+1.4 Four fatigue assessment approaches. . . . . . . . . . . . . . . . . . . . . . . . . . . 3
+v
+
+2.1 Structural hot-spot stress: joint and stress distribution. . . . . . . . . . . . . . . . 8
+2.2 Type “a” and type “b” hot spots. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+2.3 Finite-element mesh at three levels of reﬁnement. . . . . . . . . . . . . . . . . . . . 8
+2.4 Membrane and bending stress components. . . . . . . . . . . . . . . . . . . . . . . 9
+2.5 Rainﬂow counting: from stress signal to cycle histogram. . . . . . . . . . . . . . . . 9
+2.6 IIW FAT 90 S-N curve with CA and VA branches. . . . . . . . . . . . . . . . . . . 10
+2.7 Palmgren–Miner damage accumulation. . . . . . . . . . . . . . . . . . . . . . . . . 11
+2.8 Taxonomy of uncertainty in hot-spot fatigue assessment. . . . . . . . . . . . . . . . 11
+4.1 Standards mapped to the computational pipeline. . . . . . . . . . . . . . . . . . . . 16
+4.2 IIW type “a” extrapolation reference points. . . . . . . . . . . . . . . . . . . . . . . 17
+4.3 IIW thickness correction concept. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+5.1 Linear extrapolation as a weighted combination. . . . . . . . . . . . . . . . . . . . 19
+5.2 Linear versus quadratic extrapolation. . . . . . . . . . . . . . . . . . . . . . . . . . 20
+5.3 Conceptual robustness band for extrapolation distance. . . . . . . . . . . . . . . . 22
+6.1 Research workﬂow from physical plate to interpretation. . . . . . . . . . . . . . . . 24
+6.2 Experimental factor matrix. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+6.3 Benchmark categories and evidence levels. . . . . . . . . . . . . . . . . . . . . . . . 25
+7.1 HSA-UQ system boundary and data ﬂow. . . . . . . . . . . . . . . . . . . . . . . . 27
+7.2 Layered architecture of HSA-UQ. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 30
+9.1 Veriﬁcation and validation are distinct evidence paths. . . . . . . . . . . . . . . . . 35
+List of Tables
+4.1 Relevant standards and their hot-spot provisions. . . . . . . . . . . . . . . . . . . . 15
+7.1 Functional requirements. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 28
+9.1 Analytical veriﬁcation cases. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+10.1 Mesh-sensitivity results template. . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+10.2 Extrapolation-method comparison template. . . . . . . . . . . . . . . . . . . . . . . 38
+11.1 Risk register. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+vi
+
+Nomenclature
+Symbol Meaning
+σHS Structural hot-spot stress normal to the weld toe
+σ0.4t,σ 0.9t,σ 1.0t,σ 1.4t Surface stresses at reference distances from the weld toe
+t Plate thickness
+tref Reference thickness for the IIW thickness correction
+nt IIW thickness-correction exponent
+σmax,σ min Maximum and minimum stress of a cycle
+∆σ Stress range, ∆σ =σmax−σmin
+σa Stress amplitude,σa = ∆σ/2
+σm Mean stress,σm = (σmax +σmin)/2
+∆σHS Structural hot-spot stress range
+FAT Fatigue class: characteristic stress range at2× 106 cycles
+m1 Primary inverse slope of the S-N curve
+m2 Secondary (post-knee) inverse slope
+Nknee Knee point of the S-N curve
+Ncut Cut-oﬀ life for CA loading
+N(∆σ) Cycles to failure at stress range∆σ
+ni Applied cycles at leveli
+Ni Cycles to failure at leveli
+D Palmgren–Miner cumulative damage,D =∑ini/Ni
+Dcrit Conventionally 1.0; a design index, not a physical threshold
+θ A parameter of the assessment (e.g. an extrapolation distance)
+θL,θ U Lower and upper bounds of a robustness interval
+I An interval box
+wi Extrapolation weight for reference pointi
+E Young’s modulus
+ν Poisson’s ratio
+h Characteristic ﬁnite-element size
+R Stress ratio,R =σmin/σmax
+vii
+
+Acronyms and Abbreviations
+Acronym Expansion
+HSA-UQ Hot-Spot Analysis with Uncertainty Quantiﬁcation
+IIW International Institute of Welding
+DNV Det Norske Veritas
+ASTM American Society for Testing and Materials
+CA Constant amplitude
+VA Variable amplitude
+CAFL Constant-amplitude fatigue limit
+FAT Fatigue class designation
+FE Finite element
+FEA Finite-element analysis
+HAZ Heat-aﬀected zone
+HS Hot spot
+HSS Hot-spot stress
+CSV Comma-separated values
+JSON JavaScript Object Notation
+CLI Command-line interface
+SHA Secure Hash Algorithm
+UQ Uncertainty quantiﬁcation
+TDD Test-driven development
+CI Continuous integration
+GCI Grid Convergence Index
+viii
+
+Chapter 1
+General Introduction
+1.1 Engineering Context
+Welded connections are ubiquitous in bridges, oﬀshore platforms, pressure vessels, rail vehicles,
+cranes and heavy machinery. They are also among the most fatigue-critical details in those
+structures because a welded joint is not a homogeneous continuum. It contains a weld toe, a weld
+root, a heat-aﬀected zone, residual stresses and geometric discontinuities. Under cyclic loading,
+fatigue cracks frequently initiate at the weld toe, where the structural stress is elevated by the
+global geometry of the joint and the local notch stress is strongly inﬂuenced by the weld proﬁle
+[1, 2].
+(a) Bridge (b) Oﬀshore platform
+(c) Pressure vessel
+(d) Crane
+Figure 1.1. Industrial contexts where welded-joint fatigue matters: (a) bridges, (b) oﬀshore platforms,
+(c) pressure vessels, (d) cranes.Conceptual illustration.
+Fatigue assessment of welded joints is therefore a chain of modelling decisions: the choice of
+stress approach, the construction of the ﬁnite-element model, the selection of element type and
+mesh density, the extraction of stresses at prescribed locations, the extrapolation of those stresses
+to the weld toe, the counting of variable-amplitude cycles, the selection of an S-N curve, and the
+accumulation of damage [3, 4]. Each link introduces assumptions and numerical approximations.
+The engineering question is not whether these assumptions exist, but whether their consequences
+are small enough to be neglected in a given design decision.
+1.2 The Fatigue Problem in Welded Structures
+Fatigue is a progressive degradation process caused by repeated or ﬂuctuating stress. In welded
+joints, the fatigue life is often dominated by crack initiation and early growth at the weld toe,
+where stress concentration and weld-toe geometry interact [5]. Figure 1.2 shows the anatomy of a
+typical ﬁllet-welded joint.
+1
+
+1.2. The Fatigue Problem in Welded Structures 2
+weld toe
+weld toe
+HAZ
+t
+t
+cyclic load
+weld root
+Figure 1.2. Anatomy of a ﬁllet-welded plate joint: base plates, weld bead, weld toe, weld root and
+heat-aﬀected zone. The hot-spot stress approach applies when the crack initiates at the weld toe.Conceptual
+illustration.
+Dual perspective
+Physical engineering perspective.A welded joint joins two steel plates through a weld.
+The weld toe is the geometric transition between the weld bead and the base plate. Under
+repeated loading, the abrupt change of section at the weld toe concentrates the structural
+stress, and this concentration is where fatigue cracks most often initiate.
+Computational perspective.A ﬁnite-element model represents the plate and the weld as
+discretised geometry. From the model, stress histories are extracted at nodes or integration
+points near the weld toe. These histories are the input to the hot-spot extrapolation
+procedure implemented in HSA-UQ.
+The fatigue strength of a welded detail is conventionally expressed by an S-N curve relating
+stress range to cycles to failure, and for variable-amplitude loading, cycle counting transforms a
+stress history into a set of ranges and counts that are combined by a damage-accumulation rule
+[6, 7]. Figure 1.3 outlines the physical sequence of crack initiation at the weld toe.
+(1)
+unloaded
+(2)
+cyclic load
+(3)
+concentration
+(4)
+initiation
+(5)
+propagation
+Figure 1.3. Conceptual sequence of fatigue-crack initiation and early propagation at a weld toe: (1) un-
+loaded; (2) cyclic loading; (3) stress concentration at the toe; (4) crack initiation; (5) early propagation.
+Conceptual illustration — not a simulated failure result.
+The structural hot-spot stress approach occupies an intermediate position between the nominal-
+stress and local notch-stress approaches. It captures the stress-raising eﬀect of the joint geometry
+without requiring a detailed model of the weld-toe radius. The hot-spot stress includes membrane
+and shell-bending stresses but excludes the non-linear local notch stress [3]. It is obtained by
+extrapolating surface stresses from reference points behind the weld toe to the toe itself. The
+method is codiﬁed in the IIW recommendations [4, 3] and in DNV-RP-C203 [8]. Figure 1.4
+compares the four main fatigue assessment approaches.
+
+1.3. Why Numerical and Methodological Sensitivity Matters 3
+Nominal
+detail-speciﬁc
+S-N curve
+σnom
+Hot-spot
+structural stress
+extrapolated to toe
+σHS
+Eﬀective notch
+ﬁctitious notch
+radius, local peak
+σnotch
+Fracture mechanics
+crack-growth
+integration
+a(N)
+modelled detail
+Figure 1.4. Four fatigue assessment approaches compared by the amount of local geometry they model.
+Conceptual illustration. HSA-UQ implements the structural hot-spot approach only.
+1.3 Why Numerical and Methodological Sensitivity Matters
+The hot-spot stress is not measured directly; it is produced by a numerical procedure. Stresses are
+sampled at locations that depend on the plate thickness and are combined by an extrapolation rule.
+The result depends on the ﬁnite-element discretisation, on the element type and stress-recovery
+procedure, on the alignment of the coordinate system with the weld toe, and on the extrapolation
+distances. Recent computational studies have reported that weld geometry representation can
+inﬂuence the extracted hot-spot stress more than mesh density, and that mesh reﬁnement can
+produce non-monotonic hot-spot stress versus mesh size in some geometries. These observations
+mean that a single mesh-density label is not a quantitative uncertainty model and that a three-level
+reﬁnement study cannot presume monotonic convergence.
+A second source of variability is methodological. The IIW recommendations provide alternative
+extrapolation procedures for type “a” hot spots. DNV-RP-C203 uses a diﬀerent reference-point
+convention. An engineer who follows one code rather than another may obtain a diﬀerent fatigue
+life for the same physical detail. This reﬂects the diﬀerent calibration of the codes, but the
+magnitude of the diﬀerence should be understood.
+A third source is the stress history itself. Rainﬂow cycle counting is a non-linear, non-smooth
+transformation of the stress history, and it does not commute with interval or probabilistic
+propagation. Small changes in the stress history can change the set of counted cycles, not merely
+the damage value associated with a ﬁxed cycle set [10, 6].
+1.4 Research Motivation
+The motivation for this thesis is the gap between the maturity of hot-spot stress methods and
+the limited reproducibility of their numerical implementation. The IIW and DNV documents
+deﬁne the engineering procedure but do not provide a reference software implementation, a
+benchmark corpus, or a formal treatment of numerical sensitivity. Commercial fatigue packages
+implement hot-spot methods, but their internal algorithms and veriﬁcation evidence are not fully
+public. Open-source tools such aspy_fatigue provide cycle counting and S-N calculations but
+do not provide an end-to-end hot-spot stress engine with extrapolation, sensitivity analysis and
+benchmark execution [12].
+This thesis addresses that gap by designing HSA-UQ, a reproducible computational framework
+that implements the IIW type “a” hot-spot procedure, ASTM rainﬂow counting, S-N evaluation
+
+1.5. Research Questions and Objectives 4
+and Palmgren–Miner damage, and that allows selected numerical and methodological sensitivities
+to be quantiﬁed. The framework is not a replacement for commercial software; it is an inspectable,
+reproducible and testable research artefact.
+1.5 Research Questions and Objectives
+The central research question is:
+How sensitive are the IIW type “a” structural hot-spot stress and the resulting Palmgren–
+Miner damage estimate to the choice of extrapolation methodology and ﬁnite-element
+modelling convention (mesh density, weld representation, stress-recovery convention),
+for a controlled welded-plate geometry, and can a reproducible C++20 framework
+quantify these sensitivities with a documented veriﬁcation protocol?
+Supporting research questions:
+RQ1. How does the extrapolated hot-spot stress vary between the IIW linear (0.4t–1.0t) and
+quadratic (0.4t–0.9t–1.4t) procedures when applied to the same surface-stress ﬁeld?
+RQ2. How does the hot-spot stress and the corresponding Miner damage vary across a controlled
+family of ﬁnite-element meshes, and is the observed convergence monotonic?
+RQ3. What is the inﬂuence of weld-geometry representation (with or without weld ﬁllet) on the
+extracted surface stresses at the IIW reference points?
+RQ4. Under a methodological robustness study in which the reference distances are perturbed
+within a speciﬁed interval, how wide is the resulting band of extrapolated hot-spot stress
+and of Palmgren–Miner damage, and does this band enclose the sampled realisations?
+RQ5. Does the C++20 implementation reproduce analytical extrapolation results, the ASTM
+reference rainﬂow example, and an independent cycle-counting implementation within
+documented numerical tolerances?
+The research objectives are:
+O1. Deﬁne a formal, unit-aware, versioned input schema containing the spatial stress information
+required by the IIW type “a” extrapolation.
+O2. Specify and implement the IIW type “a” linear and quadratic extrapolation procedures with
+exact rational coeﬃcients, distinguishing them from the rounded normative values of the IIW
+third edition.
+O3. Specify and implement ASTM E1049-85(2023) rainﬂow counting with an explicit, documented
+convention.
+O4. Specify and implement the IIW fatigue-class S-N curve with explicit CA/VA branching and
+parameterised thickness correction.
+
+1.6. Scope and Delineation 5
+O5. Construct a reproducible benchmark corpus (Type A analytical, Type B independent algo-
+rithmic, Type C open-source FEA).
+O6. Characterise extrapolation-method, mesh-density and reference-distance sensitivity for a
+controlled welded-plate family.
+O7. Verify the implementation against analytical and independent references and document the
+limits of the veriﬁcation evidence.
+O8. Assess, honestly, whether the resulting framework provides a scientiﬁc or engineering contri-
+bution beyond a straightforward implementation of established algorithms.
+1.6 Scope and Delineation
+The initial scope is deliberately narrow. HSA-UQ does not solve ﬁnite-element models. It does not
+import general-purpose FEA result ﬁles. It does not implement multiaxial critical-plane fatigue,
+eﬀective notch stress, weld-root assessment, or universal structural-code support. It supports one
+joint family (welded plate with a type “a” hot spot), IIW linear extrapolation from0.4t and 1.0t,
+IIW quadratic extrapolation from0.4t, 0.9t and 1.4t, ASTM E1049-85(2023) rainﬂow counting,
+IIW hot-spot S-N evaluation with parameterised CA/VA branches and thickness correction, and
+Palmgren–Miner damage. Extensions to other joint families, other codes and other fatigue methods
+are explicitly deferred.
+1.7 Originality and Contribution
+The thesis does not claim that hot-spot stress analysis, rainﬂow counting, S-N curves or Miner’s
+rule are new. Those methods are established. The contribution is the combination of:
+• a reproducible benchmark corpuswith explicit provenance and veriﬁcation categories;
+• an empirical characterisation of extrapolation-method, mesh-density and reference-
+distance sensitivity for a controlled welded-plate family;
+• a documented methodological robustness study(not a physical uncertainty model)
+that states its assumptions explicitly;
+• an auditable C++20 implementationwith unit-aware input validation, deterministic
+execution contract, and separated deterministic/volatile audit records;
+• a veriﬁcation-and-validation protocolthat separates algorithmic correctness from phys-
+ical predictive accuracy.
+This is an engineering and empirical contribution. It is not a new mathematical theory of
+fatigue, and no algorithmic or mathematical novelty is claimed.
+
+1.8. Thesis Organisation 6
+1.8 Thesis Organisation
+Chapter 2 introduces the scientiﬁc and engineering foundations. Chapter 3 reviews the literature
+and identiﬁes the research gap. Chapter 4 analyses the relevant standards and selects the primary
+methodology. Chapter 5 develops the corrected mathematical formulation. Chapter 6 deﬁnes the
+research methodology and experimental design. Chapter 7 speciﬁes the software requirements
+and architecture. Chapter 8 documents the C++ implementation design. Chapter 9 deﬁnes the
+veriﬁcation and validation protocol. Chapter 10 speciﬁes the planned experimental evaluation.
+Chapter 11 presents the roadmap, risks and deployment. Chapter 12 concludes and identiﬁes
+perspectives.
+
+Chapter 2
+Scientiﬁc and Engineering Foundations
+2.1 Welded-Joint Fatigue Assessment Approaches
+Fatigue assessment of welded joints falls into four families: nominal stress, structural hot-spot
+stress, eﬀective notch stress, and fracture mechanics [2, 1]. Figure 1.4 (in Chapter 1) compares
+them.
+Dual perspective
+Physical engineering perspective.The four methods diﬀer in how much of the local
+geometry they model. Nominal stress treats the joint as a black box classiﬁed by an S-N
+curve. Hot-spot stress includes the global joint geometry but not the local weld-toe notch.
+Eﬀective notch stress models the weld toe with a ﬁctitious radius. Fracture mechanics
+models the actual crack.
+Computational perspective. The choice of approach determines the input the software
+needs. Nominal stress requires only a stress value. Hot-spot stress requires surface stresses
+at prescribed reference points. Eﬀective notch stress requires a reﬁned notch-region mesh.
+Fracture mechanics requires crack-geometry and stress-intensity-factor computations.
+The structural hot-spot stress approach uses a stress that includes the structural stress
+concentration of the joint but excludes the local notch stress at the weld toe. It is intended for
+cases where the crack initiates at the weld toe and where the joint geometry is too complex for a
+nominal-stress classiﬁcation [3]. The eﬀective notch stress approach models the weld toe with a
+ﬁctitious radius and computes a local elastic notch stress; it is numerically more demanding [1].
+Fracture-mechanics approaches model crack growth explicitly and require initial ﬂaw information;
+they are complementary but outside the present scope.
+2.2 Structural Hot-Spot Stress: Deﬁnition and Extrapolation
+The structural hot-spot stress is the structural stress at the weld toe, obtained by extrapolating
+surface stresses from reference points behind the toe. Extrapolation excludes the non-linear stress
+peak caused by the local weld-toe notch while retaining the structural stress concentration caused
+by the joint geometry [3].
+The IIW recommendations distinguish between type “a” and type “b” hot spots, shown in
+Figure 2.2.
+Type “a” hot spots occur on a plate surface at the weld toe, and the extrapolation distances
+are deﬁned relative to the plate thickness. Type “b” hot spots occur at the end of a weld on a
+7
+
+2.3. Mesh Sensitivity and Numerical Discretisation 8
+toe, x = 0
+reference distances 0.4t,..., 1.4t
+t
+(a) joint cross-section
+x/t
+σ
+σHS
+local notch peak
+structural
+surface
+(b) stress vs. distance
+Figure 2.1. Structural hot-spot stress: (a) welded-joint cross-section with reference distances behind
+the toe; (b) surface-stress distribution showing the local notch peak and the structural stress level. The
+hot-spot stressσHS is the extrapolated structural value at the toe, not the local notch peak.Conceptual
+illustration.
+type “a”
+(a) type “a” — plate surface
+t
+type “b”(b) type “b” — plate edge
+t
+Figure 2.2. Type “a” hot spots occur on a plate surface at the weld toe, with thickness-relative reference
+distances. Type “b” hot spots occur at the end of a weld on a plate edge, with ﬁxed reference distances.
+HSA-UQ supports type “a” only.Conceptual illustration.
+plate edge, and the extrapolation distances are ﬁxed [3, 4]. The present thesis addresses type “a”
+hot spots only.
+2.3 Mesh Sensitivity and Numerical Discretisation
+The hot-spot stress is sensitive to the ﬁnite-element mesh because the stress gradient near the
+weld toe is steep. Figure 2.3 illustrates how the same welded plate is discretised at three levels of
+reﬁnement.
+(a) coarse (b) reﬁned
+weld toe
+(c) local reﬁnement
+Figure 2.3. Finite-element mesh at three levels of reﬁnement. A mesh is a numerical discretisation of
+a continuous physical domain. Local reﬁnement near the weld toe increases the resolution of the stress
+gradient, but reﬁnement does not automatically guarantee monotonic convergence.Conceptual illustration.
+If the elements are too large, the stress at the reference points may not resolve the structural
+gradient. If the elements are too small, the local notch stress may pollute the extrapolation and
+computational cost increases. The IIW recommendations provide guidance on element size and
+mesh reﬁnement [3, 4], but the recommended values are not universal, and published studies
+report non-monotonic convergence of hot-spot stress with mesh density for some geometries.
+A mesh-reﬁnement study must therefore be designed to detect non-monotonicity rather than
+presuppose monotonic convergence.
+
+2.4. Membrane and Bending Stress 9
+Dual perspective
+Physical engineering perspective. The real structure is continuous. Stresses vary
+smoothly across the weld toe.
+Computational perspective. The ﬁnite-element method represents the continuous
+domain as a ﬁnite number of discrete elements. Between nodes, stresses are interpolated
+from element shape functions. The distance between nodes is the characteristic element
+size h. The IIW recommends reference-point distances of0.4t and 1.0t precisely because
+the corresponding ﬁnite-element discretisation must resolve the stress at those points.
+2.4 Membrane and Bending Stress
+Thestructuralhot-spotstressisdecomposedintoamembranecomponentandabendingcomponent.
+Figure 2.4 explains these components, which are fundamental to why the hot-spot approach
+captures structural eﬀects without the local notch.
+(a) membrane
+uniform through thickness
+t
+(b) bending
+linear gradient
+(c) surface stress
+membrane + bending
+Figure 2.4. Membrane and bending stress components of the structural hot-spot stress. The membrane
+component is uniform through thickness; the bending component is a linear gradient. Their sum produces
+the surface stress at the reference points.Conceptual illustration.
+2.5 Rainﬂow Cycle Counting
+Rainﬂow counting is a family of standard methods for reducing a variable-amplitude stress history
+to a set of closed cycles and residual half-cycles. ASTM E1049-85(2023) is a compilation of
+acceptable cycle-counting methods—level-crossing, peak, simple-range, range-pair and rainﬂow
+counting—and the standard explicitly does not mandate a single method; the choice of method and
+implementation details remain the responsibility of the analyst [6]. The rainﬂow algorithm is based
+on the idea of rotating the stress history by90◦ and allowing “rain” to ﬂow down the resulting
+peaks and valleys, counting cycles when the ﬂow meets a larger excursion. The three-point and
+four-point algorithms are common implementations [10]. Figure 2.5 illustrates the process.
+t
+σ
+(1) stress signal
+t
+σ
+(2) reversals
+n
+∆σ
+(3) cycle histogram
+Figure 2.5. Rainﬂow cycle counting: (1) original stress signal, (2) reversal extraction, (3) resulting cycle
+histogram of ranges and counts.Conceptual illustration — implementation convention is documented in
+Chapter 5.
+
+2.6. S-N Curves and Damage Accumulation 10
+The result of rainﬂow counting is a histogram of stress ranges and mean stresses, together
+with the number of cycles at each level. This histogram is combined with an S-N curve to
+compute damage. Rainﬂow counting is deterministic for a given stress history, but it is non-linear
+and non-smooth: small perturbations of the input can change the cycle decomposition. This
+property is important for uncertainty analysis because interval or probabilistic methods that
+assume smoothness may not be valid.
+2.6 S-N Curves and Damage Accumulation
+The S-N curve relates the stress range to the number of cycles to failure. For welded joints, the
+IIW recommendations deﬁne fatigue classes whose value equals the characteristic stress range at
+2× 106 cycles [4, 3]. For the hot-spot stress in steel, the reference curve is FAT 90 for normal
+stress.
+104 105 106 107 108 109
+10
+20
+30
+40
+60
+80
+100
+150
+200
+300
+Cycles to failure,N
+Stress range, ∆σ (MPa)
+CA branch (m1 = 3)
+CA fatigue limit
+VA branch (m2 = 5)
+FAT 90 at2 × 106
+Knee at 107
+Figure 2.6. IIW FAT 90 hot-spot S-N curve with the constant-amplitude (CA) and variable-amplitude
+(VA) branches. Primary slopem1 = 3; VA post-knee slopem2 = 5. Illustrative curve using documented
+IIW parameters; not a result plot.
+For constant-amplitude (CA) loading, the primary slope is typicallym1 = 3 up to a knee point
+at Nknee = 107 cycles, with a constant-amplitude fatigue limit beyond which the curve is treated
+as horizontal for design purposes up to a cut-oﬀ life. For variable-amplitude (VA) loading, damage
+accumulation over the post-knee branch requires a shallower curve than the CA horizontal limit;
+the IIW recommendations specify a post-knee slope ofm2 = 2m1− 1, i.e.m2 = 5 for m1 = 3.
+The choice between CA and VA branches is a release-blocking implementation decision because
+applying the CA branch to VA Miner damage is inconsistent with the recommendations [4].
+Palmgren–Miner linear damage accumulation sums the damage contributed by each stress
+range. Figure 2.7 illustrates the process.
+D =
+k∑
+i=1
+ni
+Ni
+, (2.1)
+
+2.7. Taxonomy of Uncertainty 11
+(a) cycle counts
+∆σi ni
+80 1000
+60 500
+40 200
+(b) contributions
+Di
+ni/Ni
+ni/Ni
+ni/Ni
+(c) sum
+D
+Figure 2.7. Palmgren–Miner damage accumulation: each cycle-range bin contributesni/Ni, and the total
+damage is their sum.Illustrative example — values are hypothetical.
+whereni is the number of applied cycles at stress-range leveli andNi is the corresponding fatigue
+life. Failure is conventionally assumed whenD = 1, although Miner’s rule is approximate and can
+be non-conservative for certain load sequences [7, 11]. The damage is a codiﬁed design index, not
+a prediction of physical failure.
+2.7 Taxonomy of Uncertainty
+Uncertainty in a hot-spot fatigue assessment arises from several distinguishable sources. Figure 2.8
+illustrates the taxonomy adopted in this thesis.
+Numerical
+Investigated
+mesh, element type,
+stress recovery, precision
+Methodological
+Investigated
+extrapolation, ref-
+erence distances,
+S-N curve choice
+Physical
+Out of scope
+loads, material, geometry,
+residual stress
+Model form
+Discussed only
+boundary conditions,
+linear elasticity, damage model
+Figure 2.8. Taxonomy of uncertainty in hot-spot fatigue assessment. HSA-UQ investigates numerical and
+methodological uncertainty (top row); physical variability and model-form uncertainty (bottom row) are
+outside the current scope.Conceptual illustration.
+A. Numerical uncertaintyarises from the discretisation of a continuous problem: mesh
+density, element formulation, spatial interpolation of stresses from integration points, numerical
+precision and solver convergence.
+B. Methodological uncertainty arises from choices within the engineering procedure:
+which extrapolation method, which reference distances, which stress-extraction convention, which
+cycle-counting convention, which S-N curve, and which thickness-correction rule.
+C. Physical variabilityarises from the physical system: loading, material properties, geom-
+etry, weld characteristics and residual stresses.
+D. Model-form uncertaintyarises from the simpliﬁed physical model: boundary-condition
+representation, linear-elastic idealisation, and limitations of the fatigue-damage model itself.
+The present thesis addresses category A (numerical) and category B (methodological) as its
+
+2.7. Taxonomy of Uncertainty 12
+primary object of study. Category C is addressed only in the sense that stress histories are treated
+as given inputs; no attempt is made to model physical load variability. Category D is discussed
+qualitatively and is not quantiﬁed. The thesis explicitly states these boundaries and does not
+claim that its numerical sensitivities represent physical uncertainty.
+
+Chapter 3
+Literature Review and Research Gap
+3.1 Established Knowledge
+The hot-spot stress method, its extrapolation rules, its reference distances, the rainﬂow counting
+methods, the S-N curve formalism, and Palmgren–Miner damage accumulation are all well
+established in the literature and in standards. The IIW recommendations provide the current
+authoritative treatment [4, 3]. DNV-RP-C203 provides a parallel treatment for oﬀshore structures
+[8]. ASTM E1049-85(2023) provides cycle-counting conventions [6], and Downing and Socie
+provided the standard exposition of rainﬂow algorithms [10]. Miner’s rule and its limitations are
+classical [7, 11].
+3.2 Mesh and Modelling Sensitivity
+Published computational studies report that hot-spot stress results depend on modelling assump-
+tions. Weld-geometry representation has been reported to inﬂuence the extracted hot-spot stress
+more than mesh density in some studies, while mesh reﬁnement can produce non-monotonic
+hot-spot stress versus mesh size in others. These results establish that (i) a single mesh-reﬁnement
+sequence is not suﬃcient to characterise numerical uncertainty and (ii) the weld-geometry repre-
+sentation must be treated as a modelling factor rather than as a ﬁxed background assumption.
+3.3 Existing Software and Tools
+Commercial fatigue packages—fe-safe, nCode DesignLife , FEMFAT, and general-purpose FEA
+fatigue modules—provide hot-spot stress workﬂows, cycle counting, S-N curves and damage
+accumulation. Their documentation conﬁrms support for structural hot-spot methods and for
+various codes, but their internal algorithms and veriﬁcation evidence are not fully public [13, 14, 15].
+These tools are industrial and typically integrated with proprietary FEA solvers.
+Open-source tools exist but are narrower.py_fatigue provides cycle counting, S-N curves,
+damage accumulation and crack-growth calculations in Python, with an implementation of the
+ASTM E1049-85 rainﬂow method [12]. It is a valuable reference for algorithmic comparison but
+does not provide an end-to-end hot-spot stress engine with extrapolation and sensitivity analysis.
+No open-source tool was found that combines IIW hot-spot extrapolation, ASTM rainﬂow, IIW
+S-N evaluation, methodological robustness analysis and a reproducible benchmark corpus in a
+single auditable C++ framework.
+13
+
+3.4. Uncertainty in Fatigue Assessment 14
+3.4 Uncertainty in Fatigue Assessment
+Uncertainty analysis of fatigue has received substantial attention, with probabilistic and interval
+approaches both represented in the literature. Probabilistic methods require distributional
+assumptions whose justiﬁcation is often limited by available data. Interval methods can provide
+bounds without distributional assumptions but may produce conservative results when the
+response is non-monotonic. A recent critical review emphasises the need to distinguish aleatory
+from epistemic sources and warns against over-conﬁdent probabilistic modelling in the presence of
+sparse data [17]. The present thesis adopts the methodological conclusion that where only bounds
+or plausible ranges are available, an interval-based robustness study is the defensible treatment;
+probabilistic claims require calibrated data that are not available in the present study.
+3.5 Research Gap
+The gap is not the absence of hot-spot theory. It is the absence of a reproducible, auditable, and
+openlyspeciﬁednumericalimplementationthat(i)appliestheIIWtype“a”hot-spotprocedurewith
+an explicit input contract; (ii) separates methodological from numerical sensitivity; (iii) provides
+a documented veriﬁcation and benchmark corpus; and (iv) explicitly distinguishes deterministic
+sensitivity from physical uncertainty. HSA-UQ is designed to close this speciﬁc gap.
+
+Chapter 4
+Standards and Engineering Methodology
+4.1 Relevant Standards
+The fatigue assessment of welded joints is governed by a family of standards and recommended
+practices that overlap but are not interchangeable. Table 4.1 summarises the provisions that
+are most relevant to the present work. The IIW recommendations [4, 3] are the only documents
+that provide a complete and explicit hot-spot procedure, including prescribed reference distances,
+extrapolation coeﬃcients, an S-N curve family labelled by fatigue class, and a thickness correction
+rule. The DNV recommended practice [8] provides a parallel treatment for oﬀshore structures;
+its hot-spot reference distances for tubular joints diﬀer from the IIW plate conventions and its
+S-N curves are calibrated to oﬀshore data. Eurocode 3 [9] adopts a nominal-stress approach with
+detail categories rather than a hot-spot procedure, so its provisions cannot be applied directly to
+the present geometry without a reinterpretation of the detail class. The ASTM standard [6] is not
+a fatigue-assessment standard at all; it is a compilation of cycle-counting conventions and is cited
+here because it provides the normative rainﬂow procedure used by HSA-UQ.
+Table 4.1.Comparison of relevant standards and their hot-spot provisions. The IIW 2024 recommendation
+is the only document that combines an explicit type “a” procedure, closed-form extrapolation coeﬃcients,
+an S-N curve family and a thickness correction rule in a single normative source.
+Document Hot-spot provisions Reference distances Extrapolation
+IIW 2024 [4] Full type “a”/“b” procedure;
+FAT-class S-N curves;
+thickness correction for
+t> 25mm
+0.4t, 0.9t, 1.0t, 1.4t Linear (0.4t–1.0t) and
+quadratic (0.4t–0.9t–1.4t)
+DNV-RP-C203 [8] Hot-spot procedure for
+tubular and plated joints;
+DNV S-N curves
+Tubular- and
+plate-speciﬁc
+Linear and quadratic;
+additional tubular
+conventions
+Eurocode 3 [9] Nominal-stress detail
+categories; no hot-spot
+procedure
+Not applicable Not applicable
+ASTM
+E1049-85(2023) [6]
+Cycle-counting only; no S-N
+evaluation
+Not applicable Not applicable
+4.2 Selection of the Primary Methodology
+HSA-UQ adopts the IIW 2024 hot-spot procedure as its primary methodology for three reasons.
+First, it is the only codiﬁed procedure that provides an exact closed-form extrapolation rule at
+the reference distances 0.4t, 0.9t, 1.0t and 1.4t. Second, its S-N curve family is indexed by a
+15
+
+4.3. Supported Joint Family and Stress Deﬁnition 16
+IIW 2024
+§2–3
+ASTM E1049-85
+IIW 2024
+§4–5
+IIW 2024
+§6
+Extrapolation
+Rainﬂow counting
+S-N evaluation
+Miner damage
+σHS history
+Cycle histogram
+N(∆σ)
+TotalD
+Figure 4.1. Standards mapped to the HSA-UQ computational pipeline. The IIW 2024 recommendation
+supplies the extrapolation, S-N and damage procedures; ASTM E1049-85 supplies the cycle-counting
+convention. Conceptual illustration.
+single characteristic stress range at2× 106 cycles, which is a natural design parameter for a
+general-purpose computational framework. Third, its thickness-correction rule fort> 25mm can
+be parameterised directly in software.
+The DNV-RP-C203 procedure is retained as analternative methodological convention in the
+robustness study (Section 5.8). Its reference distances are not used in the baseline conﬁguration, but
+the framework supports them as conﬁguration parameters. The ASTM E1049-85(2023) standard
+is retained as the cycle-counting convention because it is the only internationally recognised
+normative source that explicitly enumerates and documents acceptable algorithms.
+Dual perspective
+Physical engineering perspective.The choice of standard is not merely a formatting
+decision. Each standard embodies a calibration against a particular experimental database.
+The IIW curves are calibrated to plate-joint data across a wide range oftand weld geometries;
+the DNV curves are calibrated to oﬀshore tubulars. Mixing the IIW extrapolation with
+the DNV S-N curve would be engineering-legitimate only if the analyst can justify the
+composition.
+Computational perspective. The standard chosen determines the software’s contract.
+IIW parameters are exposed as conﬁguration values, not hard-coded constants. A user who
+wishes to apply DNV conventions must change the extrapolation distances, the S-N curve
+parameters and the thickness correction independently, and the software must record every
+such change in the audit log.
+4.3 Supported Joint Family and Stress Deﬁnition
+The supported joint family is thewelded plate with a type “a” hot spot. This is the canonical test
+conﬁguration for the hot-spot approach and the only conﬁguration for which the IIW reference
+distances are unambiguous. Type “a” hot spots are deﬁned on the plate surface at the weld toe,
+
+4.4. Cycle Counting and Fatigue Curve 17
+and the reference distances are deﬁned relative to the plate thicknesst. Type “b” hot spots, which
+occur at the end of a weld on a plate edge, areoutside the supported scope; the software rejects
+an input whose metadata declares a type “b” origin.
+toe
+0.4t0.9t1.0t1.4t
+linear (w1,w 2)
+quadratic (w1,w 2,w 3)
+t
+Figure 4.2. IIW type “a” extrapolation reference points on a welded plate. Linear extrapolation uses
+stresses at 0.4t and 1.0t; quadratic extrapolation uses stresses at0.4t, 0.9t and 1.4t. Both extrapolate to
+x = 0 (the weld toe).Conceptual illustration.
+4.4 Cycle Counting and Fatigue Curve
+The cycle-counting algorithm is the ASTM E1049-85(2023) four-point rainﬂow algorithm, imple-
+mented in its standard form with an explicit, documented convention for the treatment of residual
+half-cycles. The S-N curve is the IIW hot-spot FAT-class curve, evaluated at the reference number
+of cyclesNC = 2× 106 and parameterised by the primary slopem1 and the secondary slope
+m2 = 2m1−1. The framework supports both the constant-amplitude (CA) and variable-amplitude
+(VA) conventions; the choice is a release-blocking conﬁguration parameter and is recorded in the
+audit log.
+4.5 Boundaries of Implementation
+The framework doesnot implement the following: multiaxial critical-plane fatigue; eﬀective notch
+stress; weld-root assessment; universal structural-code support; general-purpose ﬁnite-element
+result import; probabilistic propagation through rainﬂow; or fatigue-life prediction from ﬁrst
+principles. These exclusions are stated explicitly to prevent the framework from being mistaken
+for a general-purpose fatigue-design package.
+(a) thick plate
+t = 40mm
+t>t ref
+correction applied
+t
+(b) IIW thickness correction
+σHS,corr =σHS·
+(tref
+t
+)nt
+tref = 25mm, nt = 0.2
+(only ift>t ref)
+(c) reference thickness
+tref = 25mm
+σHS,corr used in
+S-N evaluation
+tref
+Figure 4.3.IIW thickness correction: (a) the physical plate has thicknesst; (b) the IIW correction formula
+is applied only whent>t ref = 25mm; (c) the corrected hot-spot stress is used in the S-N evaluation at the
+reference thickness. Conceptual illustration.
+
+Chapter 5
+Mathematical Formulation
+5.1 Stress Deﬁnitions and Fatigue Cycle Parameters
+Let σ(x) denote the surface stress normal to the weld toe, wherex is the distance behind the toe
+measured along the plate surface. The stress history at a ﬁxedx is a real-valued functionσ(x,·)
+of time. For a single fatigue cycle, the maximum and minimum stresses are
+σmax = maxt σ(x,t ), σ min = mint σ(x,t ), (5.1)
+and the derived parameters are
+∆σ =σmax−σmin, (5.2)
+σa = ∆σ/2, (5.3)
+σm = (σmax +σmin)/2, (5.4)
+R =σmin/σmax. (5.5)
+In the hot-spot procedure, all of these quantities are evaluatedafter extrapolation to the toe, so
+that ∆σHS denotes the structural hot-spot stress range.
+5.2 Exact and Normative Extrapolation Coeﬃcients
+5.2.1 Linear extrapolation
+Let σ0.4t and σ1.0t denote the surface stresses atx = 0.4t and x = 1.0t. The linear extrapolant
+through these two points is
+σ(x) =σ0.4t + σ1.0t−σ0.4t1.0t− 0.4t (x− 0.4t). (5.6)
+Evaluating atx = 0 and simplifying gives
+σHS = 53σ0.4t− 23σ1.0t (5.7)
+with exact rational weights
+w0.4t = 53≈ 1.6667, w 1.0t =− 23≈− 0.6667, (5.8)
+18
+
+5.2. Exact and Normative Extrapolation Coeﬃcients 19
+which satisfyw0.4t +w1.0t = 1. The IIW recommendation quotes these as the rounded values1.67
+and−0.67. HSA-UQ implements the exact rational values and records both in the audit log; the
+rounded values are exposed for display only. The diﬀerence between exact and rounded is at most
+0.0033σ1.0t, which is negligible for design but should be eliminated in veriﬁcation calculations
+because it breaks the algebraic identityσHS =σtrue for a linear stress ﬁeld.
+x/t
+σ
+σ0.4t
+σ1.0t
+σHS
+σHS = 53σ0.4t − 23σ1.0t0.4 1.00 6
+Figure 5.1. Linear extrapolation as a weighted combination of the stresses at0.4t and 1.0t. The dashed
+segment connects the extrapolated valueσHS at the toe to the ﬁrst reference point.Conceptual illustration.
+5.2.2 Quadratic extrapolation
+Letσ0.4t,σ0.9t andσ1.4t denote the surface stresses atx = 0.4t,x = 0.9t andx = 1.4t. The unique
+quadratic interpolant through these three points is, in Lagrange form,
+σ(x) =
+∑
+i∈{0.4t,0.9t,1.4t}
+σiLi(x/t), (5.9)
+where the basis polynomials are
+Li(ξ) =
+∏
+j⁄=i
+ξ−ξj
+ξi−ξj
+, (ξ0.4,ξ 0.9,ξ 1.4) = (0.4, 0.9, 1.4). (5.10)
+Evaluating atx = 0 gives the exact rational weights
+w0.4t = (0− 0.9)(0− 1.4)(0.4− 0.9)(0.4− 1.4) = 12650 = 6325 = 2.52, (5.11)
+w0.9t = (0− 0.4)(0− 1.4)(0.9− 0.4)(0.9− 1.4) = 56−25 =−5625 =−2.24, (5.12)
+w1.4t = (0− 0.4)(0− 0.9)(1.4− 0.4)(1.4− 0.9) = 3650 = 1825 = 0.72, (5.13)
+so that
+σHS = 2.52σ0.4t− 2.24σ0.9t + 0.72σ1.4t (5.14)
+with weights that again sum to1: 2.52− 2.24 + 0.72 = 1.00. The IIW recommendation quotes the
+rounded values2.5,−2.2 and 0.7. As with the linear case, HSA-UQ implements the exact rational
+coeﬃcients and records the rounded values for display.
+
+5.3. Application of Extrapolation to Stress Histories 20
+x/t
+σ
+0.4t0.9t1.0t1.4t
+σlinHSσquadHS
+linear
+quadratic
+surface
+Figure 5.2. Linear and quadratic extrapolation applied to the same surface-stress ﬁeld. The two
+extrapolants pass through diﬀerent reference points and therefore give slightly diﬀerent hot-spot stresses.
+The diﬀerence is the methodological sensitivity that Section 5.8 quantiﬁes.Conceptual illustration.
+5.3 Application of Extrapolation to Stress Histories
+For a spatially resolved stress historyσ(x,t ), the hot-spot stress history is obtained by applying
+the extrapolation to every time sample:
+σHS(t) =
+∑
+i
+wiσ(xi,t ), (5.15)
+where the reference pointsxi and the weightswi are those of Equation (5.7) or Equation (5.14).
+Because the extrapolation is linear and its weights are time-invariant, it commutes with the
+rainﬂow extraction in the following weak sense: the extrapolated stress historyσHS(t) is the input
+to cycle counting, not the raw histories. This is the correct order of operations, because the
+hot-spot stress is the quantity that the S-N curve is calibrated against. Performing cycle counting
+ﬁrst and then extrapolating the resulting ranges would be algebraically equivalent only if rainﬂow
+extraction were a linear operation; it is not, so the order is prescribed.
+5.4 Rainﬂow Cycle Counting
+The cycle-counting algorithm is the ASTM E1049-85 four-point rainﬂow algorithm. Given a
+sequence of reversalsX1,...,X n, deﬁne the range operator
+r(Xi,X j) =|Xi−Xj|. (5.16)
+The algorithm scans consecutive windows{Xi,X i+1,X i+2,X i+3} and extracts a full cycle from
+Xi+1Xi+2 when both of the following hold:
+r(Xi+1,X i+2)≤r(Xi,X i+1), (5.17)
+r(Xi+1,X i+2)≤r(Xi+2,X i+3). (5.18)
+When the conditions hold, the pair(Xi+1,X i+2) is recorded as a full cycle and both endpoints are
+removed; otherwise the window slides by one. Residual reversals at the end of the sequence are
+reported as half-cycles with weight0.5.
+For the CA convention, the extracted histogram is applied directly to the primary S-N branch.
+
+5.5. S-N Curve with Explicit CA/VA Branching 21
+For the VA convention, ranges below the constant-amplitude fatigue limit are further evaluated
+against the post-knee branch. The choice between CA and VA conventions is recorded in the
+audit log; the two conventions give the same damage only when every extracted range exceeds the
+knee stress, which is rarely the case in practice.
+5.5 S-N Curve with Explicit CA/VA Branching
+The S-N curve relates the stress range to the number of cycles to failure. HSA-UQ parameterises
+it by:
+• the fatigue classFAT(in MPa, equal to the characteristic stress range atNC = 2× 106
+cycles);
+• the primary inverse slopem1 (dimensionless; 3 for steel hot-spot curves);
+• the secondary inverse slopem2 (dimensionless; m2 = 2m1− 1 = 5 for steel hot-spot curves);
+• the knee cycle countNknee = 107;
+• the cut-oﬀ cycle countNcut = 108;
+• the CA/VA convention switch.
+The primary branch is
+N(∆σ) =C1 ∆σ−m1, C 1 = FATm1·NC, (5.19)
+for ∆σ≥ ∆σD, where
+∆σD = FAT·
+( NC
+Nknee
+)1/m1
+= FAT·
+( 2
+10
+)1/3
+≈ 0.5848 FAT. (5.20)
+For FAT 90,m1 = 3: ∆σD≈ 52.63MPa andC1 = 903· 2× 106 = 1.458× 1012.
+The VA secondary branch is
+N(∆σ) =C2 ∆σ−m2, C 2 = ∆σm2D ·Nknee, (5.21)
+for ∆σL≤ ∆σ <∆σD, where
+∆σL = ∆σD·
+(Nknee
+Ncut
+)1/m2
+. (5.22)
+For FAT 90,m2 = 5: ∆σL≈ 33.19MPa andC2≈ 4.038× 1015.
+The CA convention replaces Equations (5.21) and (5.22) by a horizontal plateau at∆σD
+beyondNknee; ranges below∆σD contribute no damage. The VA convention includes the secondary
+branch; ranges below∆σL contribute no damage.
+The condition for the framework to accept a given CA/VA choice is: the S-N parameters must
+satisfy m1> 1, m2>m 1, Nknee>N C and Ncut>N knee. These are checked at conﬁguration load
+time; a violation is a fatal conﬁguration error.
+
+5.6. Thickness Correction 22
+5.6 Thickness Correction
+For plates witht>t ref, the IIW thickness correction is
+σHS,corr =σHS·
+(tref
+t
+)nt
+, (5.23)
+with tref = 25mm andnt = 0.2. The correction is appliedafter extrapolation and before S-N
+evaluation. Plates with t≤ tref are not corrected. HSA-UQ records the pre-correction and
+post-correction stresses in the audit log so that the eﬀect can be inspected independently of the
+S-N evaluation.
+5.7 Palmgren–Miner Damage
+The Palmgren–Miner cumulative damage is
+D =
+k∑
+i=1
+i
+Ni
+, (5.24)
+where i is the number of cycles at stress-range leveli (including the0.5 weights on half-cycles) and
+Ni is the corresponding fatigue life from Equations (5.19) and (5.21). Failure is conventionally
+assumed atD = 1, but Miner’s rule is a codiﬁed design index, not a physical threshold. The
+framework reports both the totalD and the per-bin contributions, and ﬂagsD≥ 1 as critical.
+5.8 Methodological Robustness Study of Reference Distances
+The IIW reference distances 0.4t and 1.0t are themselves a methodological choice. To study
+the sensitivity of the assessment to this choice, HSA-UQ exposes each reference distance as an
+independent interval-valued conﬁguration parameter. For each parameterθ∈{θ0.4t,θ 1.0t} (or the
+quadratic set), the user speciﬁes a lower boundθL and an upper boundθU, and the framework
+evaluates the assessment over the resulting interval boxI = [θL0,θ U0 ]× [θL1,θ U1 ].
+reference distancex1/t
+σHS (MPa)
+nominal
+robustness band[σLHS,σ UHS]
+sampled realisations
+[θL1,θ U1 ]
+Figure 5.3.Conceptual robustness band for extrapolation distance. The reference distancex1 is perturbed
+over [θL1,θ U1 ]; the hot-spot stress is computed at each sample; the resulting band[σLHS,σ UHS] must enclose
+all sampled realisations if the interval analysis is to be considered a valid bounding study.Conceptual
+illustration.
+A robustness study reports:
+(a) the nominal hot-spot stress at the IIW reference distances;
+
+5.9. Numerical Considerations 23
+(b) the interval bounds[σLHS,σ UHS] obtained by evaluating the extrapolation at every corner ofI;
+(c) the set of sampled realisations;
+(d) a containment ﬂagindicating whether every sampled realisation lies inside[σLHS,σ UHS].
+Because the extrapolation is linear in the stresses, the interval extension is exact: the bounds
+are attained at the corners ofI. The containment ﬂag is therefore a consistency check on the
+implementation, not a numerical test of the interval method. Non-linear downstream operations
+(rainﬂow counting and S-N evaluation) are not interval-propagated; instead, a sampled robustness
+study evaluates the full pipeline at a user-speciﬁed grid of reference distances. This distinction is
+stated explicitly so that the robustness band is not mistaken for a rigorous bound on damage.
+5.9 Numerical Considerations
+Three numerical issues require explicit treatment.
+Exact rational weights. The IIW rounded coeﬃcients introduce a systematic error of up to
+0.0033σ in the linear case and0.02σ in the quadratic case. For a veriﬁcation calculation against a
+known linear or quadratic ﬁeld, this error is larger than the machine precision of the extrapolation
+itself. HSA-UQ therefore implements the exact rationals Equations (5.7) and (5.14) as the default
+and reports the rounded values only for display.
+Sum-to-one invariant. Both sets of weights must satisfy∑iwi = 1. This is a compile-time
+constant-folded invariant, and it is re-checked at runtime before any extrapolation is performed.
+A violation indicates a conﬁguration error and triggers theConfigurationError path.
+Stress recovery. The framework does not extract stresses from a ﬁnite-element model. It
+accepts them as input, with an explicit speciﬁcation of the stress-recovery convention used
+upstream. If the input metadata does not declare a convention, the framework refuses to run. This
+prevents an under-speciﬁed stress extraction from silently propagating into the fatigue assessment.
+
+Chapter 6
+Research Methodology and Experimental Design
+6.1 Research Design Overview
+The research follows a design-science methodology in which the primary artefact is the HSA-UQ
+framework and the primary evidence is a reproducible benchmark corpus. Figure 6.1 summarises
+the workﬂow from a physical welded plate to a numerical interpretation. The workﬂow is
+deliberately linear, with an explicit veriﬁcation step at every stage, so that a failure at any stage
+can be traced to a speciﬁc methodological or numerical choice.
+Physical plate FE model Surface-stresssampling Extrapolation
+Rainﬂow S-N Miner damage Interpretation
+verif.: mesh
+independence
+verif.: point
+location
+verif.: linear
+ﬁeld exactness
+Figure 6.1. Research workﬂow from a physical welded plate to a numerical interpretation. Each stage is
+paired with a veriﬁcation check (dashed) so that the assessment is traceable to a speciﬁc methodological
+step. Conceptual illustration.
+6.2 Experimental Factors
+The experimental design is a fractional factorial over four factors:
+• mesh densityat three levels (coarse, medium, reﬁned);
+• weld representationat two levels (with and without weld ﬁllet);
+• extrapolation methodat two levels (linear and quadratic);
+• reference-distance perturbationat three levels (nominal, lower bound, upper bound).
+A full3× 2× 2× 3 = 36-combination design is impractical for a single thesis; a fractional design of
+12 runs is used, with the three reference-distance perturbations applied only to the linear method
+at the medium mesh density. Figure 6.2 illustrates the factor structure.
+6.3 Finite-Element Study Protocol
+Theﬁnite-elementstudyisexecutedexternally, usinganopen-sourcesolver(CalculiXorCode_Aster)
+on a controlled welded-plate geometry. The protocol speciﬁes:
+24
+
+6.4. Benchmark Structure 25
+Mesh W eld Method Reference Run IDC with lin nom 1C without lin nom 2M with lin nom 3M without lin nom 4R with lin nom 5R without lin nom 6M with quad nom 7M without quad nom 8M with lin lo 9M with lin hi 10M with quad lo 11M with quad hi 12
+Figure 6.2. Fractional factorial design over four factors (mesh density, weld representation, extrapolation
+method, reference-distance perturbation). Twelve runs provide coverage of the main eﬀects and the
+two-factor interactions that are engineering-relevant.Conceptual illustration.
+(a) the geometric parameters (plate thicknesst = 10mm, plate width200mm, weld leg length
+8mm);
+(b) the material parameters (E = 210GPa,ν = 0.3);
+(c) the loading (uniform axial tension with a nominal stress amplitude of100MPa);
+(d) the boundary conditions (one end ﬁxed, the other end loaded);
+(e) the element type (quadratic hexahedral, reduced integration);
+(f) the mesh densities (three levels:h≈ 2mm, 1mm, 0.5mm);
+(g) the stress-recovery convention (nodal extrapolation from integration points);
+(h) the sampling locations (x = 0.4t, 0.9t, 1.0t, 1.4t behind the weld toe).
+The FEA results are stored as CSV ﬁles with SHA-256 checksums; the checksums and the solver
+conﬁguration are recorded in the reproducibility package (Appendix C).
+6.4 Benchmark Structure
+The benchmark corpus is organised into four categories, illustrated in Figure 6.3.
+Type A
+Analytical
+veriﬁcation
+Type B
+Independent
+algorithmic comparison
+Type C
+Open-source
+FE mesh study
+Type D
+Experimental
+validation (deferred)
+evidence strength
+strongest deferred
+Figure 6.3. Four benchmark categories and their evidence levels. Type A (analytical) and Type B
+(independent implementation) provide strong evidence of algorithmic correctness; Type C (open-source FE
+study) provides evidence of practical applicability; Type D (experimental validation) is deferred and would
+be required for evidence of physical predictive accuracy.Conceptual illustration.
+Type A (analytical veriﬁcation). Extrapolation applied to a known linear or quadratic
+stress ﬁeld must reproduce the ﬁeld exactly (up to rounding); rainﬂow counting applied to a
+known sequence of reversals must produce the known cycle histogram; the S-N curve must satisfy
+N(FAT) = 2× 106.
+
+6.5. Threats to Validity 26
+Type B (independent algorithmic comparison). Rainﬂow cycle counts from HSA-UQ
+are compared against those produced bypy_fatigue [12] for a shared set of stress histories.
+Agreement is required to within one cycle per bin.
+TypeC(open-sourceFEmeshstudy). Hot-spotstressesextractedfromthreemeshdensities
+are compared against each other and against an extrapolated reference. Convergence is not assumed
+to be monotonic; the benchmark reports the actual sequence and ﬂags non-monotonicity.
+Type D (experimental validation, deferred).No experimental fatigue results are available
+within the scope of this thesis. The benchmark category is deﬁned and the acceptance criteria are
+stated, but the results are reported as pending.
+6.5 Threats to Validity
+Four threats are identiﬁed.
+(a) Construct validity. The framework implements the IIW hot-spot procedure, not the
+physical fatigue process. The mapping from numerical damage to physical fatigue life is a
+codiﬁed engineering convention, not a prediction.
+(b) Internal validity.The robustness band is an interval construction over the extrapolation
+distance; it does not capture the eﬀect of mesh density, weld representation or S-N curve
+choice, which are treated as discrete experimental factors rather than as interval parameters.
+(c) External validity. The supported joint family is a welded plate with a type “a” hot
+spot. Results are not generalisable to tubular joints, weld-root failures or multiaxial loading
+without additional validation.
+(d) Conclusion validity. The absence of experimental validation (Type D) means that
+the thesis cannot claim predictive accuracy; it can claim algorithmic correctness and
+methodological transparency.
+
+Chapter 7
+Software Requirements and System Architecture
+7.1 Purpose and System Boundary
+HSA-UQ is a command-line computational framework that accepts a spatially resolved surface-
+stress history, applies the IIW type “a” hot-spot procedure, performs ASTM rainﬂow cycle
+counting, evaluates the IIW S-N curve, and accumulates Palmgren–Miner damage. It does not
+solve ﬁnite-element models, and it does not import proprietary FEA result ﬁles. Its inputs and
+outputs are illustrated in Figure 7.1.
+Input JSON schema
+Surface-stress histories(CSV)
+Conﬁguration (JSON)
+Provenance metadata(git SHA, solver version)
+HSA-UQ
+extrapolation
+rainﬂow
+S-N evaluation
+Miner damage
+robustness study
+Damage result(JSON)
+Cycle histogram(CSV)
+Hot-spot history(CSV)
+Audit log(JSON, deterministic)
+Volatile audit(timestamps, env)
+HSA-UQ system boundary
+Figure 7.1. HSA-UQ system boundary and data ﬂow. Inputs are a JSON schema declaration, CSV
+surface-stress histories, a JSON conﬁguration and provenance metadata. Outputs are the damage result,
+the cycle histogram, the hot-spot history and two audit records (deterministic and volatile).Conceptual
+illustration.
+7.2 Functional Requirements
+The functional requirements are summarised in Table 7.1. Each requirement has an identiﬁer, a
+statement, a priority (M=mandatory, S=should, C=could) and an acceptance criterion.
+7.3 Non-Functional Requirements
+• Determinism. Given identical inputs, the deterministic outputs (damage, histogram, hot-
+spot history, deterministic audit log) must be byte-identical across platforms and compiler
+27
+
+7.3. Non-Functional Requirements 28
+Table 7.1.Functional requirements of HSA-UQ. Priorities follow MoSCoW: M=mandatory, S=should,
+C=could. Acceptance criteria are testable.
+ID Requirement Pri. Acceptance criterion
+FR1 Load and validate an input JSON schema conforming
+to the versioned contract.
+M Malformed input rejected with
+SchemaError.
+FR2 Read surface-stress histories from CSV with a
+documented column convention.
+M Missing columns, non-numeric
+cells and non-monotonic time
+all rejected.
+FR3 Apply linear extrapolation with exact rational weights.M Weights sum to 1.0± 10−12;
+linear ﬁeld reproduced exactly.
+FR4 Apply quadratic extrapolation with exact rational
+weights.
+M Weights sum to 1.0± 10−12;
+quadratic ﬁeld reproduced
+exactly.
+FR5 Perform ASTM E1049-85 four-point rainﬂow cycle
+counting.
+M ASTM reference example
+reproduced cycle-for-cycle.
+FR6 Evaluate the IIW S-N curve with parameterised
+CA/VA branches.
+M N(FAT) = 2× 106± 1.
+FR7 Apply the IIW thickness correction for t>t ref. M Pre- and post-correction
+stresses logged and recoverable.
+FR8 Accumulate Palmgren–Miner damage with per-bin
+contributions.
+M Per-bin contributions sum to
+total D.
+FR9 Evaluate a robustness interval over reference distances.S Band [σLHS,σ UHS] encloses all
+sampled realisations.
+FR10 Emit a deterministic audit log and a volatile audit log.M Deterministic log identical
+across machines; volatile log
+includes timestamps.
+FR11 Support CA and VA conventions as release-blocking
+conﬁguration.
+M Convention recorded in log;
+both supported.
+FR12 Reject type “b” hot spots and unsupported joint
+families.
+M Input metadata declaring
+type “b” rejected with
+UnsupportedJointError.
+FR13 Export results to JSON and CSV. M Output round-trips through the
+schema.
+FR14 Compute Grid Convergence Index (GCI) from three
+mesh levels.
+C GCI computed when three
+levels supplied; otherwise
+ﬂagged as unavailable.
+
+7.4. Input Data Contract 29
+versions. Non-deterministic outputs (timestamps, memory addresses) are conﬁned to the
+volatile audit log.
+• Portability. TheframeworkmustbuildwithanyC++20compilersupporting std::expected
+(C++23) or an equivalent user-provided type, on Linux, macOS and Windows.
+• Auditability. Every conﬁguration value, reference-distance choice and parameter must
+appear in the deterministic audit log.
+• Performance. A single assessment on a stress history of106 samples must complete in
+under 5s on a modern laptop. Performance is reported only when measured; no fabricated
+timing claims are made.
+• Reproducibility. The build environment and the input checksums must be suﬃcient to
+reproduce the outputs bit-for-bit.
+7.4 Input Data Contract
+The input schema is versioned and formal. A minimal valid input has the following structure:
+1 {
+2 "schema_version": "1.0",
+3 "provenance": {
+4 "solver": "CalculiX 2.21",
+5 "stress_recovery": "nodal_extrapolation",
+6 "git_sha": "0000000000000000"
+7 },
+8 "geometry": {
+9 "plate_thickness_mm": 10.0,
+10 "hot_spot_type": "a"
+11 },
+12 "material": {
+13 "youngs_modulus_GPa": 210.0,
+14 "poisson_ratio": 0.3
+15 },
+16 "stress_history": {
+17 "file": "surface_stress_0p4t.csv",
+18 "time_column": "t_s",
+19 "stress_column": "sigma_mpa",
+20 "unit": "MPa"
+21 },
+22 "extrapolation": {
+23 "method": "linear_iiw",
+24 "reference_distances_ratio": [0.4, 1.0],
+25 "weights": [1.6666666666666667, -0.6666666666666666]
+26 },
+27 "s_n": {
+28 "fatigue_class_mpa": 90.0,
+29 "m1": 3.0,
+30 "m2": 5.0,
+31 "N_knee": 1e7,
+
+7.5. Architecture and Dependency Direction 30
+32 "N_cut": 1e8,
+33 "convention": "VA"
+34 },
+35 "thickness_correction": {
+36 "t_ref_mm": 25.0,
+37 "n_t": 0.2
+38 }
+39 }
+Listing 7.1. Minimal HSA-UQ input (version 1.0).
+The schema declares its version, all physical units, the stress-recovery convention and the
+provenance metadata. A schema violation is a fatal error. The absence of any of these ﬁelds is a
+schema violation, not a default value.
+7.5 Architecture and Dependency Direction
+The architecture is layered, with dependencies pointing inward (Figure 7.2). The presentation
+layer depends on the application layer; the application layer depends on the domain layer; the
+domain layer depends on nothing except the standard library. Infrastructure adapters depend on
+the domain interfaces and are injected at the boundary.
+Presentation — CLI parsing, input/output
+Application — orchestration, conﬁguration, audit
+Domain — extrapolation, rainﬂow, S-N, damage
+Infrastructure — JSON, CSV, logging, hashing
+depends on application
+depends on domain
+no external deps
+implements domain interfaces
+Figure 7.2. Layered architecture of HSA-UQ. Dependencies point inward; the domain layer has no
+external dependencies, which makes it independently testable and portable.Conceptual illustration.
+7.6 Data Flow and Error Handling
+The application layer orchestrates a single assessment as a sequence of pure functions in the
+domain layer, wrapped by an error-handling boundary that converts every domain failure into a
+structured Result<T,Error>. The error categories are:
+• SchemaError — input does not conform to the versioned schema;
+• ConfigurationError — a conﬁguration value violates a documented invariant (e.g. weights
+not summing to one,m2≤m1);
+• UnsupportedJointError — input declares a joint family or hot-spot type that is out of
+scope;
+
+7.6. Data Flow and Error Handling 31
+• InputDataError — CSV parsing failure, missing column, non-monotonic time;
+• NumericalError— NaN or inﬁnity in a stress value, or division by zero in the S-N evaluation;
+• InternalError — an invariant violation that should not be reachable in a correct imple-
+mentation.
+Errors are propagated, never swallowed. A fatal error terminates the assessment and produces no
+partial output. A non-fatal error (e.g. a convergence ﬂag from the robustness study) is recorded
+in the audit log and the assessment continues.
+
+Chapter 8
+C++20 Implementation Design
+8.1 Implementation Strategy
+The implementation follows a domain-driven, test-ﬁrst approach. The domain layer is written in
+pure C++20 with no external dependencies; the infrastructure adapters are added later and are
+tested separately. This separation is what makes the audit log deterministic: the domain layer
+has no access to clocks, random number generators or platform-speciﬁc APIs.
+8.2 Core Domain Types
+The core domain types are shown in?? 8.1. They are simple value types with strong invariants
+enforced at construction.
+1 namespace hsa {
+2
+3 // ---- extrapolation ------------------------------------------------
+4 struct ReferencePoint {
+5 double ratio_to_thickness; // e.g. 0.4, 1.0
+6 double stress; // MPa
+7 };
+8
+9 struct ExtrapolationResult {
+10 double hot_spot_stress; // MPa
+11 double slope; // MPa per unit x/t
+12 std::string method; // "linear_iiw" | "quadratic_iiw"
+13 };
+14
+15 // ---- cycle counting -----------------------------------------------
+16 struct CycleCount {
+17 double range; // MPa
+18 double mean; // MPa
+19 std::uint64_t count; // integer cycles
+20 double half_cycle_weight; // 0.0, 0.5 or 1.0
+21 };
+22
+23 struct CycleHistogram {
+24 std::vector<CycleCount> bins;
+25 double residue_range; // MPa, 0 if no residual
+26 };
+27
+28 // ---- S-N ----------------------------------------------------------
+29 struct SNParameters {
+32
+
+8.3. Component Responsibilities 33
+30 double FAT; // MPa at 2e6
+31 double m1; // primary slope
+32 double m2; // secondary slope (VA)
+33 double N_knee; // 1e7
+34 double N_cut; // 1e8
+35 enum class Convention { CA, VA } convention;
+36 };
+37
+38 // ---- damage -------------------------------------------------------
+39 struct DamageContribution {
+40 double range;
+41 std::uint64_t cycles;
+42 double life; // N_i
+43 double contribution; // n_i / N_i
+44 };
+45
+46 struct DamageResult {
+47 double total; // dimensionless
+48 std::vector<DamageContribution> per_bin;
+49 bool critical; // total >= 1.0
+50 };
+51
+52 // ---- result wrapper -----------------------------------------------
+53 template<class T>
+54 using Result = std::expected<T, Error>;
+55
+56 } // namespace hsa
+Listing 8.1. Core domain types for HSA-UQ.
+8.3 Component Responsibilities
+• extrapolation — implements the IIW type “a” linear and quadratic extrapolation with ex-
+actrationalweights. Inputsareasetof ReferencePoints; theoutputisan ExtrapolationResult.
+Unit tests verify the sum-to-one invariant and the exactness on linear and quadratic stress
+ﬁelds.
+• rainflow — implements the ASTM four-point algorithm. Input is astd::span<const
+double> of reversals; the output is aCycleHistogram. Unit tests verify the ASTM reference
+example and the agreement withpy_fatigue.
+• s_n — implements the IIW S-N curve with explicit CA/VA branching. Inputs are an
+SNParameters and a stress range; the output is the cycles to failure (or∞ if below the
+cut-oﬀ).
+• damage — implements the Palmgren–Miner summation. Inputs are aCycleHistogram and
+an SNParameters; the output is aDamageResult.
+• robustness — implements the interval robustness study over reference distances. Inputs
+are a reference-distance interval box and a stress ﬁeld; the output is aRobustnessResult
+
+8.4. Determinism and Auditability 34
+with nominal, lower and upper bounds.
+8.4 Determinism and Auditability
+The deterministic audit log contains:
+• the input schema version and every conﬁguration value;
+• the exact weights used in each extrapolation;
+• the reference points and their stress values;
+• the S-N parameters and the CA/VA convention;
+• the thickness-correction ﬂag and the corrected stress;
+• the per-bin damage contributions;
+• the total damage and the criticality ﬂag;
+• a SHA-256 hash of the CSV inputs and the JSON schema.
+The volatile audit log contains timestamps, hostname, compiler version and other non-deterministic
+metadata. The two logs are stored separately. The deterministic log is byte-identical across runs;
+the volatile log is not.
+8.5 Error Model
+All domain functions return Result<T>. There are no exceptions in the domain layer. The
+infrastructure layer may throw (e.g. from a JSON parsing library), but the application layer
+catches at the boundary and converts toResult. A fatal error produces no output; a non-fatal
+error is recorded in the audit log and the assessment continues.
+
+Chapter 9
+Veriﬁcation and Validation Protocol
+9.1 Veriﬁcation Versus Validation
+Veriﬁcation asks whether the implementation correctly solves the speciﬁed equations. Validation
+asks whether the equations correctly describe the physical system. The two are distinct evidence
+paths, illustrated in Figure 9.1.
+Speciﬁcation Implementation Veriﬁcation
+algorithmic correctness
+(a)
+Physical system Model Validation
+physical accuracy (deferred)
+(b)
+Figure 9.1. Veriﬁcation and validation are distinct evidence paths. Veriﬁcation establishes that the
+implementation correctly solves the speciﬁed equations; validation establishes that the equations correctly
+describe the physical system. HSA-UQ provides veriﬁcation evidence and defers validation to future
+experimental work. Conceptual illustration.
+9.2 Analytical Veriﬁcation Cases
+The analytical veriﬁcation cases are listed in Table 9.1. Each case exercises one component of the
+framework and has an exact expected result.
+9.3 Extrapolation Unit Tests
+The extrapolation unit tests verify that the linear weights reproduce a linear ﬁeld exactly and that
+the quadratic weights reproduce a quadratic ﬁeld exactly. A third test veriﬁes that a perturbation
+of the reference distance changes the extrapolated value by the amount predicted by the analytical
+derivative. A fourth test veriﬁes that a corrupted reference distance (e.g.x = 0) triggers a
+ConfigurationError.
+9.4 Rainﬂow Veriﬁcation
+The rainﬂow veriﬁcation uses three independent reference sources:
+(a) the ASTM E1049-85 worked example;
+35
+
+9.5. Benchmark Acceptance Rules 36
+Table 9.1. Analytical veriﬁcation cases. Each case has an exact expected result derivable from the
+speciﬁcation.
+ID Case Expected result
+AV1 Linear extrapolation of σ(x) =a +bx σ HS =a exactly (to machine
+precision)
+AV2 Quadratic extrapolation of σ(x) =a +bx +cx2 σHS =a exactly
+AV3 Linear weights sum w0.4t +w1.0t = 1 within 10−12
+AV4 Quadratic weights sum w0.4t +w0.9t +w1.4t = 1 within
+10−12
+AV5 Rainﬂow on ASTM reference history cycle histogram matches ASTM
+AV6 S-N at FAT N(FAT) = 2× 106 within 1
+AV7 S-N continuity at knee N(∆σ−D) =N(∆σ+D) within 10−6
+AV8 S-N cut-oﬀ N(∆σL) =Ncut within 1
+AV9 Miner damage on one bin D =n/N within 10−12
+AV10 Thickness correction identity t =tref =⇒ σHScorr =σHS
+(b) the py_fatigue library applied to a shared set of stress histories;
+(c) an independent re-implementation written by the author in a diﬀerent language, used only
+for cross-checking.
+Agreement is required to within one cycle per histogram bin and to within10−6 in the damage for
+the shared histories.
+9.5 Benchmark Acceptance Rules
+A benchmark result is accepted only if:
+(a) the result reproduces within the stated tolerance on two independent platforms;
+(b) the audit log is deterministic across runs;
+(c) the input checksums match the published checksums;
+(d) the result is reported honestly, including any non-monotonic convergence or unexpected
+sensitivity.
+A benchmark that fails any of these rules is reported as a failure, not as a success.
+9.6 Limitations of the Evidence
+The veriﬁcation evidence establishes algorithmic correctness. It does not establish physical
+accuracy. The framework may correctly implement the IIW procedure and still produce fatigue-life
+estimates that diﬀer from physical tests by a factor of two or more, because the IIW procedure
+is itself a codiﬁed approximation. The thesis states this limitation explicitly and does not claim
+predictive accuracy.
+
+Chapter 10
+Evaluation Plan and Results Status
+10.1 Status of the Evaluation
+At the time of writing, no ﬁnite-element results have been executed and archived within the
+reproducibility package. The evaluation is thereforepending. The thesis reports the evaluation
+plan, the result-table templates and the interpretation rules, but it does not report results. This
+is stated explicitly to avoid any impression that fabricated results are being reported.
+10.2 Planned Evaluation Metrics
+The evaluation reports:
+• the hot-spot stressσHS for each experimental run;
+• the damageD for each run;
+• the relative diﬀerence between linear and quadratic extrapolation;
+• the relative diﬀerence between mesh levels;
+• the robustness band[σLHS,σ UHS] and the containment ﬂag;
+• the agreement between HSA-UQ andpy_fatigue on the rainﬂow counts.
+10.3 Results Table Templates
+Tables 10.1 and 10.2 provide the templates that will be populated once the FE study has been
+executed. The templates are reported with empty cells to make it clear that no results are being
+claimed.
+Table 10.1.Template for mesh-sensitivity results; populate after FEA execution. Entries are deliberately
+left blank in the present version.
+Run Mesh h
+(mm)
+σHS (MPa) ∆ vs. coarse Monotone?
+M1 2.0 (coarse) (pending) — (pending)
+M2 1.0
+(medium)
+(pending) (pending) (pending)
+M3 0.5 (reﬁned) (pending) (pending) (pending)
+37
+
+10.4. Interpretation Rules 38
+Table 10.2.Template for extrapolation-method comparison; populate after execution.
+Run Method σHS (MPa) ∆ vs. linear (%)
+E1 Linear (pending) —
+E2 Quadratic (pending) (pending)
+10.4 Interpretation Rules
+Results are interpreted as follows:
+• a monotone mesh-reﬁnement sequence supports (but does not prove) convergence;
+• a non-monotone sequence is reported as evidence that the IIW assumption of monotone
+convergence is not universally valid;
+• a robustness band that does not enclose all sampled realisations is reported as a failure of
+the interval method, not as a failure of the assessment;
+• a diﬀerence between linear and quadratic extrapolation is reported as methodological
+sensitivity, not as a numerical error;
+• no experimental fatigue result, numerical FEA output, or software performance claim is
+fabricated.
+
+Chapter 11
+Project Management, Risks and Reproducibility
+11.1 Development Phases
+The development is organised into ﬁve phases:
+(a) Speciﬁcation — formalisation of the schema, the mathematical formulation and the
+veriﬁcation criteria.
+(b) Domain implementation— pure C++20 implementation of extrapolation, rainﬂow, S-N
+and damage.
+(c) Infrastructure — JSON/CSV adapters, CLI, audit logging.
+(d) Veriﬁcation— execution of the analytical veriﬁcation cases and the independent compari-
+son.
+(e) FEA study and benchmark— execution of the mesh study and the benchmark corpus.
+11.2 Risk Register
+Table 11.1 summarises the risk register. The register is a living document; each risk is reviewed at
+the start of each phase.
+Table 11.1.Risk register for the HSA-UQ project. Each risk has an identiﬁer, a description, likelihood
+and impact ratings (L=low, M=medium, H=high), a mitigation, and a current status.
+ID Risk L I Mitigation Status
+11.3 Reproducibility Package
+The reproducibility package contains:
+• the source code with a git SHA hash;
+• the CMake conﬁguration and the compiler version;
+• the pinned dependency versions;
+• the input schema and the CSV input ﬁles with SHA-256 hashes;
+• the expected outputs with SHA-256 hashes;
+39
+
+11.4. Research Ethics and Engineering Responsibility 40
+• the veriﬁcation test suite;
+• a Dockerﬁle or container recipe that reproduces the build environment;
+• a README with instructions to run the veriﬁcation suite.
+The package is self-contained; no external network access is required to reproduce the veriﬁcation
+results. A full checklist is provided in Appendix C.
+11.4 Research Ethics and Engineering Responsibility
+The framework is a research artefact. It is not a certiﬁed design package, and it must not be used
+as the sole basis for a safety-critical design decision. The thesis states this limitation explicitly and
+does not claim that the framework is a substitute for qualiﬁed engineering judgement. All numerical
+results are reported as pending unless they have been executed, archived and independently veriﬁed.
+
+Chapter 12
+Conclusion and Perspectives
+12.1 Conclusion
+This thesis has designed HSA-UQ, a reproducible C++20 computational framework for the IIW
+type “a” structural hot-spot stress assessment of welded plate joints. The framework implements
+the IIW linear and quadratic extrapolation with exact rational weights, ASTM E1049-85(2023)
+rainﬂow cycle counting, IIW hot-spot S-N evaluation with explicit CA/VA branching, and
+Palmgren–Miner damage accumulation. It exposes the reference distances as interval-valued
+conﬁguration parameters for a methodological robustness study and it distinguishes deterministic
+sensitivity from physical uncertainty. It deﬁnes a formal input schema, a layered architecture,
+a deterministic audit log and a veriﬁcation-and-validation protocol that separates algorithmic
+correctness from physical accuracy.
+The contribution is not new fatigue theory. It is a reproducible benchmark corpus, an empirical
+characterisation of extrapolation-method, mesh-density and reference-distance sensitivity for a
+controlled welded-plate family, a documented methodological robustness study, an auditable
+implementation, and a veriﬁcation protocol. The framework is not a replacement for commercial
+software; it is an inspectable, reproducible and testable research artefact.
+The primary limitation is the absence of experimental validation (Type D). The thesis claims
+algorithmic correctness and methodological transparency, not predictive accuracy.
+12.2 Perspectives
+Four perspectives are identiﬁed:
+(a) Experimental validation. A future study should compare HSA-UQ damage estimates
+against experimental fatigue data on controlled welded-plate specimens.
+(b) Interval propagation through rainﬂow.The current robustness study evaluates the
+full pipeline at sampled reference distances; a future study could develop rigorous interval
+propagation through the non-smooth rainﬂow operator, which is a non-trivial mathematical
+problem.
+(c) Code comparison. A future study could compare HSA-UQ against the DNV-RP-C203
+procedure on a shared geometry, to quantify the code-to-code variability that the thesis
+currently only discusses qualitatively.
+(d) Probabilistic extension. When calibrated data become available, the deterministic
+sensitivity study could be extended to a probabilistic uncertainty model with explicit
+41
+
+12.2. Perspectives 42
+distributional assumptions.
+
+Appendix A
+Worked Rainﬂow Example
+This appendix works through a small rainﬂow example in full detail, so that the implementation
+convention can be checked against a hand calculation. The stress history is the sequence of
+reversals
+X = [ 0, 5, −3, 4, −3, 6, 0 ], (A.1)
+with time increasing to the right. The sequence hasn = 7 reversals.
+Step 1: compute ranges. The successive ranges are
+r(X1,X 2) = 5, r(X2,X 3) = 8, r(X3,X 4) = 7, r(X4,X 5) = 7, r(X5,X 6) = 9, r(X6,X 7) = 6.
+Step 2: four-point scan. The algorithm scans consecutive windows. Start withi = 1.
+Window i = 1: X1 = 0, X2 = 5, X3 =−3, X4 = 4. Conditions: r(X2,X 3) = 8≤r(X1,X 2) =
+5? No. Slide.
+Window i = 2: X2 = 5, X3 =−3, X4 = 4, X5 =−3. Conditions: r(X3,X 4) = 7 ≤
+r(X2,X 3) = 8? Yes.r(X3,X 4) = 7≤r(X4,X 5) = 7? Yes. Extract full cycleX3–X4: range 7,
+mean 0.5, count 1. RemoveX3 and X4: the remaining sequence is[ 0, 5, −3, 6, 0 ].
+Window i = 2 (after removal):X2 = 5, X3 =−3, X4 = 6, X5 = 0. Conditions: r(X3,X 4) =
+9≤r(X2,X 3) = 8? No. Slide.
+Window i = 3: X3 =−3, X4 = 6, X5 = 0, (noX6). Fewer than four points remain. Stop.
+Step 3: residual half-cycles. The remaining sequence is [ 0, 5, −3, 6, 0 ]. The residual
+half-cycles are
+0→ 5 (r = 5), 5→− 3 (r = 8), −3→ 6 (r = 9), 6→ 0 (r = 6),
+each with weight0.5.
+Step 4: cycle histogram. The full cycle is recorded with count1. The four residual half-cycles
+are recorded with weight0.5 each. If the analyst elects to close the residual at the midpoint
+(an ASTM-acceptable convention when the history starts and ends at the same value), the four
+half-cycles may be combined into two full cycles, but the present implementation retains them as
+half-cycles to preserve the exact reversals.
+43
+
+44
+Step 5: damage. For an IIW FAT 90 curve withm1 = 3, the lives are:
+N(7) = 903· 2× 106· 7−3≈ 4.25× 109, (A.2)
+N(5) = 903· 2× 106· 5−3≈ 1.17× 1010, (A.3)
+N(8) = 903· 2× 106· 8−3≈ 2.85× 109, (A.4)
+N(9) = 903· 2× 106· 9−3≈ 2.00× 109, (A.5)
+N(6) = 903· 2× 106· 6−3≈ 6.75× 109. (A.6)
+All ranges are above the knee∆σD≈ 52.63MPa, so the primary branch is used throughout and
+the CA/VA distinction is irrelevant for this history. The damage is
+D = 1N(7) + 0.5N(5) + 0.5N(8) + 0.5N(9) + 0.5N(6)≈ 7.4× 10−10. (A.7)
+This value is reported as a veriﬁcation reference, not as a physical result.
+
+Appendix B
+Analytical Extrapolation Checks
+This appendix provides closed-form checks that the extrapolation weights in Equations (5.7)
+and (5.14) reproduce a polynomial stress ﬁeld exactly at the toe.
+Linear ﬁeld. Letσ(x) =a+bx. The linear extrapolant through(0.4t,σ (0.4t)) and (1.0t,σ (1.0t))
+is
+σ(x) =a +bx, (B.1)
+because the two points lie exactly on the line. Evaluating atx = 0 givesσHS =a, which is the
+exact value of the ﬁeld at the toe. The linear weights therefore reproduce a linear ﬁeld exactly.
+Quadratic ﬁeld. Let σ(x) = a +bx +cx2. The quadratic interpolant through three points
+on a quadratic curve is the curve itself, so evaluating atx = 0 gives σHS = a. The quadratic
+weights therefore reproduce a quadratic ﬁeld exactly. The linear extrapolant through the same
+three points gives a value that diﬀers froma byc· (0.4t)(1.0t)/1.0t, which is a measure of the
+truncation error of the linear method on a quadratic ﬁeld.
+Weight-sum invariant. For any two points on a constant ﬁeldσ(x) = σ0, the extrapolant
+must recoverσ0 at the toe. This requiresw0.4t +w1.0t = 1 for the linear weights, and similarly for
+the quadratic weights. The exact rational weights satisfy this identity exactly; the IIW rounded
+weights satisfy it to1.0× 10−2 (linear) and 1.0× 10−1 (quadratic), which is why HSA-UQ uses
+the exact weights for veriﬁcation and only displays the rounded values.
+Numerical tolerance. The veriﬁcation tolerance for the exact reproduction of a polynomial
+ﬁeld is 10−12 relative, which is approximately4500 times the machine epsilon for double precision.
+This is a conservative tolerance that accounts for the accumulation of rounding in the extrapolation
+and the S-N evaluation but is tight enough to catch any real error in the weights.
+45
+
+Appendix C
+Reproducibility Checklist
+The reproducibility package must contain every artefact required to reproduce the veriﬁcation
+results. The checklist below is organised by artefact type.
+Source code.
+□ The repository is tagged with a version and a git SHA.
+□ The source builds without warnings on at least two compiler versions (e.g. GCC 12, Clang
+16).
+□ The CMake conﬁguration is committed and documented.
+Inputs.
+□ The input schema is versioned and committed.
+□ Every CSV input is committed with a SHA-256 hash.
+□ The JSON conﬁguration for each benchmark run is committed.
+□ The FEA solver conﬁguration (element type, mesh density, boundary conditions) is commit-
+ted as a reproducible input deck.
+Outputs.
+□ The expected outputs are committed with SHA-256 hashes.
+□ The deterministic audit log is committed.
+□ The volatile audit log is committed as an example, with a note that it is not reproducible.
+Build environment.
+□ A Dockerﬁle or container recipe is committed.
+□ The compiler versions are documented.
+□ The dependency versions are pinned (e.g. a lockﬁle for each package manager).
+46
+
+47
+Veriﬁcation suite.
+□ The analytical veriﬁcation cases (Table 9.1) are executable as a single command.
+□ The independent comparison againstpy_fatigue is executable as a single command.
+□ The expected pass/fail status of each test is committed.
+Documentation.
+□ A README documents how to build and run the veriﬁcation suite.
+□ A CHANGELOG documents schema changes.
+□ A LICENSE ﬁle is included.
+Hardware and performance.
+□ Performance claims (if any) are accompanied by hardware speciﬁcations.
+□ Timing measurements are reported with variance, not as single-shot numbers.
+□ No fabricated performance claims are made.
+
+Bibliography
+[1] Radaj, D., Sonsino, C. M., and Fricke, W. (2006).Fatigue Assessment of Welded Joints by
+Local Approaches. Woodhead Publishing, 2nd edition.
+[2] Fricke, W. (2003). Fatigue analysis of welded joints: state of development.Marine Structures,
+16(3):185–200.
+[3] Niemi, E., Fricke, W., and Maddox, S. J. (2018).Structural Hot-Spot Stress Approach to
+Fatigue Analysis of Welded Components: Designer’s Guide. Springer, 2nd edition.
+[4] Hobbacher, A. F. (ed.) (2024).Recommendations for Fatigue Design of Welded Joints and
+Components. International Institute of Welding, doc. IIW-1823-07, 3rd edition. Springer.
+[5] Schijve, J. (2009).Fatigue of Structures and Materials. Springer, 2nd edition.
+[6] ASTM International (2023).ASTM E1049-85(2023): Standard Practices for Cycle Counting
+in Fatigue Analysis. ASTM International, West Conshohocken, PA.
+[7] Miner, M. A. (1945). Cumulative damage in fatigue.Journal of Applied Mechanics, 12(3):159–
+164.
+[8] Det Norske Veritas (2024).DNV-RP-C203: Fatigue Design of Oﬀshore Steel Structures. DNV,
+Oslo, Norway.
+[9] CEN (2005). EN 1993-1-9: Eurocode 3 — Design of Steel Structures, Part 1-9: Fatigue.
+European Committee for Standardization, Brussels.
+[10] Downing, S. D. and Socie, D. F. (1982). Simple rainﬂow counting algorithms.International
+Journal of Fatigue, 4(1):31–40.
+[11] Maddox, S. J. (1991).Fatigue Strength of Welded Structures. Abington Publishing, 2nd
+edition.
+[12] Iyop, A. (2023). py_fatigue: An open-source fatigue analysis library for Python.https:
+//github.com/iyop53/py_fatigue. Accessed: 2025.
+[13] Dassault Systèmes SIMULIA. fe-safe: Fatigue Analysis Software. Providence, RI, USA.
+Accessed: 2025.
+[14] HBK. nCode DesignLife: Fatigue and Durability Analysis. Troy, MI, USA. Accessed: 2025.
+[15] Magna Powertrain, Engineering Center Steyr.FEMFAT: Fatigue Life Simulation Software.
+St. Valentin, Austria. Accessed: 2025.
+[16] Melchers, R. E. (1999).Structural Reliability Analysis and Prediction. John Wiley & Sons,
+2nd edition.
+48
+
+Bibliography 49
+[17] Der Kiureghian, A. and Ditlevsen, O. (2009). Aleatory or epistemic? Does it matter?
+Structural Safety, 31(2):105–112.
