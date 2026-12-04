@@ -1,0 +1,129 @@
+cmake_minimum_required(VERSION 3.21)
+project(HSA-UQ VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Build type" FORCE)
+endif()
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+
+option(HSA_UQ_BUILD_TESTS "Build the GoogleTest verification suite" ON)
+option(HSA_UQ_BUILD_GUI "Build the Qt 6 desktop application" ON)
+
+if(MSVC)
+    add_compile_options(/W4 /permissive- /utf-8)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+set(HSA_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/include)
+set(HSA_SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# ---------------------------------------------------------------------------
+# Core computational engine. Domain layer has no Qt and no GUI dependency.
+# ---------------------------------------------------------------------------
+add_library(hsa_core STATIC
+    src/domain/configuration.cpp
+    src/domain/damage.cpp
+    src/domain/extrapolation.cpp
+    src/domain/mesh_study.cpp
+    src/domain/pipeline.cpp
+    src/domain/rainflow.cpp
+    src/domain/robustness.cpp
+    src/domain/sn_curve.cpp
+    src/domain/stress_history.cpp
+    src/domain/thickness.cpp
+    src/domain/verification.cpp
+    src/domain/version.cpp
+    src/application/assessment_service.cpp
+    src/application/repositories.cpp
+    src/infrastructure/audit.cpp
+    src/infrastructure/configuration_json.cpp
+    src/infrastructure/csv_io.cpp
+    src/infrastructure/serialization.cpp
+    src/infrastructure/sha256.cpp
+    src/reporting/report.cpp
+)
+target_include_directories(hsa_core PUBLIC ${HSA_INCLUDE_DIR})
+target_compile_definitions(hsa_core PUBLIC HSA_UQ_VERSION="${PROJECT_VERSION}")
+if(WIN32)
+    target_compile_definitions(hsa_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
+# ---------------------------------------------------------------------------
+# Command-line application
+# ---------------------------------------------------------------------------
+add_executable(hsa-uq-cli src/cli/main.cpp)
+target_link_libraries(hsa-uq-cli PRIVATE hsa_core)
+if(WIN32)
+    target_compile_definitions(hsa-uq-cli PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
+# ---------------------------------------------------------------------------
+# Desktop application (Qt 6 Widgets)
+# ---------------------------------------------------------------------------
+if(HSA_UQ_BUILD_GUI)
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg)
+    qt_standard_project_setup()
+
+    set(HSA_GUI_SOURCES
+        src/gui/main.cpp
+        src/gui/main_window.cpp
+        src/gui/pages.cpp
+        src/gui/widgets.cpp
+        src/gui/project_model.cpp
+        src/gui/plot_widget.cpp
+        src/gui/theme.cpp
+    )
+
+    qt_add_executable(hsa-uq-desktop WIN32 ${HSA_GUI_SOURCES})
+    qt_add_resources(hsa-uq-desktop "hsa_resources"
+        PREFIX "/"
+        FILES
+            resources/web/plotly.min.js
+            resources/web/PLOTLY_LICENSE.txt
+            resources/icons/hsa-uq.svg
+            resources/demo/demo_stress_history.csv
+    )
+    target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg)
+    target_include_directories(hsa-uq-desktop PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    if(WIN32)
+        target_compile_definitions(hsa-uq-desktop PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    install(TARGETS hsa-uq-desktop RUNTIME DESTINATION .)
+endif()
+
+# ---------------------------------------------------------------------------
+# Verification tests
+# ---------------------------------------------------------------------------
+if(HSA_UQ_BUILD_TESTS)
+    include(CTest)
+    find_package(GTest REQUIRED)
+    add_executable(hsa-uq-tests
+        tests/unit/test_domain.cpp
+        tests/unit/test_infrastructure.cpp
+        tests/unit/test_verification_runner.cpp
+    )
+    target_link_libraries(hsa-uq-tests PRIVATE hsa_core GTest::gtest_main)
+    target_include_directories(hsa-uq-tests PRIVATE ${HSA_INCLUDE_DIR})
+    target_compile_definitions(hsa-uq-tests PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}"
+        HSA_UQ_TEST_OUTPUT_DIR="${CMAKE_BINARY_DIR}/test-output")
+    if(WIN32)
+        target_compile_definitions(hsa-uq-tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    add_test(NAME hsa-uq-unit-tests COMMAND hsa-uq-tests)
+endif()
+
+install(TARGETS hsa-uq-cli RUNTIME DESTINATION bin)
+install(DIRECTORY ${HSA_INCLUDE_DIR}/ DESTINATION include)
+install(DIRECTORY schemas DESTINATION share/hsa-uq OPTIONAL)
+install(DIRECTORY examples DESTINATION share/hsa-uq OPTIONAL)
+install(DIRECTORY datasets DESTINATION share/hsa-uq OPTIONAL)
+install(DIRECTORY resources DESTINATION share/hsa-uq OPTIONAL)

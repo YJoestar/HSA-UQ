@@ -1,16 +1,17 @@
-@'
 # Build directories
-build/
-out/
-bin/
-obj/
+/build/
+/out/
+/bin/
+/obj/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt
 Testing/
 
-# Visual Studio
+# IDE / editor
 .vs/
+.vscode/
+.idea/
 *.user
 *.suo
 
@@ -32,6 +33,13 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Generated outputs (reproducible from source)
+/reports/
+/thesis_preview.pdf
+
+# Superseded nested prototype retained locally, not part of the delivered tree
+/HSA-UQ/
+
 # Temporary files
 *.tmp
 *.log
@@ -40,4 +48,3 @@ venv/
 # OS
 Thumbs.db
 .DS_Store
-'@ | Set-Content -Encoding utf8 .gitignore
