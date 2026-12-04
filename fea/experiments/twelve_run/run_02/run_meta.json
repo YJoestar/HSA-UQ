@@ -1,0 +1,19 @@
+{
+  "run": 2,
+  "mesh": "coarse",
+  "fillet": false,
+  "method": "linear",
+  "distance": "nominal",
+  "nx": 100,
+  "ny": 25,
+  "nz": 5,
+  "ccx_exit": 0,
+  "frd_exists": true,
+  "frd_size": 12625088,
+  "hashes": {
+    "plate_nofillet_2.0.inp": "29e6df8cc2e4ceb7ebdd58dc8a0362a1bdd4b9b3771d651328fdafa2c5b00df7",
+    "plate_nofillet_2.0.frd": "dbcbda82feb4a2e1d0a57c4b991cb87422b01af2fcfb14656159dd3f4b68476c"
+  },
+  "ccx_stdout": "data points per material:                     0\n\n   orientations:                     0\n   amplitudes:                     1\n   data points in all amplitudes:                     1\n   print requests:                     0\n   transformations:                     0\n   property cards:                     0\n\n\n STEP                     1\n\n Static analysis was selected\n\n Decascading the MPC's\n\n Determining the structure of the matrix:\n Using up to 1 cpu(s) for setting up the structure of the matrix.\n number of equations\n 178892\n number of nonzero lower triangular matrix elements\n 13737736\n\n Using up to 1 cpu(s) for the stress calculation.\n\n Using up to 1 cpu(s) for the symmetric stiffness/mass contributions.\n\n Factoring the system of equations using the symmetric spooles solver\n Using up to 1 cpu(s) for spooles.\n\n Using up to 1 cpu(s) for the stress calculation.\n\n\n Job finished\n\n________________________________________\n\nTotal CalculiX Time: 37.979412\n________________________________________\n",
+  "ccx_stderr": ""
+}

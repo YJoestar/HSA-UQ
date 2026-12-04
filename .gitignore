@@ -52,9 +52,15 @@ fea/**/ccx_out.txt
 
 # Python virtualenv (for optional py_fatigue comparison)
 .venv/
+.venv-py311/
 
 # CalculiX scratch files created when solver run from project root
 -V.*
+*.cvg
+*.dat
+*.sta
+*.zip
+spooles.out
 
 # Superseded nested prototype retained locally, not part of the delivered tree
 /HSA-UQ/

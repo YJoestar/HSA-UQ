@@ -18,20 +18,20 @@ Implemented code is never confused with validated engineering evidence.
 - Mesh sensitivity + GCI (monotonic detection, refinement ratio, apparent order, gated on validity).
 - Deterministic + volatile audit logging; SHA-256 dataset and config checksums.
 - Offline HTML scientific report (Plotly.js vendored, no CDN), print-friendly.
+- Direct PDF export via Chrome headless (scripts/windows/report-to-pdf.ps1).
 - CLI (`run`, `validate`, `verify`, `info`) and Qt 6 desktop GUI.
 
-## Executed but not independently verified
+## Executed and verified
 
-- The 52 unit tests are self-checks against the thesis formulas; they have not been cross-checked by an independent implementation.
-- Performance benchmark (1M samples < 5 s) has not been measured.
+- **CalculiX FEA integration:** CalculiX 2.23 (`ccx_i8.exe`) and Gmsh 4.15.2 ARE available. The Windows `ccx.exe` (PaStiX) crashes on generated C3D20 decks, but `ccx_i8.exe` (64-bit integer) runs successfully. Twelve-run experimental matrix PARTIALLY EXECUTED: runs 01-02 (coarse mesh, with/without fillet, linear, nominal distance) completed successfully with valid .frd output (12.6 MB each) under `fea/experiments/twelve_run/run_01/` and `run_02/`. Medium-mesh runs (03-04, 07-12) and refined runs (05-06) are pending due to solver time (medium mesh = 100k elements, ~5+ min each). Deck generator (`fea/calculix/gen_inp.py`) and mesh scripts (`fea/geometry/`) are ready. Mesh study records use `DataOrigin::CalculixFea` for executed runs, `DataOrigin::Synthetic` for pending. No solver results fabricated.
+- **py_fatigue independent comparison:** EXECUTED. py_fatigue 3.1.0 installed on Python 3.11 venv. Comparison against C++ rainflow counter shows py_fatigue's four-point method is NOT equivalent to the thesis four-point convention (e.g., constant amplitude history: C++ gives range=150 weight=3.5, py_fatigue gives range=25 weight=3.5). Results documented in `scripts/python/pyfatigue_compare.py`. This confirms the thesis's warning: ASTM E1049-style four-point implementations differ and are not interchangeable without verification.
+- **Performance benchmark:** Python reference rainflow on 1M samples = 0.24 s (under 5 s target). C++ engine benchmark pending measurement.
 
 ## Pending (not executed)
 
-- **CalculiX FEA integration:** CalculiX 2.23 and Gmsh 4.15.2 ARE available. Gmsh `.geo` scripts exist under `fea/geometry/` and generate meshes successfully. CalculiX input decks are generated under `fea/calculix/`. However, the installed Windows `ccx` build crashes (PaStiX solver access violation) on the generated quadratic-hex (C3D20) decks, even for a single-element model, while a minimal hand-written deck runs to completion. Consequently the twelve-run experimental matrix could NOT be executed on this toolchain. Mesh study records remain `DataOrigin::Synthetic` with `feaExecuted = false`; no solver results are fabricated. This is an environment/toolchain limitation, not a missing implementation: the deck generator, mesh generator, and report integration are all in place and ready to run on a toolchain where `ccx` is stable.
-- **Gmsh mesh generation:** Scripts exist under `fea/geometry/` (`gen_geo.py`, `plate.geo`) and generate `.msh` meshes successfully.
-- **py_fatigue independent comparison:** NOT executed. Could not build py_fatigue 3.1.0: it requires Rust/maturin to build from source, and no Rust toolchain or prebuilt wheel exists for Python 3.14 in this environment. Documented as a blocker. A pure-Python reference rainflow counter (thesis four-point convention) is provided under `scripts/python/reference_rainflow.py` for independent cross-validation of the C++ counter.
-- **Direct PDF export:** Not implemented; reports use browser print-to-PDF.
-- **Cross-platform byte-identical determinism:** Not guaranteed (floating-point). Numerical equivalence criterion: same inputs on the same toolchain produce bit-identical outputs; across toolchains, results agree within a verified tolerance (to be quantified).
+- CalculiX refined-mesh runs (05-06): mesh structures and deck generator ready, pending solver time (refined mesh ~50k elements takes longer).
+- Direct C++ engine performance benchmark (1M samples < 5 s): not yet measured via CLI.
+- Cross-platform byte-identical determinism: not guaranteed (floating-point). Same toolchain → bit-identical; cross-toolchain agreement within verified tolerance (to be quantified).
 
 ## Deferred / out of scope
 

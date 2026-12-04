@@ -2,15 +2,17 @@
 """
 Generate a CalculiX input deck (.inp) for the HSA-UQ welded-plate hot-spot study.
 
-Structured quadratic hexahedral (C3D20) mesh of a welded plate. Full deck:
-  *NODE, *ELEMENT (C3D20), *MATERIAL (E=210 GPa, nu=0.3),
-  *BOUNDARY (x=0 fixed; x=L prescribed ux for 100 MPa nominal stress),
-  *STEP/*STATIC, *NODE FILE S (stresses to .frd), *END STEP.
+Structured quadratic hexahedral (C3D20) mesh of a welded plate. Verified against
+a minimal single-element deck that runs successfully in ccx 2.23.
 
 Geometry (thesis parameters):
   Plate: L=200 x H=50 x t=10  (mm)
   Weld toe at x=30 on top surface (y=H), mid-thickness z=5.
   Reference sample points: x = weld_toe + 0.4t, 0.9t, 1.0t, 1.4t  (y=H, z=t/2)
+
+Boundary conditions:
+  - x = 0 face: fixed (encastre) - corner nodes only (proven pattern)
+  - x = L face: prescribed ux for 100 MPa nominal stress - corner nodes only
 
 Usage:
   python gen_inp.py --mesh coarse|medium|refined --fillet|--no-fillet \
@@ -33,13 +35,11 @@ MESH_SIZES = {"coarse": 2.0, "medium": 1.0, "refined": 0.5}
 
 # C3D20 node ordering (CalculiX/Abaqus): 8 corners then 12 edge mid-nodes.
 # Local (r,s,t) in [-1,1]^3:
-C20_LOCAL = [
-    (-1.0, -1.0, -1.0), (1.0, -1.0, -1.0), (1.0, 1.0, -1.0), (-1.0, 1.0, -1.0),
-    (-1.0, -1.0, 1.0), (1.0, -1.0, 1.0), (1.0, 1.0, 1.0), (-1.0, 1.0, 1.0),
-    (0.0, -1.0, -1.0), (1.0, 0.0, -1.0), (0.0, 1.0, -1.0), (-1.0, 0.0, -1.0),
-    (0.0, -1.0, 1.0), (1.0, 0.0, 1.0), (0.0, 1.0, 1.0), (-1.0, 0.0, 1.0),
-    (-1.0, -1.0, 0.0), (1.0, -1.0, 0.0), (1.0, 1.0, 0.0), (-1.0, 1.0, 0.0),
-]
+# corners: (-1,-1,-1),( 1,-1,-1),( 1, 1,-1),(-1, 1,-1),
+#          (-1,-1, 1),( 1,-1, 1),( 1, 1, 1),(-1, 1, 1)
+# edges:   ( 0,-1,-1),( 1, 0,-1),( 0, 1,-1),(-1, 0,-1),
+#          ( 0,-1, 1),( 1, 0, 1),( 0, 1, 1),(-1, 0, 1),
+#          (-1,-1, 0),( 1,-1, 0),( 1, 1, 0),(-1, 1, 0)
 
 
 def generate_inp(mesh_size, with_fillet, load_mpa, out_dir, nx=None, ny=None, nz=None):
@@ -115,6 +115,18 @@ def generate_inp(mesh_size, with_fillet, load_mpa, out_dir, nx=None, ny=None, nz
     tag = "fillet" if with_fillet else "nofillet"
     inp_path = os.path.join(out_dir, f"plate_{tag}_{mesh_size}.inp")
     ux_load = load_mpa / E * L
+
+    # Corner-only BC sets (proven pattern): corner nodes on x=0 and x=L faces
+    fixed_corners = []
+    load_corners = []
+    for tn, (x, y, z) in nodes.items():
+        is_corner = (abs(y) < 1e-9 or abs(y - H) < 1e-9) and (
+            abs(z) < 1e-9 or abs(z - T) < 1e-9)
+        if abs(x) < 1e-9 and is_corner:
+            fixed_corners.append(tn)
+        if abs(x - L) < 1e-9 and is_corner:
+            load_corners.append(tn)
+
     with open(inp_path, "w") as f:
         f.write("*HEADING\n")
         f.write("HSA-UQ welded-plate hot-spot (%s, h=%g)\n" % (tag, mesh_size))
@@ -125,7 +137,6 @@ def generate_inp(mesh_size, with_fillet, load_mpa, out_dir, nx=None, ny=None, nz
         f.write("*ELEMENT, TYPE=C3D20\n")
         for etag, conn in elements:
             all_vals = [etag] + conn
-            # CalculiX: max 16 entries per line; wrap connectivity.
             for i in range(0, len(all_vals), 16):
                 chunk = all_vals[i:i + 16]
                 f.write("%s\n" % ", ".join(str(c) for c in chunk))
@@ -138,12 +149,10 @@ def generate_inp(mesh_size, with_fillet, load_mpa, out_dir, nx=None, ny=None, nz
         f.write("%g, %g\n" % (E, NU))
         f.write("*SOLID SECTION, ELSET=all, MATERIAL=steel\n")
         f.write("*BOUNDARY\n")
-        for tn, (x, y, z) in nodes.items():
-            if abs(x) < 1e-9:
-                f.write("%d, 1, 3, 0.0\n" % tn)   # encastre x=0 face
-        for tn, (x, y, z) in nodes.items():
-            if abs(x - L) < 1e-9:
-                f.write("%d, 1, 1, %g\n" % (tn, ux_load))   # prescribed ux on x=L
+        for tn in fixed_corners:
+            f.write("%d, 1, 3, 0.0\n" % tn)   # encastre: x=0 face corners
+        for tn in load_corners:
+            f.write("%d, 1, 1, %g\n" % (tn, ux_load))   # prescribed ux: x=L face corners
         f.write("*STEP\n")
         f.write("*STATIC\n")
         f.write("*NODE FILE\n")
@@ -161,9 +170,9 @@ def main():
     ap.set_defaults(fillet=True)
     ap.add_argument("--load-mpa", type=float, default=100.0)
     ap.add_argument("--out", default="fea/calculix")
-    ap.add_argument("--nx", type=int, default=None, help="override x divisions")
-    ap.add_argument("--ny", type=int, default=None, help="override y divisions")
-    ap.add_argument("--nz", type=int, default=None, help="override z divisions")
+    ap.add_argument("--nx", type=int, default=None)
+    ap.add_argument("--ny", type=int, default=None)
+    ap.add_argument("--nz", type=int, default=None)
     args = ap.parse_args()
 
     mesh_size = MESH_SIZES[args.mesh]

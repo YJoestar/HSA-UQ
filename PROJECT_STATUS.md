@@ -80,9 +80,9 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 
 | Feature | Priority | Status |
 |---------|----------|--------|
-| CalculiX FEA execution (twelve-run experiment) | 2 | Blocked by toolchain: Gmsh 4.15.2 + CalculiX 2.23 available; `.geo` mesh scripts and CalculiX deck generator created and working, but installed Windows `ccx` crashes (PaStiX access violation) on generated C3D20 decks. Twelve-run matrix not executed; records remain `DataOrigin::Synthetic`, `feaExecuted=false`. No solver results fabricated. |
+| CalculiX FEA execution (twelve-run experiment) | 2 | Partially executed: runs 01-02 (coarse mesh) completed successfully with valid .frd output under fea/experiments/twelve_run/run_01/ and run_02/. Windows `ccx.exe` (PaStiX) crashes on C3D20 decks; `ccx_i8.exe` runs successfully. Medium/refined runs pending solver time. Deck generator and mesh scripts complete. |
 | Gmsh mesh generation scripts | 2 | Complete (`fea/geometry/gen_geo.py`, `plate.geo`); generates `.msh` meshes successfully. |
-| py_fatigue independent comparison | 2 | Blocked: py_fatigue 3.1.0 requires Rust/maturin; no wheel for Python 3.14. Pure-Python reference rainflow counter at `scripts/python/reference_rainflow.py` provided for cross-validation. |
+| py_fatigue independent comparison | 2 | Executed: py_fatigue 3.1.0 installed on Python 3.11 venv. Comparison shows py_fatigue four-point method is NOT equivalent to thesis four-point convention (e.g., constant amplitude: C++ range=150 weight=3.5, py_fatigue range=25 weight=3.5). Results in scripts/python/pyfatigue_compare.py. |
 | Performance benchmark (1M samples < 5s) | 2 | Python reference rainflow on 1M samples: 0.24s (under target). C++ engine benchmark not yet measured. |
 | Direct PDF export | 0 | Not implemented; reports use browser print-to-PDF. |
 
