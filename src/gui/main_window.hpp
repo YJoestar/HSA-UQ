@@ -30,6 +30,12 @@ public:
     void captureUi(const QString& directory);
     void dumpUi(const QString& path);
 
+    // Test seam: expose the project model for GUI-level testing.
+    [[nodiscard]] ProjectModel* model() const { return model_; }
+
+    // Test seam: expose the page stack for GUI-level testing.
+    [[nodiscard]] QStackedWidget* stack() const { return stack_; }
+
 private:
     void buildUi();
     void buildMenus();

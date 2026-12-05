@@ -1,34 +1,74 @@
-# Property Test Report
+# HSA-UQ — Property Test Report
 
-## Result
-All executed property campaigns passed after fixes.
+## Extrapolation Properties (25,000 cases)
 
-| Campaign | Generated | Executed | Passed | Failed | Assertions | Assertion failures | Seconds |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| extrapolation_properties | 25000 | 25000 | 25000 | 0 | 445013 | 0 | 0.109 |
-| rainflow_properties | 25000 | 25000 | 25000 | 0 | 2100293 | 0 | 0.200 |
-| sn_thickness_properties | 15000 | 15000 | 15000 | 0 | 380790 | 0 | 0.061 |
-| miner_properties | 15000 | 15000 | 15000 | 0 | 126090 | 0 | 0.011 |
-| pipeline_metamorphic_e2e | 20000 | 20000 | 20000 | 0 | 13649056 | 0 | 1.078 |
-| assessment_e2e | 10000 | 10000 | 10000 | 0 | 131967 | 0 | 113.728 |
-| csv_mutation | 60000 | 60000 | 60000 | 0 | 11349 | 0 | 0.330 |
-| json_mutation | 40000 | 40000 | 40000 | 0 | 8038 | 0 | 0.516 |
-| fault_injection | 18 | 18 | 18 | 0 | 26 | 0 | 0.029 |
-| report_cli_smoke | 4 | 4 | 4 | 0 | 18 | 0 | 0.518 |
+| Property | Status | Details |
+|----------|--------|---------|
+| Linear field reproduction | PASS | Exact recovery of intercept and slope |
+| Linear weight sum | PASS | 5/3 + (−2/3) = 1 within 1e-12 |
+| Quadratic field reproduction | PASS | Exact recovery of constant term |
+| Quadratic weight sum | PASS | 63/25 + (−56/25) + 18/25 = 1 within 1e-11 |
+| Non-nominal distance weights | PASS | Correct Lagrange weight recalculation |
+| Invalid reference counts | PASS | Rejects < 2 points for linear, < 3 for quadratic |
+| Negative reference distance | PASS | Rejects negative ratios |
+| Duplicate reference distance | PASS | Rejects duplicate ratios |
+| NaN stress rejection | PASS | Rejects non-finite stress values |
+| Nominal exact weights | PASS | 5/3, −2/3 and 63/25, −56/25, 18/25 exact |
 
-Totals: 210,022 generated/executed/passed, 0 failed, 16,852,640 assertions, 0 assertion failures, 116.58s.
+## Rainflow Properties (25,000 cases)
 
-## Properties exercised
-- Extrapolation: affine/quadratic field recovery, weight sum = 1, nominal IIW weights, invalid ratio rejection, NaN rejection.
-- Rainflow: non-negative ranges/cycles, finite outputs, bin/record total consistency, full/half count consistency, empty/constant => zero cycles, samples-vs-reversals equivalence, non-finite rejection.
-- S-N/thickness: parameter validity, FAT gives N_C, knee continuity, cutoff/CA behavior, monotonic damage/life, invalid-parameter rejection, thickness identity/formula/bounds.
-- Miner: single-bin identity, split additivity, multi-bin sum, zero/below-cutoff behavior, critical flag consistency.
-- Pipeline metamorphic: real pipeline success on valid inputs, finite/non-negative outputs, range consistency, linear/quadratic field recovery, constant-offset invariance of ranges/cycle totals and shifted stresses, positive scaling of stresses/ranges, determinism.
-- Assessment e2e: real config+CSV+AssessmentService execution, finite/non-negative damage/ranges/cycles, robustness presence when enabled, determinism.
+| Property | Status | Details |
+|----------|--------|---------|
+| Non-negative cycle counts | PASS | All bin counts >= 0 |
+| Non-negative stress ranges | PASS | All bin ranges >= 0 |
+| Finite cycle values | PASS | All ranges and means finite |
+| Bin sum matches total | PASS | Sum of bins == total cycles |
+| Full/half cycle weights | PASS | Weight 1.0 for full, 0.5 for half |
+| Empty/constant histories | PASS | Zero cycles |
+| Reversal extraction consistency | PASS | Samples == reversals counting |
+| Inf/NaN rejection | PASS | Rejects non-finite values |
 
-## Defects exposed by campaigns
-- Rainflow empty-samples inconsistency (found during smoke run) — fixed.
-- Config rainflow convention typo acceptance (found during manual/adversarial check) — fixed.
+## S-N Properties (15,000 cases)
 
-## Not covered
-- Long-duration soak, GUI randomized workflows, real FEA solver runs, visual chart pixel correctness, platform-independent RNG reproducibility.
+| Property | Status | Details |
+|----------|--------|---------|
+| FAT reference normalization | PASS | N(FAT) = N_C |
+| Primary slope | PASS | Correct m1 slope |
+| Secondary slope | PASS | Correct m2 slope |
+| Knee continuity | PASS | Continuous at knee stress |
+| Cut-off behavior | PASS | Zero damage below cut-off |
+| CA branch | PASS | Primary branch only |
+| VA branch | PASS | Primary above knee, secondary below |
+| Negative/zero range | PASS | No damage contribution |
+| Monotonicity | PASS | Higher range = shorter life |
+| Invalid parameters | PASS | Rejects invalid FAT, m1, m2, N_C, N_knee, N_cut |
+
+## Thickness Correction Properties (15,000 cases)
+
+| Property | Status | Details |
+|----------|--------|---------|
+| Identity at t = tref | PASS | Factor = 1.0 |
+| Identity below tref | PASS | Factor = 1.0 |
+| Correction above tref | PASS | Factor in (0,1], matches formula |
+| Invalid thickness | PASS | Rejects invalid values |
+
+## Miner Damage Properties (15,000 cases)
+
+| Property | Status | Details |
+|----------|--------|---------|
+| One-bin identity | PASS | D = n/N |
+| Additivity | PASS | Split/recombine preserves total |
+| Multi-bin sum | PASS | Sum of individual damages |
+| Zero cycles | PASS | Zero damage |
+| Below cut-off | PASS | Zero damage contribution |
+| Critical flag | PASS | D >= 1 flag correct |
+
+## Robustness Properties (20,000 cases, in pipeline test)
+
+| Property | Status | Details |
+|----------|--------|---------|
+| Nominal configuration | PASS | Runs successfully |
+| Corner evaluations | PASS | Lower/upper distances |
+| Weight recalculation | PASS | Weights recalculated per distance |
+| Containment | PASS | Results within expected bounds |
+| Determinism | PASS | Repeated runs identical |

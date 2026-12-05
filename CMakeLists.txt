@@ -75,7 +75,7 @@ endif()
 # Desktop application (Qt 6 Widgets)
 # ---------------------------------------------------------------------------
 if(HSA_UQ_BUILD_GUI)
-    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg)
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg Test)
     qt_standard_project_setup()
 
     set(HSA_GUI_SOURCES
@@ -193,4 +193,49 @@ if(HSA_UQ_BUILD_QA)
         target_compile_definitions(hsa-qa-runner PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     endif()
     add_test(NAME hsa-qa-smoke COMMAND hsa-qa-runner --smoke)
+    add_test(NAME hsa-qa-full COMMAND hsa-qa-runner --full)
+
+    # Numerical QA: combinatorial configuration testing
+    add_executable(hsa-qa-combinatorial qa/numerical/combinatorial_config_test.cpp)
+    target_link_libraries(hsa-qa-combinatorial PRIVATE hsa_core GTest::gtest_main)
+    target_include_directories(hsa-qa-combinatorial PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    target_compile_definitions(hsa-qa-combinatorial PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    if(WIN32)
+        target_compile_definitions(hsa-qa-combinatorial PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    add_test(NAME hsa-qa-combinatorial COMMAND hsa-qa-combinatorial)
+
+    # Numerical QA: fault injection
+    add_executable(hsa-qa-fault qa/fault_injection/fault_injection_test.cpp)
+    target_link_libraries(hsa-qa-fault PRIVATE hsa_core GTest::gtest_main)
+    target_include_directories(hsa-qa-fault PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    target_compile_definitions(hsa-qa-fault PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    if(WIN32)
+        target_compile_definitions(hsa-qa-fault PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    add_test(NAME hsa-qa-fault COMMAND hsa-qa-fault)
+
+    # Performance QA: pipeline stress across dataset sizes
+    add_executable(hsa-qa-performance qa/performance/performance_stress_test.cpp)
+    target_link_libraries(hsa-qa-performance PRIVATE hsa_core GTest::gtest_main)
+    target_include_directories(hsa-qa-performance PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    target_compile_definitions(hsa-qa-performance PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    if(WIN32)
+        target_compile_definitions(hsa-qa-performance PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    add_test(NAME hsa-qa-performance COMMAND hsa-qa-performance)
+
+    # Soak QA: 1000 consecutive + extended soak
+    add_executable(hsa-qa-soak qa/soak/soak_test.cpp)
+    target_link_libraries(hsa-qa-soak PRIVATE hsa_core GTest::gtest_main)
+    target_include_directories(hsa-qa-soak PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    target_compile_definitions(hsa-qa-soak PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
+    if(WIN32)
+        target_compile_definitions(hsa-qa-soak PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+    endif()
+    add_test(NAME hsa-qa-soak COMMAND hsa-qa-soak)
 endif()

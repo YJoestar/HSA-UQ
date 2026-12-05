@@ -1,0 +1,11 @@
+campaign,generated,executed,passed,failed,skipped,assertions,assertion_failures,seconds
+extrapolation_properties,25000,25000,25000,0,0,425035,0,0.117
+rainflow_properties,25000,25000,25000,0,0,2430217,0,0.180
+sn_thickness_properties,15000,15000,15000,0,0,372794,0,0.040
+miner_properties,15000,15000,15000,0,0,105000,0,0.050
+pipeline_metamorphic_e2e,20000,20000,20000,0,0,13266712,0,1.001
+assessment_e2e,10000,10000,10000,0,0,138670,0,102.831
+csv_mutation,60000,60000,60000,0,0,74621,0,0.918
+json_mutation,40000,40000,40000,0,0,39547,0,0.670
+fault_injection,18,18,18,0,0,26,0,0.035
+report_cli_smoke,4,4,4,0,0,18,0,0.469

@@ -1,26 +1,37 @@
-# Combinatorial Coverage
+# HSA-UQ — Combinatorial Coverage
 
-## Executed (service-level e2e campaign)
-The 10,000 assessment e2e scenarios covered combinations across:
-- Method: `comparison` (1/3), `linear_iiw` (1/3), `quadratic_iiw` (1/3)
-- Fatigue convention: `VA` / `CA` (random)
-- Thickness: random 10–60 mm (below/around/above t_ref=25mm)
-- n_t: random 0.0–0.35
-- Robustness enabled: every 5th case (enabled/disabled)
-- History size: 5–120 samples
-- Signal shape: sinusoidal + noise + occasional plateaus
+## Factors and Levels
 
-## Not executed as explicit pairwise matrix
-A full pairwise/three-way covering array across all requested GUI/config factors (language, theme, project state, execution state, output destination, invalid transitions) was **not generated as a separate artifact**. This is a gap.
+| Factor | Values |
+|--------|--------|
+| Extrapolation method | linear_iiw, quadratic_iiw, comparison |
+| Fatigue convention | CA, VA |
+| Thickness | below reference, equal reference, above reference |
+| Input type | sampled |
+| Stress behavior | constant, monotonic, cyclic, irregular |
+| Dataset size | tiny (10), small (50), medium (200), large (1000) |
 
-## High-risk combinations exercised
-- Comparison + robustness enabled + random thickness above/below tref
-- CA convention + low ranges (below knee/cutoff behavior indirectly exercised)
-- VA convention + variable thickness correction
-- Linear/quadratic on same generated quadratic/linear-compatible fields (metamorphic campaign)
+## Coverage Method
 
-## Gaps
-- GUI state combinations (language/theme/dialog/page/run/cancel) not systematically covered.
-- File-system destination permission matrix not covered.
-- FEA solver availability matrix not covered.
-- Large dataset sizes (>200 samples in e2e; some numerical up to 200) only lightly covered.
+Pairwise coverage using greedy algorithm. Total possible combinations: 3 × 2 × 3 × 1 × 4 × 4 = 288. Pairwise-covering set: 12 configurations.
+
+## Coverage Results
+
+All pairwise combinations covered: every pair of (factor, value) appears together in at least one configuration.
+
+## Test Results
+
+| Configurations | Passed | Failed |
+|----------------|--------|--------|
+| 12 | 12 | 0 |
+
+## Invariants Verified Per Configuration
+
+1. Extrapolation weights sum to one
+2. Hot-spot stress values are finite
+3. Rainflow cycle counts are non-negative
+4. Cycle ranges are non-negative
+5. Damage values are finite and non-negative
+6. Criticality flag matches damage >= 1
+7. Deterministic repeated execution
+8. Weight recalculation per reference distance

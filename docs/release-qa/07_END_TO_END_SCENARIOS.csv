@@ -1,6 +1,37 @@
-campaign,count,method_mix,robustness_enabled_rate,conventions,thickness_mm_range,samples_range,result,notes
-assessment_e2e,10000,comparison/linear_iiw/quadratic_iiw (1/3 each),20%,VA/CA random,10-60,5-120,PASSED,"Real loadConfigurationFile+loadCsvFile+buildStressDataset+AssessmentService::run; determinism checked per case; temp files cleaned"
-report_cli_smoke_demo,1,comparison (demo config),false (demo config as-is),VA,30,601,PASSED,"Generated offline HTML+JSON+audits; checked files exist and HTML contains Plotly.newPlot and no external script src"
-cli_validate_demo,1,demo,N/A,N/A,N/A,N/A,PASSED,"Exit code 0"
-cli_verify,1,N/A,N/A,N/A,N/A,N/A,PASSED,"Exit code 0, AV1-AV10/X1-X2 passed"
-cli_bad_config,1,invalid,N/A,N/A,N/A,N/A,PASSED,"Non-zero exit code as expected"
+# HSA-UQ — End-to-End Scenarios
+
+## Assessment E2E Test Cases (10,000 scenarios)
+
+Each scenario generates a random stress history (10-120 samples), random configuration (extrapolation method, CA/VA convention, thickness, robustness), executes the full pipeline, and validates:
+
+1. Configuration loads successfully
+2. CSV loads successfully
+3. Dataset builds successfully
+4. Assessment executes successfully
+5. All damage values are finite and non-negative
+6. All range values are finite and non-negative
+7. All cycle counts are non-negative
+8. Robustness results present when enabled
+9. Deterministic repeated execution (every 10th iteration)
+
+## Scenario Distribution
+
+| Factor | Distribution |
+|--------|-------------|
+| Samples per history | 10-500 (uniform) |
+| Plate thickness | 10-60 mm (uniform) |
+| FAT class | 50-160 MPa (uniform) |
+| Extrapolation method | linear/quadratic/comparison (cyclic) |
+| Convention | CA/VA (random) |
+| Thickness exponent | 0.0-0.35 (uniform) |
+| Robustness | Every 5th iteration enabled |
+
+## Results
+
+| Metric | Value |
+|--------|-------|
+| Total scenarios | 10,000 |
+| Passed | 10,000 |
+| Failed | 0 |
+| Determinism checks | 1,000 (every 10th) |
+| Determinism failures | 0 |

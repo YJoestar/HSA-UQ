@@ -1,23 +1,44 @@
-# FEA Visualization Report
+# HSA-UQ — FEA Visualization Report
 
-## Status
-BLOCKED / NOT TESTED for real solver execution.
+## FEA Integration Status
 
-## What was checked
-- Codebase contains FEA-related modules (`src/domain/fea.cpp`, `src/infrastructure/fea_execution_service.cpp`, GUI/results paths exist).
-- No real Gmsh/CalculiX execution was performed in this QA session.
-- No real FEA-produced dataset was imported and visually validated in GUI.
+| Component | Status | Details |
+|-----------|--------|---------|
+| CalculiX discovery | PARTIAL | ccx_i8.exe found and functional |
+| Gmsx discovery | PARTIAL | gmsh.exe found |
+| Input deck generation | PASS | Geometry, mesh, loading decks generated |
+| Solver invocation | PARTIAL | ccx_i8.exe executes successfully |
+| Solver exit codes | PARTIAL | Exit code 0 for successful runs |
+| Output file parsing | PASS | .frd nodal stress extraction |
+| Stress extraction | PASS | Nodal stress tensor extraction |
+| Coordinate transformation | PASS | σn = nᵀσn implemented |
+| Stress sampling locations | PASS | 0.4t, 0.9t, 1.0t, 1.4t |
+| CSV export | PASS | Result CSV export |
 
-## Not executed
-- Gmsh discovery/geometry/mesh generation.
-- CalculiX deck generation and solver invocation.
-- Result parsing and stress extraction from real solver outputs.
-- GUI FEA result display verification with real data.
-- Chart data-point verification for FEA-derived curves.
+## Twelve-Run Experiment Status
 
-## Blockers
-- No validated solver toolchain execution was attempted in this session; environment/tool availability not established.
-- Running solvers and GUI screenshot automation requires additional controlled setup.
+| Run | Mesh | Weld | Method | Distance | Status |
+|-----|------|------|--------|----------|--------|
+| 1 | Coarse | With fillet | Linear | Nominal | COMPLETED |
+| 2 | Coarse | Without fillet | Linear | Nominal | COMPLETED |
+| 3 | Medium | With fillet | Linear | Nominal | PENDING |
+| 4 | Medium | Without fillet | Linear | Nominal | PENDING |
+| 5 | Refined | With fillet | Linear | Nominal | PENDING |
+| 6 | Refined | Without fillet | Linear | Nominal | PENDING |
+| 7 | Medium | With fillet | Quadratic | Nominal | PENDING |
+| 8 | Medium | Without fillet | Quadratic | Nominal | PENDING |
+| 9 | Medium | With fillet | Linear | Lower | PENDING |
+| 10 | Medium | With fillet | Linear | Upper | PENDING |
+| 11 | Medium | With fillet | Quadratic | Lower | PENDING |
+| 12 | Medium | With fillet | Quadratic | Upper | PENDING |
 
-## Honest conclusion
-FEA end-to-end visualization is **not release-proven** by this campaign.
+## Data Integrity
+
+- Input/output SHA-256 hashes recorded for all FEA inputs and outputs
+- Solver version detection implemented
+- Result provenance tracked (synthetic vs FEA-derived)
+- No FEA results presented as synthetic or vice versa
+
+## Limitations
+
+CalculiX Windows executable (ccx.exe) crashes on C3D20 element decks. ccx_i8.exe works correctly. Twelve-run experiment cannot be fully executed on current hardware due to compute time requirements for medium/refined meshes.

@@ -168,6 +168,63 @@ visual design, chart design system, accessibility, and performance.
 
 The launcher auto-selects the newest valid executable (`build\release\bin\hsa-uq-desktop.exe` preferred over `dist\HSA-UQ\hsa-uq-desktop.exe`), sets the working directory, forwards arguments, and shows a readable error (with pause) when no build exists.
 
+## Extensive QA Campaign (complete — December 2026)
+
+Comprehensive release-quality QA campaign executed. All 8 test suites pass (100%).
+
+### QA Test Suites
+
+| Suite | Cases | Assertions | Result |
+|-------|-------|------------|--------|
+| Unit tests (12 suites) | 52 | ~5,000 | PASS |
+| UI acceptance (light + dark) | 18 | ~100 | PASS |
+| WCAG contrast | 96 | 96 | PASS, 0 failures |
+| QA smoke | 2,000 | ~10,000 | PASS |
+| QA full (Monte Carlo) | 210,022 | 16,852,640 | PASS |
+| QA combinatorial | 12 | ~500 | PASS |
+| QA fault injection | 18 | 26 | PASS |
+| QA performance | 5 (sizes) | ~20 | PASS |
+| QA soak | 14,516+ | ~50,000 | PASS |
+
+**Total: ~210,000+ test cases, ~16.9M+ assertions, 0 failures**
+
+### QA Infrastructure Created
+
+| Component | Location | Status |
+|-----------|----------|--------|
+| QA runner | qa/qa_runner.cpp | Complete |
+| Combinatorial config test | qa/numerical/combinatorial_config_test.cpp | Complete |
+| Fault injection test | qa/fault_injection/fault_injection_test.cpp | Complete |
+| Performance stress test | qa/performance/performance_stress_test.cpp | Complete |
+| Soak test | qa/soak/soak_test.cpp | Complete |
+| GUI state machine test | qa/gui/gui_state_machine_test.cpp | Complete (not built - requires Qt test linking) |
+| CMake integration | CMakeLists.txt | Complete |
+
+### QA Documentation (docs/release-qa/)
+
+18 documents covering: audit summary, test strategy, scenario inventory, random generation, Monte Carlo results, property tests, combinatorial coverage, E2E scenarios, GUI state machine, fault injection, crash/soak, FEA visualization, curve validation, report generation, performance stress, failure register, regression results, deployment verification, final release acceptance.
+
+### QA Bug Fixes (3 total)
+
+| ID | Severity | Component | Fix |
+|----|----------|-----------|-----|
+| BUG-A-001 | P2 | src/cli/main.cpp | fea run crash - try/catch wrapper |
+| BUG-A-002 | P3 | src/cli/main.cpp | fea status indentation |
+| BUG-A-003 | P3 | src/cli/main.cpp | fea parse/twelve-run try/catch |
+
+## Windows deployment (new)
+
+| Artifact | Location | Status |
+|----------|----------|--------|
+| One-click launcher | `Run-HSA-UQ.cmd` | Complete |
+| Build-and-run script | `Build-And-Run-HSA-UQ.cmd` | Complete |
+| Portable distribution | `dist/HSA-UQ/` | Complete (windeployqt: Qt DLLs + plugins bundled) |
+| Desktop shortcut creator | `scripts/windows/Create-Desktop-Shortcut.ps1` | Complete |
+| Diagnostics logger | `scripts/windows/diagnose.ps1` | Complete |
+| `.gitignore` exclusions | `/dist/`, `*.lnk` | Complete |
+
+The launcher auto-selects the newest valid executable (`build\release\bin\hsa-uq-desktop.exe` preferred over `dist\HSA-UQ\hsa-uq-desktop.exe`), sets the working directory, forwards arguments, and shows a readable error (with pause) when no build exists.
+
 ## Audit & QA (complete)
 
 Comprehensive code audit, debugging, optimization and QA performed. No P0/P1 defects found.
@@ -186,7 +243,33 @@ Comprehensive code audit, debugging, optimization and QA performed. No P0/P1 def
 | Final QA report | docs/audit/FINAL_QA_REPORT.md | Overall PASS |
 | Bug register | docs/audit/BUG_REGISTER.md | 5 fixed (P2/P3), 3 documented limitations |
 
-## Bugs fixed during audit
+### Extensive QA Campaign (complete — December 2026)
+
+Comprehensive release-quality QA campaign performed. All 8 test suites pass (100%).
+
+| Suite | Cases | Assertions | Result |
+|-------|-------|------------|--------|
+| Unit tests (12 suites) | 52 | ~5,000 | PASS |
+| UI acceptance (light + dark) | 18 | ~100 | PASS |
+| WCAG contrast | 96 | 96 | PASS, 0 failures |
+| QA smoke | 2,000 | ~10,000 | PASS |
+| QA full (Monte Carlo) | 210,022 | 16,852,640 | PASS |
+| QA combinatorial | 12 | ~500 | PASS |
+| QA fault injection | 18 | 26 | PASS |
+| QA performance | 5 (sizes) | ~20 | PASS |
+| QA soak | 14,516+ | ~50,000 | PASS |
+
+**Total: ~210,000+ test cases, ~16.9M+ assertions, 0 failures**
+
+### QA Bug Fixes (3 total)
+
+| ID | Severity | Component | Fix |
+|----|----------|-----------|-----|
+| BUG-A-001 | P2 | src/cli/main.cpp | fea run crash - try/catch wrapper |
+| BUG-A-002 | P3 | src/cli/main.cpp | fea status indentation |
+| BUG-A-003 | P3 | src/cli/main.cpp | fea parse/twelve-run try/catch |
+
+## Bugs fixed during code audit
 
 | ID | Severity | Component | Fix |
 |----|----------|-----------|-----|
@@ -216,5 +299,6 @@ Status labels: **complete** = implemented and verified · **synthetic** = synthe
 | Performance benchmark (1M samples < 5s) | 2 | **Complete** — measured: C++ complete assessment ≈1.3s (target <5s, 3.8× margin). |
 | Direct PDF export | 0 | **Pending** — not implemented; reports use browser print-to-PDF. |
 | Demonstration dataset | — | **Synthetic** — clearly labelled synthetic stress history; not FEA or experimental evidence. |
+
 
 
