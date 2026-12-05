@@ -39,6 +39,7 @@ enum class PageIndex {
     History = 9,
     Settings = 10,
     FEA = 11,
+    DemoResults = 12,
 };
 
 class PageWidget : public QWidget {
@@ -288,6 +289,36 @@ private:
     QLabel* plotlyStatus_{nullptr};
     QComboBox* themeSelector_{nullptr};
     QComboBox* languageSelector_{nullptr};
+};
+
+class DemoResultsPage final : public PageWidget {
+    Q_OBJECT
+
+public:
+    explicit DemoResultsPage(ProjectModel* model, QWidget* parent = nullptr);
+    void refresh() override;
+
+private:
+    void runDemo();
+    void rebuild();
+    void buildEmptyState(QVBoxLayout* layout);
+    void buildOverviewTab(QTabWidget* tabs);
+    void buildHistoryTab(QTabWidget* tabs);
+    void buildExtrapolationTab(QTabWidget* tabs);
+    void buildRainflowTab(QTabWidget* tabs);
+    void buildSnTab(QTabWidget* tabs);
+    void buildDamageTab(QTabWidget* tabs);
+    void buildThicknessTab(QTabWidget* tabs);
+    void buildRobustnessTab(QTabWidget* tabs);
+    void buildAuditTab(QTabWidget* tabs);
+
+    QLabel* status_{nullptr};
+    QPushButton* runButton_{nullptr};
+    QPushButton* reportButton_{nullptr};
+    QPushButton* folderButton_{nullptr};
+    QPushButton* resetButton_{nullptr};
+    QVBoxLayout* body_{nullptr};
+    QWidget* bodyWidget_{nullptr};
 };
 
 class FEAPage final : public PageWidget {

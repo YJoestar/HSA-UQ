@@ -43,6 +43,7 @@ add_library(hsa_core STATIC
     src/domain/verification.cpp
     src/domain/version.cpp
     src/application/assessment_service.cpp
+    src/application/demo_runner.cpp
     src/application/repositories.cpp
     src/infrastructure/audit.cpp
     src/infrastructure/configuration_json.cpp
@@ -50,6 +51,7 @@ add_library(hsa_core STATIC
     src/infrastructure/fea_execution_service.cpp
     src/infrastructure/serialization.cpp
     src/infrastructure/sha256.cpp
+    src/reporting/demo_report.cpp
     src/reporting/report.cpp
 )
 target_include_directories(hsa_core PUBLIC ${HSA_INCLUDE_DIR})
@@ -156,6 +158,7 @@ if(HSA_UQ_BUILD_TESTS)
     include(CTest)
     find_package(GTest REQUIRED)
     add_executable(hsa-uq-tests
+        tests/unit/test_demo.cpp
         tests/unit/test_domain.cpp
         tests/unit/test_infrastructure.cpp
         tests/unit/test_verification_runner.cpp

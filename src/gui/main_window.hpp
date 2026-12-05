@@ -50,6 +50,9 @@ private:
     void showAbout();
     void toggleTheme();
     void showCommandPalette();
+    void runClassroomDemo();
+    void resetClassroomDemo();
+    void openClassroomReport();
     QWidget* createTopToolbar();
     void toggleSidebar();
     void onThemeChanged(ThemeMode mode);

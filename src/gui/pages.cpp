@@ -220,8 +220,8 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
                        "hot-spot fatigue assessment."),
         this);
     header->setBadge(QStringLiteral("IIW TYPE A"), QStringLiteral("analytical"));
-    auto* demo = new QPushButton(QStringLiteral("Load demonstration"), this);
-    auto* newButton = primaryButton(QStringLiteral("New assessment"), this);
+    auto* demo = primaryButton(QStringLiteral("RUN DEMO"), this);
+    auto* newButton = new QPushButton(QStringLiteral("New assessment"), this);
     header->actions()->addWidget(demo);
     header->actions()->addWidget(newButton);
     root->addWidget(header);
@@ -388,11 +388,17 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
     root->addStretch();
 
     connect(demo, &QPushButton::clicked, this, [this] {
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        QApplication::processEvents();
         QString error;
-        if (!model_->loadBundledDemo(&error)) {
-            QMessageBox::warning(this, QStringLiteral("Demonstration"),
-                                 error.isEmpty() ? QStringLiteral("Load failed.") : error);
+        const bool ok = model_->runClassroomDemo(&error);
+        QApplication::restoreOverrideCursor();
+        if (!ok) {
+            QMessageBox::warning(this, QStringLiteral("Classroom demonstration"),
+                                 error.isEmpty() ? QStringLiteral("Run failed.") : error);
+            return;
         }
+        emit navigateRequested(static_cast<int>(PageIndex::DemoResults));
         refresh();
     });
     connect(newButton, &QPushButton::clicked, this, [this] {
@@ -2959,6 +2965,714 @@ void SettingsPage::saveReportDirectory() {
 // ---------------------------------------------------------------------------
 // FEAPage
 // ---------------------------------------------------------------------------
+
+// ---------------------------------------------------------------------------
+// Classroom Demonstration results
+// ---------------------------------------------------------------------------
+DemoResultsPage::DemoResultsPage(ProjectModel* model, QWidget* parent)
+    : PageWidget(model, parent) {
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(30, 24, 30, 32);
+    root->setSpacing(16);
+
+    auto* header = new PageHeader(
+        QStringLiteral("Classroom Demonstration"),
+        QStringLiteral("One click runs the real HSA-UQ engine four times on a deterministic "
+                       "analytical field: linear/quadratic extrapolation crossed with VA/CA."),
+        this);
+    header->setBadge(QStringLiteral("SYNTHETIC ANALYTICAL"), QStringLiteral("synthetic"));
+    runButton_ = primaryButton(QStringLiteral("RUN DEMO"), this);
+    reportButton_ = new QPushButton(QStringLiteral("Open report"), this);
+    folderButton_ = new QPushButton(QStringLiteral("Open report folder"), this);
+    resetButton_ = new QPushButton(QStringLiteral("Reset demo"), this);
+    header->actions()->addWidget(reportButton_);
+    header->actions()->addWidget(folderButton_);
+    header->actions()->addWidget(resetButton_);
+    header->actions()->addWidget(runButton_);
+    root->addWidget(header);
+
+    auto* banner = makeNote(
+        QStringLiteral("SYNTHETIC ANALYTICAL DEMONSTRATION - NOT FEA OR EXPERIMENTAL DATA. "
+                       "The stress field is generated from a closed-form formula. No mesh, "
+                       "convergence study, contour plot or experimental measurement is "
+                       "presented."),
+        QStringLiteral("noteCritical"));
+    banner->setTextFormat(Qt::PlainText);
+    root->addWidget(banner);
+
+    status_ = makeNote(QStringLiteral("No classroom demonstration has been run in this session."));
+    status_->setWordWrap(true);
+    root->addWidget(status_);
+
+    bodyWidget_ = new QWidget;
+    body_ = new QVBoxLayout(bodyWidget_);
+    body_->setContentsMargins(0, 0, 0, 0);
+    body_->setSpacing(14);
+    root->addWidget(bodyWidget_, 1);
+
+    root->addWidget(makeNote(
+        QStringLiteral("The demonstration workspace lives under the application's local data "
+                       "folder. It never overwrites a user project or dataset. Re-running "
+                       "rebuilds only the known ClassroomDemo subdirectories.")));
+
+    connect(runButton_, &QPushButton::clicked, this, [this] { runDemo(); });
+    connect(reportButton_, &QPushButton::clicked, this, [this] {
+        const auto* demo = model_->classroomDemo();
+        if (demo != nullptr) {
+            QDesktopServices::openUrl(QUrl::fromLocalFile(toQString(demo->reportPath)));
+        }
+    });
+    connect(folderButton_, &QPushButton::clicked, this, [this] {
+        const auto* demo = model_->classroomDemo();
+        if (demo != nullptr) {
+            QDesktopServices::openUrl(
+                QUrl::fromLocalFile(toQString(demo->reportsDirectory)));
+        }
+    });
+    connect(resetButton_, &QPushButton::clicked, this, [this] {
+        const auto answer = QMessageBox::question(
+            this, QStringLiteral("Reset classroom demonstration"),
+            QStringLiteral("Remove the isolated ClassroomDemo workspace and its reports? "
+                           "User projects and datasets are not affected."));
+        if (answer == QMessageBox::Yes) model_->resetClassroomDemo();
+    });
+    connect(model_, &ProjectModel::classroomDemoCompleted, this, [this] { refresh(); });
+    connect(model_, &ProjectModel::classroomDemoReset, this, [this] { refresh(); });
+
+    refresh();
+}
+
+void DemoResultsPage::refresh() {
+    const auto* demo = model_->classroomDemo();
+    const bool hasDemo = demo != nullptr;
+    reportButton_->setEnabled(hasDemo);
+    folderButton_->setEnabled(hasDemo);
+    resetButton_->setEnabled(hasDemo);
+    if (!hasDemo) {
+        setNoteStyle(status_,
+                     QStringLiteral("No classroom demonstration has been run in this session. "
+                                    "Workspace: %1")
+                         .arg(model_->demoWorkspaceDirectory()),
+                     QStringLiteral("note"));
+    } else {
+        setNoteStyle(
+            status_,
+            QStringLiteral("Completed %1 UTC | %2/%3 validation checks passed | workspace %4")
+                .arg(QString::fromStdString(demo->generatedUtc))
+                .arg(demo->validation.passed)
+                .arg(demo->validation.passed + demo->validation.failed)
+                .arg(toQString(demo->workspaceRoot)),
+            demo->validation.allPassed() ? QStringLiteral("noteOk")
+                                         : QStringLiteral("noteWarn"));
+    }
+    rebuild();
+}
+
+void DemoResultsPage::runDemo() {
+    runButton_->setEnabled(false);
+    setNoteStyle(status_,
+                 QStringLiteral("Running the real engine for four scenarios. This is a local, "
+                                "deterministic computation."),
+                 QStringLiteral("note"));
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+    QString error;
+    const bool ok = model_->runClassroomDemo(&error);
+    QApplication::restoreOverrideCursor();
+    runButton_->setEnabled(true);
+    if (!ok) {
+        setNoteStyle(status_,
+                     QStringLiteral("Classroom demonstration failed: %1").arg(error),
+                     QStringLiteral("noteWarn"));
+        QMessageBox::warning(this, QStringLiteral("Classroom demonstration"),
+                             error.isEmpty() ? QStringLiteral("Run failed.") : error);
+        refresh();
+        return;
+    }
+    refresh();
+}
+
+void DemoResultsPage::rebuild() {
+    clearLayout(body_);
+    const auto* demo = model_->classroomDemo();
+    if (demo == nullptr) {
+        buildEmptyState(body_);
+        return;
+    }
+
+    auto* tabs = new QTabWidget(bodyWidget_);
+    buildOverviewTab(tabs);
+    buildHistoryTab(tabs);
+    buildExtrapolationTab(tabs);
+    buildRainflowTab(tabs);
+    buildSnTab(tabs);
+    buildDamageTab(tabs);
+    buildThicknessTab(tabs);
+    buildRobustnessTab(tabs);
+    buildAuditTab(tabs);
+    body_->addWidget(tabs, 1);
+
+    body_->addWidget(makeNote(
+        QStringLiteral("FEA MESH STUDY - EXTERNAL SOLVER DATA REQUIRED. The demonstration does "
+                       "not fabricate mesh density, convergence or stress contour data."),
+        QStringLiteral("noteWarn")));
+}
+
+void DemoResultsPage::buildEmptyState(QVBoxLayout* layout) {
+    auto* panel = new SectionPanel(
+        QStringLiteral("Run the demonstration"),
+        QStringLiteral("No fabricated output is shown before the engine has run."));
+    panel->body()->addWidget(makeNote(
+        QStringLiteral("Press RUN DEMO. The application generates a deterministic analytical "
+                       "dataset, executes four real assessments, validates the closed-form "
+                       "expectations, writes an offline HTML report and records SHA-256 audit "
+                       "hashes.")));
+    auto* run = primaryButton(QStringLiteral("RUN DEMO"));
+    connect(run, &QPushButton::clicked, this, [this] { runDemo(); });
+    panel->body()->addWidget(makeButtonRow({run}));
+    panel->body()->addWidget(new QLabel(QStringLiteral("Workspace: %1")
+                                            .arg(model_->demoWorkspaceDirectory())));
+    layout->addWidget(panel);
+    layout->addStretch();
+}
+
+void DemoResultsPage::buildOverviewTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    const auto* linearVA = demo->linearVA();
+    const auto* quadraticVA = demo->quadraticVA();
+    auto damageOf = [](const DemoScenarioResult* scenario) {
+        return scenario == nullptr || scenario->result.primary() == nullptr
+                   ? 0.0
+                   : scenario->result.primary()->pipeline.damage.total_damage;
+    };
+    auto rangeOf = [](const DemoScenarioResult* scenario) {
+        return scenario == nullptr || scenario->result.primary() == nullptr
+                   ? 0.0
+                   : scenario->result.primary()->pipeline.hot_spot_range_corrected_mpa;
+    };
+
+    auto* checks = new MetricCard;
+    checks->setData(QStringLiteral("Validation checks"),
+                    QStringLiteral("%1 / %2")
+                        .arg(demo->validation.passed)
+                        .arg(demo->validation.passed + demo->validation.failed),
+                    QStringLiteral("analytical expectations"),
+                    demo->validation.allPassed() ? QStringLiteral("ok")
+                                                 : QStringLiteral("critical"));
+    auto* linearCard = new MetricCard;
+    linearCard->setData(QStringLiteral("Linear hot-spot range"),
+                        formatNumber(rangeOf(linearVA), 4), QStringLiteral("MPa corrected"));
+    auto* quadraticCard = new MetricCard;
+    quadraticCard->setData(QStringLiteral("Quadratic hot-spot range"),
+                           formatNumber(rangeOf(quadraticVA), 4), QStringLiteral("MPa corrected"));
+    auto* damageCard = new MetricCard;
+    damageCard->setData(QStringLiteral("VA damage (linear / quadratic)"),
+                        QStringLiteral("%1 / %2")
+                            .arg(formatScientific(damageOf(linearVA), 3),
+                                 formatScientific(damageOf(quadraticVA), 3)),
+                        QStringLiteral("Miner index"));
+    layout->addWidget(makeMetricRow({checks, linearCard, quadraticCard, damageCard}));
+
+    auto* scenarios = new SectionPanel(
+        QStringLiteral("Four real engine runs"),
+        QStringLiteral("The same synthetic history is assessed with linear and quadratic IIW "
+                       "extrapolation under VA and CA S-N conventions."));
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Method"),
+                       QStringLiteral("Convention"), QStringLiteral("Range uncorrected [MPa]"),
+                       QStringLiteral("Thickness factor"), QStringLiteral("Range corrected [MPa]"),
+                       QStringLiteral("Cycles"), QStringLiteral("Damage D")});
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        appendTableRow(table,
+                       {QString::fromStdString(scenario.title),
+                        methodName(scenario.configuration.extrapolation.method),
+                        QString::fromStdString(toString(scenario.configuration.sn.convention)),
+                        formatNumber(primary->pipeline.hot_spot_range_uncorrected_mpa, 4),
+                        formatNumber(primary->pipeline.thickness_factor, 6),
+                        formatNumber(primary->pipeline.hot_spot_range_corrected_mpa, 4),
+                        formatNumber(primary->pipeline.histogram.total_cycles, 2),
+                        formatScientific(primary->pipeline.damage.total_damage, 4)});
+    }
+    fitTableRows(table);
+    scenarios->body()->addWidget(table);
+    layout->addWidget(scenarios);
+
+    auto* validation = new SectionPanel(
+        QStringLiteral("Validation against analytical expectations"),
+        QStringLiteral("Every result is checked against a closed-form expectation."));
+    auto* checksTable = new QTableWidget;
+    setupTable(checksTable, {QStringLiteral("Status"), QStringLiteral("Check"),
+                             QStringLiteral("Expected"), QStringLiteral("Actual")});
+    for (const auto& check : demo->validation.checks) {
+        appendTableRow(checksTable,
+                       {check.passed ? QStringLiteral("PASS") : QStringLiteral("FAIL"),
+                        QString::fromStdString(check.id),
+                        QString::fromStdString(check.expected),
+                        QString::fromStdString(check.actual)});
+    }
+    fitTableRows(checksTable);
+    validation->body()->addWidget(checksTable);
+    layout->addWidget(validation);
+
+    auto* fea = new SectionPanel(QStringLiteral("FEA mesh study"));
+    fea->body()->addWidget(makeNote(
+        QStringLiteral("FEA MESH STUDY - EXTERNAL SOLVER DATA REQUIRED. No mesh, convergence "
+                       "curve or contour data is generated by this demonstration."),
+        QStringLiteral("noteWarn")));
+    layout->addWidget(fea);
+
+    layout->addStretch();
+    tabs->addTab(page, QStringLiteral("Overview"));
+}
+
+void DemoResultsPage::buildHistoryTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* surface = new PlotWidget(page);
+    surface->setTitle(QStringLiteral("Surface stress at the four reference locations"));
+    surface->setAxisTitles(QStringLiteral("Time [s]"), QStringLiteral("Surface stress [MPa]"));
+    QVector<PlotSeries> surfaceSeries;
+    const QVector<QColor> colors{hsa::gui::palette().navy, hsa::gui::palette().teal,
+                                 hsa::gui::palette().amber, QColor(QStringLiteral("#8e4a8e"))};
+    int index = 0;
+    for (const auto& column : demo->dataset.columns()) {
+        surfaceSeries.push_back(seriesFromValues(
+            QStringLiteral("x/t = %1").arg(QString::number(column.ratio_to_thickness, 'g', 3)),
+            demo->dataset.time(), column.values_mpa, colors.at(index % colors.size())));
+        ++index;
+    }
+    surface->setSeries(surfaceSeries);
+    layout->addWidget(surface, 1);
+
+    auto* hotspot = new PlotWidget(page);
+    hotspot->setTitle(QStringLiteral("Corrected hot-spot histories"));
+    hotspot->setAxisTitles(QStringLiteral("Time [s]"),
+                           QStringLiteral("Hot-spot stress [MPa]"));
+    QVector<PlotSeries> hotspotSeries;
+    if (const auto* linear = demo->linearVA(); linear != nullptr && linear->result.primary() != nullptr) {
+        hotspotSeries.push_back(seriesFromValues(
+            QStringLiteral("Linear extrapolation (VA and CA)"), demo->dataset.time(),
+            linear->result.primary()->pipeline.hot_spot_corrected_mpa,
+            hsa::gui::palette().navy));
+    }
+    if (const auto* quadratic = demo->quadraticVA();
+        quadratic != nullptr && quadratic->result.primary() != nullptr) {
+        hotspotSeries.push_back(seriesFromValues(
+            QStringLiteral("Quadratic extrapolation (VA and CA)"), demo->dataset.time(),
+            quadratic->result.primary()->pipeline.hot_spot_corrected_mpa,
+            hsa::gui::palette().teal));
+    }
+    hotspot->setSeries(hotspotSeries);
+    layout->addWidget(hotspot, 1);
+
+    layout->addWidget(makeNote(
+        QStringLiteral("These are interpolated analytical values from the generated formula. "
+                       "They are not measured or finite-element stresses.")));
+    tabs->addTab(page, QStringLiteral("Stress histories"));
+}
+
+void DemoResultsPage::buildExtrapolationTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* plot = new PlotWidget(page);
+    plot->setTitle(QStringLiteral("Reference stresses at the time of maximum"));
+    plot->setAxisTitles(QStringLiteral("Reference distance x/t"),
+                        QStringLiteral("Surface stress [MPa]"));
+    QVector<PlotSeries> series;
+    auto addScenario = [&](const DemoScenarioResult* scenario, const QString& name,
+                           const QColor& color) {
+        if (scenario == nullptr || scenario->result.primary() == nullptr) return;
+        const auto& pipeline = scenario->result.primary()->pipeline;
+        PlotSeries points;
+        points.name = name;
+        points.color = color;
+        points.drawPoints = true;
+        for (std::size_t i = 0;
+             i < pipeline.reference_ratios.size() &&
+             i < pipeline.reference_stress_at_max_mpa.size();
+             ++i) {
+            points.x.push_back(pipeline.reference_ratios[i]);
+            points.y.push_back(pipeline.reference_stress_at_max_mpa[i]);
+        }
+        series.push_back(points);
+    };
+    addScenario(demo->linearVA(), QStringLiteral("Linear reference points"),
+                hsa::gui::palette().navy);
+    addScenario(demo->quadraticVA(), QStringLiteral("Quadratic reference points"),
+                hsa::gui::palette().teal);
+    plot->setSeries(series);
+    layout->addWidget(plot, 1);
+
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Reference x/t"),
+                       QStringLiteral("Weights"), QStringLiteral("Nominal IIW"),
+                       QStringLiteral("Uncorrected range [MPa]")});
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        QStringList ratios;
+        QStringList weights;
+        for (std::size_t i = 0; i < primary->pipeline.weights.ratios.size(); ++i) {
+            ratios << QString::number(primary->pipeline.weights.ratios[i], 'g', 4);
+            weights << QString::number(primary->pipeline.weights.weights[i], 'g', 6);
+        }
+        appendTableRow(table,
+                       {QString::fromStdString(scenario.title),
+                        ratios.join(QStringLiteral(", ")),
+                        weights.join(QStringLiteral(", ")),
+                        primary->pipeline.weights.nominal_configuration ? QStringLiteral("yes")
+                                                                        : QStringLiteral("no"),
+                        formatNumber(primary->pipeline.hot_spot_range_uncorrected_mpa, 5)});
+    }
+    fitTableRows(table);
+    layout->addWidget(table);
+    layout->addWidget(makeNote(
+        QStringLiteral("Extrapolation is evaluated at the weld toe (x/t = 0). The synthetic "
+                       "quadratic field makes both methods recover a closed-form range: 81 MPa "
+                       "linear and 90 MPa quadratic.")));
+    tabs->addTab(page, QStringLiteral("Extrapolation"));
+}
+
+void DemoResultsPage::buildRainflowTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* plot = new PlotWidget(page);
+    plot->setTitle(QStringLiteral("Rainflow range histogram"));
+    plot->setAxisTitles(QStringLiteral("Stress range [MPa]"), QStringLiteral("Cycles"));
+    QVector<PlotSeries> series;
+    const QVector<QColor> colors{hsa::gui::palette().navy, hsa::gui::palette().teal,
+                                 hsa::gui::palette().amber, QColor(QStringLiteral("#8e4a8e"))};
+    int index = 0;
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        PlotSeries bins;
+        bins.name = QString::fromStdString(scenario.title);
+        bins.color = colors.at(index % colors.size());
+        bins.drawPoints = true;
+        for (const auto& bin : primary->pipeline.histogram.bins) {
+            bins.x.push_back(bin.range_mpa);
+            bins.y.push_back(bin.cycles);
+        }
+        series.push_back(bins);
+        ++index;
+    }
+    plot->setSeries(series);
+    layout->addWidget(plot, 1);
+
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Below cut-off"),
+                       QStringLiteral("Cut-off to knee"), QStringLiteral("Above knee"),
+                       QStringLiteral("Full"), QStringLiteral("Half"),
+                       QStringLiteral("Total")});
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        const auto& histogram = primary->pipeline.histogram;
+        double below = 0.0;
+        double middle = 0.0;
+        double above = 0.0;
+        for (const auto& bin : histogram.bins) {
+            if (bin.range_mpa < scenario.cutOffStressMpa) {
+                below += bin.cycles;
+            } else if (bin.range_mpa < scenario.kneeStressMpa) {
+                middle += bin.cycles;
+            } else {
+                above += bin.cycles;
+            }
+        }
+        appendTableRow(table,
+                       {QString::fromStdString(scenario.title), formatNumber(below, 2),
+                        formatNumber(middle, 2), formatNumber(above, 2),
+                        QString::number(static_cast<qlonglong>(histogram.full_cycle_count)),
+                        QString::number(static_cast<qlonglong>(histogram.half_cycle_count)),
+                        formatNumber(histogram.total_cycles, 2)});
+    }
+    fitTableRows(table);
+    layout->addWidget(table);
+    layout->addWidget(makeNote(
+        QStringLiteral("Appendix A reversal sequence [0, 5, -3, 4, -3, 6, 0] reproduces one "
+                       "full cycle of range 7 MPa and four residual half-cycles of range 5, 8, "
+                       "9 and 6 MPa. VA cut-off = %1 MPa; S-N knee = %2 MPa.")
+                          .arg(formatNumber(demo->cutOffStressMpa(), 4),
+                               formatNumber(demo->kneeStressMpa(), 4))));
+    tabs->addTab(page, QStringLiteral("Rainflow"));
+}
+
+void DemoResultsPage::buildSnTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* plot = new PlotWidget(page);
+    plot->setTitle(QStringLiteral("S-N curves (VA primary and secondary branches)"));
+    plot->setAxisTitles(QStringLiteral("Stress range [MPa]"),
+                        QStringLiteral("Cycles to failure N"));
+    QVector<PlotSeries> series;
+    const auto* reference = demo->linearVA();
+    if (reference != nullptr) {
+        SNCurve curve(reference->configuration.sn);
+        PlotSeries primary;
+        primary.name = QStringLiteral("VA primary branch");
+        primary.color = hsa::gui::palette().navy;
+        PlotSeries secondary;
+        secondary.name = QStringLiteral("VA secondary branch");
+        secondary.color = hsa::gui::palette().teal;
+        secondary.dashed = true;
+        const double lower = std::max(1.0, curve.cutOffStressMpa() * 0.9);
+        const double upper = 200.0;
+        for (int step = 0; step <= 260; ++step) {
+            const double fraction = static_cast<double>(step) / 260.0;
+            const double range = lower * std::pow(upper / lower, fraction);
+            const auto life = curve.evaluate(range);
+            if (!life.contributes) continue;
+            if (life.branch == SNBranch::Secondary) {
+                secondary.x.push_back(range);
+                secondary.y.push_back(life.cycles_to_failure);
+            } else {
+                primary.x.push_back(range);
+                primary.y.push_back(life.cycles_to_failure);
+            }
+        }
+        series.push_back(primary);
+        series.push_back(secondary);
+    }
+    plot->setSeries(series);
+    layout->addWidget(plot, 1);
+
+    layout->addWidget(makeNote(
+        QStringLiteral("FAT 90 MPa, m1 = 3, m2 = 5, NC = 2e6, Nknee = 1e7, Ncut = 1e8. "
+                       "CA uses only the primary branch and treats ranges below the knee as "
+                       "non-damaging, so CA damage is lower than VA damage for the same "
+                       "history.")));
+    tabs->addTab(page, QStringLiteral("S-N curves"));
+}
+
+void DemoResultsPage::buildDamageTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* totals = new QTableWidget;
+    setupTable(totals, {QStringLiteral("Scenario"), QStringLiteral("Total cycles"),
+                        QStringLiteral("Below cut-off"), QStringLiteral("Miner damage D"),
+                        QStringLiteral("Critical (D >= 1)")});
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        appendTableRow(totals,
+                       {QString::fromStdString(scenario.title),
+                        formatNumber(primary->pipeline.histogram.total_cycles, 2),
+                        formatNumber(primary->pipeline.damage.cycles_below_cutoff, 2),
+                        formatScientific(primary->pipeline.damage.total_damage, 5),
+                        primary->pipeline.damage.critical ? QStringLiteral("yes")
+                                                          : QStringLiteral("no")});
+    }
+    fitTableRows(totals);
+    layout->addWidget(totals);
+
+    const auto* linearVA = demo->linearVA();
+    if (linearVA != nullptr && linearVA->result.primary() != nullptr) {
+        auto* bins = new SectionPanel(
+            QStringLiteral("Linear + VA bin contributions"),
+            QStringLiteral("Each row is a counted bin; n/N is summed to the total damage."));
+        auto* table = new QTableWidget;
+        setupTable(table, {QStringLiteral("Range [MPa]"), QStringLiteral("Mean [MPa]"),
+                           QStringLiteral("Cycles"), QStringLiteral("N at range"),
+                           QStringLiteral("n/N"), QStringLiteral("S-N branch")});
+        for (const auto& contribution :
+             linearVA->result.primary()->pipeline.damage.per_bin) {
+            appendTableRow(
+                table,
+                {formatNumber(contribution.range_mpa, 4),
+                 formatNumber(contribution.mean_mpa, 4),
+                 formatNumber(contribution.cycles, 2),
+                 contribution.contributes ? formatScientific(contribution.fatigue_life, 5)
+                                          : QStringLiteral("not damaging"),
+                 formatScientific(contribution.contribution, 6),
+                 QString::fromStdString(contribution.branch)});
+        }
+        fitTableRows(table);
+        bins->body()->addWidget(table);
+        layout->addWidget(bins);
+    }
+    layout->addWidget(makeNote(
+        QStringLiteral("D >= 1 is a codified design index, not a universal physical failure "
+                       "threshold. Miner's rule is a linear damage accumulation model.")));
+    tabs->addTab(page, QStringLiteral("Miner damage"));
+}
+
+void DemoResultsPage::buildThicknessTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    const auto& config = demo->scenarios.front().configuration;
+    const double expected =
+        std::pow(config.thickness_correction.t_ref_mm / config.geometry.plate_thickness_mm,
+                 config.thickness_correction.n_t);
+    layout->addWidget(makeNote(
+        QStringLiteral("Correction: sigma_corrected = sigma_uncorrected * "
+                       "(t_ref/t)^n_t. With t_ref = %1 mm, t = %2 mm and n_t = %3, the factor "
+                       "is %4.")
+            .arg(formatNumber(config.thickness_correction.t_ref_mm, 3),
+                 formatNumber(config.geometry.plate_thickness_mm, 3),
+                 formatNumber(config.thickness_correction.n_t, 3),
+                 formatNumber(expected, 12))));
+
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Uncorrected range [MPa]"),
+                       QStringLiteral("Thickness factor"),
+                       QStringLiteral("Corrected range [MPa]")});
+    for (const auto& scenario : demo->scenarios) {
+        const auto* primary = scenario.result.primary();
+        if (primary == nullptr) continue;
+        appendTableRow(table,
+                       {QString::fromStdString(scenario.title),
+                        formatNumber(primary->pipeline.hot_spot_range_uncorrected_mpa, 5),
+                        formatNumber(primary->pipeline.thickness_factor, 12),
+                        formatNumber(primary->pipeline.hot_spot_range_corrected_mpa, 5)});
+    }
+    fitTableRows(table);
+    layout->addWidget(table);
+    layout->addWidget(makeNote(
+        QStringLiteral("The thickness correction is a codified stress-scaling rule. It does not "
+                       "change the rainflow count or add a size-effect uncertainty model.")));
+    layout->addStretch();
+    tabs->addTab(page, QStringLiteral("Thickness"));
+}
+
+void DemoResultsPage::buildRobustnessTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Samples"),
+                       QStringLiteral("Damage min"), QStringLiteral("Damage max"),
+                       QStringLiteral("Stress range min [MPa]"),
+                       QStringLiteral("Stress range max [MPa]"),
+                       QStringLiteral("Stress contained"), QStringLiteral("Damage contained")});
+    for (const auto& scenario : demo->scenarios) {
+        if (scenario.result.robustness.empty()) {
+            appendTableRow(table, {QString::fromStdString(scenario.title),
+                                   QStringLiteral("unavailable")});
+            continue;
+        }
+        const auto& study = scenario.result.robustness.front();
+        appendTableRow(
+            table,
+            {QString::fromStdString(scenario.title),
+             QString::number(static_cast<qlonglong>(study.samples.size())),
+             formatScientific(study.sampled_damage_min, 5),
+             formatScientific(study.sampled_damage_max, 5),
+             formatNumber(study.sampled_stress_range_min, 3),
+             formatNumber(study.sampled_stress_range_max, 3),
+             study.stress_containment_ok ? QStringLiteral("yes") : QStringLiteral("no"),
+             study.damage_containment_ok ? QStringLiteral("yes") : QStringLiteral("no")});
+    }
+    fitTableRows(table);
+    layout->addWidget(table);
+    layout->addWidget(makeNote(
+        QStringLiteral("Sampled deterministic sensitivity on a reference-distance grid. These "
+                       "are not rigorous interval bounds and not probabilistic uncertainty "
+                       "propagation. A 'no' containment flag is reported rather than hidden; "
+                       "nonlinear Lagrange weights can move the quadratic stress range outside "
+                       "the nominal range."),
+        QStringLiteral("noteWarn")));
+    layout->addStretch();
+    tabs->addTab(page, QStringLiteral("Robustness"));
+}
+
+void DemoResultsPage::buildAuditTab(QTabWidget* tabs) {
+    const auto* demo = model_->classroomDemo();
+    auto* page = new QWidget;
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(14);
+
+    auto* summary = new SectionPanel(
+        QStringLiteral("Provenance"),
+        QStringLiteral("Hashes and paths recorded with the demonstration"));
+    auto* grid = new QGridLayout;
+    grid->setHorizontalSpacing(18);
+    grid->setVerticalSpacing(7);
+    int row = 0;
+    auto addRow = [&](const QString& key, const QString& value) {
+        auto* keyLabel = new QLabel(QStringLiteral("<b>%1</b>").arg(key.toHtmlEscaped()));
+        keyLabel->setTextFormat(Qt::RichText);
+        grid->addWidget(keyLabel, row, 0, Qt::AlignRight | Qt::AlignTop);
+        auto* valueLabel = new QLabel(value);
+        valueLabel->setWordWrap(true);
+        valueLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        grid->addWidget(valueLabel, row, 1);
+        ++row;
+    };
+    addRow(QStringLiteral("Generated (UTC)"), QString::fromStdString(demo->generatedUtc));
+    addRow(QStringLiteral("Software"), QStringLiteral("%1 (%2, %3)")
+                                           .arg(QString::fromStdString(demo->softwareVersion),
+                                                QString::fromStdString(demo->compiler),
+                                                QString::fromStdString(demo->buildType)));
+    addRow(QStringLiteral("Workspace"), toQString(demo->workspaceRoot));
+    addRow(QStringLiteral("Dataset"), toQString(demo->datasetPath));
+    addRow(QStringLiteral("Dataset SHA-256"), QString::fromStdString(demo->datasetSha256));
+    addRow(QStringLiteral("Report"), toQString(demo->reportPath));
+    addRow(QStringLiteral("Report SHA-256"), QString::fromStdString(demo->reportSha256));
+    addRow(QStringLiteral("Manifest"), toQString(demo->manifestPath));
+    addRow(QStringLiteral("Manifest SHA-256"), QString::fromStdString(demo->manifestSha256));
+    addRow(QStringLiteral("Validation document"), toQString(demo->validationPath));
+    summary->body()->addLayout(grid);
+    layout->addWidget(summary);
+
+    auto* runs = new SectionPanel(QStringLiteral("Per-run audit"));
+    auto* table = new QTableWidget;
+    setupTable(table, {QStringLiteral("Scenario"), QStringLiteral("Run directory"),
+                       QStringLiteral("Configuration SHA-256"), QStringLiteral("Results SHA-256"),
+                       QStringLiteral("Audit SHA-256")});
+    for (const auto& scenario : demo->scenarios) {
+        appendTableRow(table,
+                       {QString::fromStdString(scenario.title),
+                        toQString(scenario.runDirectory),
+                        QString::fromStdString(scenario.configurationSha256),
+                        QString::fromStdString(scenario.resultsSha256),
+                        QString::fromStdString(scenario.deterministicAuditSha256)});
+    }
+    fitTableRows(table);
+    runs->body()->addWidget(table);
+    layout->addWidget(runs);
+    layout->addWidget(makeNote(
+        QStringLiteral("Re-running from the same binary reproduces the dataset, results and "
+                       "deterministic audit records. Only the volatile audit record adds clock "
+                       "and host information.")));
+    tabs->addTab(page, QStringLiteral("Audit and provenance"));
+}
 
 FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
     : PageWidget(model, parent) {

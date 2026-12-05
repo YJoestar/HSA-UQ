@@ -506,6 +506,70 @@ bool ProjectModel::run(QString* errorOut) {
     return true;
 }
 
+bool ProjectModel::runClassroomDemo(QString* errorOut) {
+    auto failWith = [&](const QString& message) {
+        lastError_ = message;
+        if (errorOut != nullptr) *errorOut = message;
+        emit errorOccurred(QStringLiteral("Classroom demonstration could not run"), message);
+        return false;
+    };
+    const QString plotly = bundledPlotlyPath();
+    if (plotly.isEmpty()) {
+        return failWith(QStringLiteral("The vendored Plotly.js resource could not be extracted."));
+    }
+
+    DemoOptions options;
+    options.workspaceRoot = fromQString(demoWorkspaceDirectory());
+    options.plotlyScriptPath = fromQString(plotly);
+    options.writeReport = true;
+    options.runDeterminismCheck = true;
+    options.progress = [this](const DemoProgress& progress) {
+        const QString message =
+            progress.total > 0
+                ? QStringLiteral("Classroom demo %1/%2 - %3")
+                      .arg(progress.completed)
+                      .arg(progress.total)
+                      .arg(QString::fromStdString(progress.message))
+                : QString::fromStdString(progress.message);
+        emit statusMessage(message);
+    };
+
+    auto result = ClassroomDemoRunner::run(options);
+    if (!result) {
+        return failWith(QString::fromStdString(result.error().toString()));
+    }
+    classroomDemo_ = std::move(result.value());
+    lastError_.clear();
+    emit classroomDemoCompleted();
+    emit statusMessage(
+        QStringLiteral("Classroom demonstration complete: %1 validation checks passed, "
+                       "%2 failed. Report: %3")
+            .arg(classroomDemo_->validation.passed)
+            .arg(classroomDemo_->validation.failed)
+            .arg(toQString(classroomDemo_->reportPath)));
+    return true;
+}
+
+void ProjectModel::resetClassroomDemo() {
+    std::error_code ec;
+    const auto workspace = fromQString(demoWorkspaceDirectory());
+    std::filesystem::remove_all(workspace, ec);
+    classroomDemo_.reset();
+    if (ec) {
+        emit errorOccurred(QStringLiteral("Classroom demonstration reset"),
+                           QString::fromStdString(ec.message()));
+    }
+    emit classroomDemoReset();
+    emit statusMessage(QStringLiteral("Classroom demonstration workspace reset."));
+}
+
+QString ProjectModel::demoWorkspaceDirectory() const {
+    QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (base.isEmpty()) base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (base.isEmpty()) base = applicationDataDirectory();
+    return QDir(base).filePath(QStringLiteral("ClassroomDemo"));
+}
+
 bool ProjectModel::generateReport(const QString& parentDirectory, QString* errorOut) {
     auto failWith = [&](const QString& message) {
         lastError_ = message;

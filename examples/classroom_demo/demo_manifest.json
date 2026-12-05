@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "HSA-UQ Classroom Demonstration Manifest",
+    "assessment_id": "classroom_demo_manifest"
+  },
+  "provenance": {
+    "data_origin": "synthetic",
+    "solver": "HSA-UQ synthetic field generator",
+    "solver_version": "1.0",
+    "stress_recovery": "Analytical quadratic surface field sampled at x/t = 0.4, 0.9, 1.0, 1.4",
+    "git_sha": "demo-dataset",
+    "source_description": "Deterministic block-program demonstration history. Not finite-element data and not experimental evidence."
+  },
+  "geometry": {
+    "plate_thickness_mm": 30.0,
+    "hot_spot_type": "a",
+    "joint_family": "welded_plate"
+  },
+  "material": {
+    "youngs_modulus_GPa": 210.0,
+    "poisson_ratio": 0.3
+  },
+  "stress_history": {
+    "file": "data/stress_history.csv",
+    "time_column": "time_s",
+    "time_unit": "s",
+    "stress_unit": "MPa",
+    "representation": "sampled",
+    "columns": {
+      "0.4": "sigma_0p4t_mpa",
+      "0.9": "sigma_0p9t_mpa",
+      "1.0": "sigma_1p0t_mpa",
+      "1.4": "sigma_1p4t_mpa"
+    }
+  },
+  "scenarios": [
+    {
+      "id": "linear_va",
+      "title": "Linear extrapolation + VA convention",
+      "extrapolation": "linear_iiw",
+      "convention": "VA",
+      "expected_hot_spot_range_mpa": 40.5
+    },
+    {
+      "id": "quadratic_va",
+      "title": "Quadratic extrapolation + VA convention",
+      "extrapolation": "quadratic_iiw",
+      "convention": "VA",
+      "expected_hot_spot_range_mpa": 45.0
+    },
+    {
+      "id": "linear_ca",
+      "title": "Linear extrapolation + CA convention",
+      "extrapolation": "linear_iiw",
+      "convention": "CA",
+      "expected_hot_spot_range_mpa": 40.5
+    },
+    {
+      "id": "quadratic_ca",
+      "title": "Quadratic extrapolation + CA convention",
+      "extrapolation": "quadratic_iiw",
+      "convention": "CA",
+      "expected_hot_spot_range_mpa": 45.0
+    }
+  ],
+  "s_n": {
+    "fatigue_class_mpa": 90.0,
+    "m1": 3.0,
+    "m2": 5.0,
+    "N_C": 2000000.0,
+    "N_knee": 10000000.0,
+    "N_cut": 100000000.0
+  },
+  "thickness_correction": {
+    "t_ref_mm": 25.0,
+    "n_t": 0.2,
+    "plate_thickness_mm": 30.0
+  },
+  "robustness": {
+    "enabled": false,
+    "samples_per_axis": 3,
+    "notes": "Robustness disabled for demo scenarios"
+  },
+  "scientific_guardrails": [
+    "Synthetic analytical input, not finite-element or experimental evidence",
+    "Miner damage D >= 1 is a codified design index, not a universal physical threshold",
+    "Robustness bounds are sampled sensitivity ranges, not rigorous interval bounds",
+    "The demonstration does not implement a general FEA solver or weld-root assessment"
+  ]
+}

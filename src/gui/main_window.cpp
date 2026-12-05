@@ -14,6 +14,7 @@
 #include <QComboBox>
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDialog>
 #include <QDir>
 #include <QEvent>
@@ -49,6 +50,7 @@
 #include <QStyle>
 #include <QTextStream>
 #include <QThread>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -64,7 +66,7 @@ struct PageDefinition {
     const char* group;
 };
 
-constexpr std::array<PageDefinition, 12> kPageDefinitions{{
+constexpr std::array<PageDefinition, 13> kPageDefinitions{{
     {"Overview", "Workspace"},
     {"New Assessment", "Workspace"},
     {"Import Dataset", "Workspace"},
@@ -77,6 +79,7 @@ constexpr std::array<PageDefinition, 12> kPageDefinitions{{
     {"Project History", "Evidence"},
     {"Settings / About", "Application"},
     {"FEA Integration", "Application"},
+    {"Classroom Demo", "Demonstration"},
 }};
 
 constexpr double kPi = 3.14159265358979323846;
@@ -191,6 +194,17 @@ QPixmap navGlyph(int index, const QColor& color) {
         painter.drawLine(QPointF(10.0, 3.0), QPointF(10.0, 17.0));
         painter.drawLine(QPointF(3.0, 3.0), QPointF(10.0, 10.0));
         painter.drawLine(QPointF(10.0, 10.0), QPointF(17.0, 17.0));
+        break;
+    case 12: // Classroom demo: play triangle inside a frame
+        painter.drawRoundedRect(QRectF(3.2, 3.2, 13.6, 13.6), 2.2, 2.2);
+        {
+            QPainterPath play;
+            play.moveTo(QPointF(8.2, 6.6));
+            play.lineTo(QPointF(14.2, 10.0));
+            play.lineTo(QPointF(8.2, 13.4));
+            play.closeSubpath();
+            painter.drawPath(play);
+        }
         break;
     default: { // Settings: gear
         painter.drawEllipse(QRectF(7.2, 7.2, 5.6, 5.6));
@@ -403,6 +417,7 @@ void MainWindow::createPages() {
     auto* history = new HistoryPage(model_);
     auto* settings = new SettingsPage(model_);
     auto* fea = new FEAPage(model_);
+    auto* demo = new DemoResultsPage(model_);
 
     addPage(overview, QStringLiteral("Overview"));
     addPage(newAssessment, QStringLiteral("New Assessment"));
@@ -416,6 +431,7 @@ void MainWindow::createPages() {
     addPage(history, QStringLiteral("Project History"));
     addPage(settings, QStringLiteral("Settings / About"));
     addPage(fea, QStringLiteral("FEA Integration"));
+    addPage(demo, QStringLiteral("Classroom Demo"));
 
     for (auto* page : pages_) {
         connect(page, &PageWidget::navigateRequested, this,
@@ -662,6 +678,12 @@ void MainWindow::showCommandPalette() {
     entries.push_back({QStringLiteral("Open project"), QStringLiteral("Command"), -2});
     entries.push_back({QStringLiteral("Save project"), QStringLiteral("Command"), -3});
     entries.push_back({QStringLiteral("About HSA-UQ"), QStringLiteral("Command"), -4});
+    entries.push_back(
+        {QStringLiteral("Run classroom demo"), QStringLiteral("Command"), -5});
+    entries.push_back(
+        {QStringLiteral("Reset classroom demo"), QStringLiteral("Command"), -6});
+    entries.push_back(
+        {QStringLiteral("Open classroom demo report"), QStringLiteral("Command"), -7});
 
     auto refreshList = [&]() {
         list->clear();
@@ -698,10 +720,63 @@ void MainWindow::showCommandPalette() {
             saveProjectDialog();
         } else if (action == -4) {
             showAbout();
+        } else if (action == -5) {
+            runClassroomDemo();
+        } else if (action == -6) {
+            resetClassroomDemo();
+        } else if (action == -7) {
+            openClassroomReport();
         }
     });
     search->setFocus();
     dialog.exec();
+}
+
+void MainWindow::runClassroomDemo() {
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    QApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+    QString error;
+    const bool ok = model_->runClassroomDemo(&error);
+    QApplication::restoreOverrideCursor();
+    if (!ok) {
+        QMessageBox::warning(this, QStringLiteral("Classroom demonstration"),
+                             error.isEmpty() ? QStringLiteral("The demonstration failed.")
+                                             : error);
+        return;
+    }
+    navigateTo(static_cast<int>(PageIndex::DemoResults));
+    refreshCurrent();
+    statusBar()->showMessage(
+        QStringLiteral("Classroom demonstration completed: four real engine runs and an "
+                       "offline report were written to the isolated demo workspace."),
+        10000);
+}
+
+void MainWindow::resetClassroomDemo() {
+    if (model_->classroomDemo() == nullptr) {
+        statusBar()->showMessage(
+            QStringLiteral("No classroom demonstration result is loaded in this session."), 6000);
+        return;
+    }
+    const auto answer = QMessageBox::question(
+        this, QStringLiteral("Reset classroom demonstration"),
+        QStringLiteral("Remove the isolated ClassroomDemo workspace and its reports? "
+                       "User projects and datasets are not affected."));
+    if (answer != QMessageBox::Yes) return;
+    model_->resetClassroomDemo();
+    statusBar()->showMessage(
+        QStringLiteral("Classroom demonstration workspace removed."), 6000);
+}
+
+void MainWindow::openClassroomReport() {
+    const auto* demo = model_->classroomDemo();
+    if (demo == nullptr) {
+        QMessageBox::information(
+            this, QStringLiteral("Classroom demonstration"),
+            QStringLiteral("Run the classroom demonstration first. No report exists yet."));
+        return;
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(toQString(demo->reportPath)));
 }
 
 void MainWindow::buildMenus() {
@@ -726,6 +801,18 @@ void MainWindow::buildMenus() {
     auto* resultsAction = assessment->addAction(QStringLiteral("Go to Results"));
     connect(resultsAction, &QAction::triggered, this, [this] {
         navigateTo(static_cast<int>(PageIndex::Results));
+    });
+    assessment->addSeparator();
+    auto* demoRunAction = assessment->addAction(QStringLiteral("Run Classroom Demo"));
+    demoRunAction->setShortcut(QKeySequence(QStringLiteral("Ctrl+Shift+D")));
+    connect(demoRunAction, &QAction::triggered, this, &MainWindow::runClassroomDemo);
+    auto* demoResetAction = assessment->addAction(QStringLiteral("Reset Classroom Demo"));
+    connect(demoResetAction, &QAction::triggered, this, &MainWindow::resetClassroomDemo);
+    auto* demoReportAction = assessment->addAction(QStringLiteral("Open Classroom Demo Report"));
+    connect(demoReportAction, &QAction::triggered, this, &MainWindow::openClassroomReport);
+    auto* demoPageAction = assessment->addAction(QStringLiteral("Go to Classroom Demo"));
+    connect(demoPageAction, &QAction::triggered, this, [this] {
+        navigateTo(static_cast<int>(PageIndex::DemoResults));
     });
 
     auto* view = menuBar()->addMenu(QStringLiteral("&View"));

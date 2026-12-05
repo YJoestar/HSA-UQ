@@ -3,6 +3,7 @@
 #include "hsa/assessment.hpp"
 #include "hsa/configuration.hpp"
 #include "hsa/csv_io.hpp"
+#include "hsa/demo.hpp"
 #include "hsa/mesh_study.hpp"
 #include "hsa/report.hpp"
 #include "hsa/stress_history.hpp"
@@ -90,6 +91,15 @@ public:
     [[nodiscard]] QString lastRunTimestamp() const { return lastRunTimestamp_; }
     [[nodiscard]] QString lastError() const { return lastError_; }
 
+    // One-click classroom demonstration. It runs the real engine four times in
+    // an isolated workspace and never touches the user's project or dataset.
+    [[nodiscard]] bool runClassroomDemo(QString* errorOut = nullptr);
+    void resetClassroomDemo();
+    [[nodiscard]] const DemoResult* classroomDemo() const {
+        return classroomDemo_ ? &classroomDemo_.value() : nullptr;
+    }
+    [[nodiscard]] QString demoWorkspaceDirectory() const;
+
     // Reporting.
     [[nodiscard]] bool generateReport(const QString& parentDirectory,
                                       QString* errorOut = nullptr);
@@ -117,6 +127,8 @@ signals:
     void datasetChanged();
     void configurationChanged();
     void runCompleted();
+    void classroomDemoCompleted();
+    void classroomDemoReset();
     void reportGenerated(const QString& htmlPath);
     void historyChanged();
     void errorOccurred(const QString& title, const QString& message);
@@ -142,6 +154,7 @@ private:
 
     std::optional<AssessmentResult> result_;
     std::optional<StressDataset> resultDataset_;
+    std::optional<DemoResult> classroomDemo_;
     std::optional<MeshStudyResult> meshStudy_;
     ReportPaths lastReport_{};
     std::optional<std::filesystem::path> lastReportDirectory_;
