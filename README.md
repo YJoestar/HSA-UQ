@@ -53,19 +53,19 @@ HSA-UQ implements the complete post-processing and fatigue pipeline as a C++20 d
 
 The extrapolated history is evaluated at every stress sample. For reference-point stresses $\sigma_j(t_i)$ and computed weights $w_j$, the general form is:
 
-> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \sum_{j=1}^{n_p} w_j(r_j)\,\sigma_j(t_i), \qquad \sum_{j=1}^{n_p} w_j = 1$
+**General extrapolation:** $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \sum_{j=1}^{n_p} w_j(r_j)\sigma_j(t_i), \qquad \sum_{j=1}^{n_p} w_j = 1$
 
-For the implemented linear IIW type-a scheme:
+**Linear IIW type-a:**
 
-> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{5}{3}\sigma_{0.4t}(t_i) - \frac{2}{3}\sigma_{1.0t}(t_i)$
+$\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{5}{3}\sigma_{0.4t}(t_i) - \frac{2}{3}\sigma_{1.0t}(t_i)$
 
-For the quadratic scheme:
+**Quadratic scheme:**
 
-> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{63}{25}\sigma_{0.4t}(t_i) - \frac{56}{25}\sigma_{0.9t}(t_i) + \frac{18}{25}\sigma_{1.4t}(t_i)$
+$\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{63}{25}\sigma_{0.4t}(t_i) - \frac{56}{25}\sigma_{0.9t}(t_i) + \frac{18}{25}\sigma_{1.4t}(t_i)$
 
-After rainflow counting and S-N evaluation, cumulative damage is:
+**Palmgren–Miner damage:**
 
-> $\displaystyle D = \sum_k \frac{n_k}{N_k}, \qquad n_k = c_k \cdot w_k, \qquad N_k = N(\Delta\sigma_k)$
+$\displaystyle D = \sum_k \frac{n_k}{N_k}, \qquad n_k = c_k \cdot w_k, \qquad N_k = N(\Delta\sigma_k)$
 
 Here, $c_k$ is the raw cycle count and $w_k$ is $1.0$ for a full cycle or $0.5$ for a residual half cycle in the documented `thesis_four_point` convention.
 
