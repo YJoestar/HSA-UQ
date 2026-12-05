@@ -168,11 +168,15 @@ clang-tidy / cppcheck not installed on this Windows/MinGW environment; `.clang-t
 
 ## Pending features (updated)
 
+Status labels: **complete** = implemented and verified · **synthetic** = synthetic/demonstration data, not FEA or experimental evidence · **pending** = not yet executed · **not claimed** = deliberately not claimed as equivalent/compliant.
+
 | Feature | Priority | Status |
 |---------|----------|--------|
-| CalculiX FEA execution (twelve-run experiment) | 2 | Partially executed: runs 01-02 completed with valid .frd output. `ccx_i8.exe` runs successfully; Windows `ccx.exe` (PaStiX) crashes on C3D20 decks. Medium/refined runs pending. |
-| Gmsh mesh generation scripts | 2 | Complete (`fea/geometry/gen_geo.py`, `plate.geo`). |
-| py_fatigue independent comparison | 2 | Executed: py_fatigue four-point is NOT equivalent to thesis four-point convention. Results documented. |
-| Performance benchmark (1M samples < 5s) | 2 | MEASURED: C++ complete assessment ≈1.3s (target <5s, 3.8× margin). |
-| Direct PDF export | 0 | Not implemented; reports use browser print-to-PDF. |
+| CalculiX FEA execution (twelve-run experiment) | 2 | **Pending** — runs 01-02 completed with valid `.frd` output; `ccx_i8.exe` runs successfully; Windows `ccx.exe` (PaStiX) crashes on C3D20 decks; medium/refined runs pending solver time. Deck generator and mesh scripts complete. |
+| Gmsh mesh generation scripts | 2 | **Complete** (`fea/geometry/gen_geo.py`, `plate.geo`); generates `.msh` meshes successfully. |
+| py_fatigue independent comparison | 2 | **Not claimed** as equivalent — py_fatigue four-point is documented as NOT equivalent to the thesis four-point convention. Comparison executed and differences documented. |
+| Performance benchmark (1M samples < 5s) | 2 | **Complete** — measured: C++ complete assessment ≈1.3s (target <5s, 3.8× margin). |
+| Direct PDF export | 0 | **Pending** — not implemented; reports use browser print-to-PDF. |
+| Demonstration dataset | — | **Synthetic** — clearly labelled synthetic stress history; not FEA or experimental evidence. |
+
 
