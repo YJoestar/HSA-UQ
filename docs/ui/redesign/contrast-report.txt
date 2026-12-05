@@ -1,0 +1,120 @@
+# HSA-UQ WCAG 2.2 AA Contrast Report
+
+Generated: 2026-12-05T03:45:59
+
+Tokens are defined in `src/gui/theme/LightTheme.cpp` and `src/gui/theme/DarkTheme.cpp`. Normal text targets 4.5:1, large text and component boundaries target 3.0:1. Disabled controls are reported for transparency but are exempt under WCAG 2.2.
+
+### Light theme
+
+| Check | Foreground | Background | Ratio | Required | Result |
+| --- | --- | --- | ---: | ---: | --- |
+| Primary text on surface | `#17212F` | `#FFFFFF` | 16.22 | 4.50 | PASS |
+| Primary text on window | `#17212F` | `#F4F6F8` | 14.97 | 4.50 | PASS |
+| Primary text on secondary surface | `#17212F` | `#F8FAFC` | 15.50 | 4.50 | PASS |
+| Primary text on tertiary surface | `#17212F` | `#EEF2F6` | 14.41 | 4.50 | PASS |
+| Secondary text on surface | `#526174` | `#FFFFFF` | 6.32 | 4.50 | PASS |
+| Secondary text on window | `#526174` | `#F4F6F8` | 5.84 | 4.50 | PASS |
+| Secondary text on tertiary surface | `#526174` | `#EEF2F6` | 5.62 | 4.50 | PASS |
+| Muted text on surface | `#5F7084` | `#FFFFFF` | 5.08 | 4.50 | PASS |
+| Muted text on window | `#5F7084` | `#F4F6F8` | 4.69 | 4.50 | PASS |
+| Muted text on secondary surface | `#5F7084` | `#F8FAFC` | 4.85 | 4.50 | PASS |
+| Disabled text on surface (exempt) | `#8391A1` | `#FFFFFF` | 3.22 | 4.50 | n/a (disabled) |
+| Primary button label | `#FFFFFF` | `#245A7A` | 7.45 | 4.50 | PASS |
+| Primary button hover label | `#FFFFFF` | `#1D4D69` | 9.06 | 4.50 | PASS |
+| Primary button pressed label | `#FFFFFF` | `#163E55` | 11.32 | 4.50 | PASS |
+| Link / action text | `#1E506C` | `#FFFFFF` | 8.68 | 4.50 | PASS |
+| Selected item text | `#17212F` | `#E6F0F7` | 14.03 | 4.50 | PASS |
+| Selection border vs surface | `#1E506C` | `#FFFFFF` | 8.68 | 3.00 | PASS |
+| Focus ring vs surface | `#2B6C8F` | `#FFFFFF` | 5.76 | 3.00 | PASS |
+| Control border vs surface | `#79899A` | `#FFFFFF` | 3.58 | 3.00 | PASS |
+| Control border vs window | `#79899A` | `#F4F6F8` | 3.31 | 3.00 | PASS |
+| Sidebar text | `#314154` | `#F7F9FB` | 9.88 | 4.50 | PASS |
+| Sidebar muted text | `#58697C` | `#F7F9FB` | 5.34 | 4.50 | PASS |
+| Sidebar active text | `#173A52` | `#E3EEF6` | 10.11 | 4.50 | PASS |
+| Breadcrumb text | `#526174` | `#FFFFFF` | 6.32 | 4.50 | PASS |
+| Status bar text | `#526174` | `#F8FAFC` | 6.04 | 4.50 | PASS |
+| Toolbar caption | `#5F7084` | `#FFFFFF` | 5.08 | 4.50 | PASS |
+| Dropdown closed text | `#17212F` | `#FFFFFF` | 16.22 | 4.50 | PASS |
+| Dropdown popup background text | `#17212F` | `#FFFFFF` | 16.22 | 4.50 | PASS |
+| Dropdown hovered item | `#17212F` | `#E9F2F8` | 14.30 | 4.50 | PASS |
+| Dropdown selected item | `#17212F` | `#E6F0F7` | 14.03 | 4.50 | PASS |
+| Dropdown popup border vs window | `#79899A` | `#F4F6F8` | 3.31 | 3.00 | PASS |
+| Menu item text | `#17212F` | `#FFFFFF` | 16.22 | 4.50 | PASS |
+| Menu selected item | `#17212F` | `#E9F2F8` | 14.30 | 4.50 | PASS |
+| Menu disabled item (exempt) | `#8391A1` | `#FFFFFF` | 3.22 | 4.50 | n/a (disabled) |
+| Tooltip text | `#F4F7FA` | `#17212F` | 15.08 | 4.50 | PASS |
+| Success badge text | `#0A5B55` | `#E7F5F2` | 7.10 | 4.50 | PASS |
+| Warning badge text | `#7A4A08` | `#FBF1E2` | 6.68 | 4.50 | PASS |
+| Error badge text | `#8E1E17` | `#FBE9E8` | 7.63 | 4.50 | PASS |
+| Info badge text | `#1E4F6C` | `#E9F2F8` | 7.75 | 4.50 | PASS |
+| Synthetic badge text | `#6E470B` | `#FCF1D8` | 7.28 | 4.50 | PASS |
+| Pending badge text | `#6B4600` | `#FCF3DE` | 7.60 | 4.50 | PASS |
+| Not-validated badge text | `#6E3A1F` | `#FBEDE5` | 8.02 | 4.50 | PASS |
+| Table header text | `#526174` | `#EEF2F6` | 5.62 | 4.50 | PASS |
+| Table body text | `#17212F` | `#FFFFFF` | 16.22 | 4.50 | PASS |
+| Chart label text | `#526174` | `#FFFFFF` | 6.32 | 4.50 | PASS |
+| Chart axis line vs plot | `#788796` | `#FFFFFF` | 3.68 | 3.00 | PASS |
+| Chart series 1 vs plot | `#245A7A` | `#FFFFFF` | 7.45 | 3.00 | PASS |
+| Chart series 2 vs plot | `#0F766E` | `#FFFFFF` | 5.47 | 3.00 | PASS |
+| Chart series 3 vs plot | `#B87F28` | `#FFFFFF` | 3.44 | 3.00 | PASS |
+| Chart series 4 vs plot | `#6B5CA5` | `#FFFFFF` | 5.68 | 3.00 | PASS |
+
+**Summary:** 48 passing, 0 failing, 2 exempt (disabled controls).
+
+
+### Dark theme
+
+| Check | Foreground | Background | Ratio | Required | Result |
+| --- | --- | --- | ---: | ---: | --- |
+| Primary text on surface | `#EDF2F7` | `#1D2630` | 13.59 | 4.50 | PASS |
+| Primary text on window | `#EDF2F7` | `#151B22` | 15.39 | 4.50 | PASS |
+| Primary text on secondary surface | `#EDF2F7` | `#202B37` | 12.75 | 4.50 | PASS |
+| Primary text on tertiary surface | `#EDF2F7` | `#253140` | 11.71 | 4.50 | PASS |
+| Secondary text on surface | `#B3BFCC` | `#1D2630` | 8.19 | 4.50 | PASS |
+| Secondary text on window | `#B3BFCC` | `#151B22` | 9.28 | 4.50 | PASS |
+| Secondary text on tertiary surface | `#B3BFCC` | `#253140` | 7.06 | 4.50 | PASS |
+| Muted text on surface | `#93A2B2` | `#1D2630` | 5.87 | 4.50 | PASS |
+| Muted text on window | `#93A2B2` | `#151B22` | 6.64 | 4.50 | PASS |
+| Muted text on secondary surface | `#93A2B2` | `#202B37` | 5.51 | 4.50 | PASS |
+| Disabled text on surface (exempt) | `#6F7F90` | `#1D2630` | 3.73 | 4.50 | n/a (disabled) |
+| Primary button label | `#FFFFFF` | `#2B6594` | 6.19 | 4.50 | PASS |
+| Primary button hover label | `#FFFFFF` | `#3576AA` | 4.86 | 4.50 | PASS |
+| Primary button pressed label | `#FFFFFF` | `#24577F` | 7.65 | 4.50 | PASS |
+| Link / action text | `#8CC5E5` | `#1D2630` | 8.19 | 4.50 | PASS |
+| Selected item text | `#EDF2F7` | `#29465F` | 8.73 | 4.50 | PASS |
+| Selection border vs surface | `#8CC5E5` | `#1D2630` | 8.19 | 3.00 | PASS |
+| Focus ring vs surface | `#7CB8D9` | `#1D2630` | 7.08 | 3.00 | PASS |
+| Control border vs surface | `#6A7E92` | `#1D2630` | 3.65 | 3.00 | PASS |
+| Control border vs window | `#6A7E92` | `#151B22` | 4.14 | 3.00 | PASS |
+| Sidebar text | `#D6E0EA` | `#171F28` | 12.44 | 4.50 | PASS |
+| Sidebar muted text | `#8FA1B3` | `#171F28` | 6.27 | 4.50 | PASS |
+| Sidebar active text | `#EAF5F3` | `#233B4D` | 10.45 | 4.50 | PASS |
+| Breadcrumb text | `#B3BFCC` | `#1A232D` | 8.50 | 4.50 | PASS |
+| Status bar text | `#B3BFCC` | `#1A232D` | 8.50 | 4.50 | PASS |
+| Toolbar caption | `#93A2B2` | `#1A232D` | 6.09 | 4.50 | PASS |
+| Dropdown closed text | `#EDF2F7` | `#1D2630` | 13.59 | 4.50 | PASS |
+| Dropdown popup background text | `#EDF2F7` | `#253140` | 11.71 | 4.50 | PASS |
+| Dropdown hovered item | `#EDF2F7` | `#2E4A5F` | 8.25 | 4.50 | PASS |
+| Dropdown selected item | `#EDF2F7` | `#29465F` | 8.73 | 4.50 | PASS |
+| Dropdown popup border vs window | `#6A7E92` | `#151B22` | 4.14 | 3.00 | PASS |
+| Menu item text | `#EDF2F7` | `#253140` | 11.71 | 4.50 | PASS |
+| Menu selected item | `#EDF2F7` | `#2E4A5F` | 8.25 | 4.50 | PASS |
+| Menu disabled item (exempt) | `#6F7F90` | `#253140` | 3.21 | 4.50 | n/a (disabled) |
+| Tooltip text | `#EDF2F7` | `#253140` | 11.71 | 4.50 | PASS |
+| Success badge text | `#9AD9CF` | `#17352F` | 8.32 | 4.50 | PASS |
+| Warning badge text | `#F2CE8A` | `#3A2E18` | 8.82 | 4.50 | PASS |
+| Error badge text | `#FFB4AD` | `#3B2222` | 8.61 | 4.50 | PASS |
+| Info badge text | `#A9D6EF` | `#1B3141` | 8.67 | 4.50 | PASS |
+| Synthetic badge text | `#F0D19A` | `#342A17` | 9.59 | 4.50 | PASS |
+| Pending badge text | `#EACB86` | `#332A18` | 9.01 | 4.50 | PASS |
+| Not-validated badge text | `#F2BCA2` | `#35231C` | 8.87 | 4.50 | PASS |
+| Table header text | `#B3BFCC` | `#253140` | 7.06 | 4.50 | PASS |
+| Table body text | `#EDF2F7` | `#1D2630` | 13.59 | 4.50 | PASS |
+| Chart label text | `#B3BFCC` | `#1D2630` | 8.19 | 4.50 | PASS |
+| Chart axis line vs plot | `#708399` | `#1D2630` | 3.93 | 3.00 | PASS |
+| Chart series 1 vs plot | `#6FB3D9` | `#1D2630` | 6.65 | 3.00 | PASS |
+| Chart series 2 vs plot | `#65B8AC` | `#1D2630` | 6.56 | 3.00 | PASS |
+| Chart series 3 vs plot | `#E3B15C` | `#1D2630` | 7.80 | 3.00 | PASS |
+| Chart series 4 vs plot | `#A99BE0` | `#1D2630` | 6.16 | 3.00 | PASS |
+
+**Summary:** 48 passing, 0 failing, 2 exempt (disabled controls).

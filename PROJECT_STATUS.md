@@ -76,14 +76,46 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 | Developer guide | docs/DEVELOPER_GUIDE.md | Complete |
 | User guide | docs/USER_GUIDE.md | Complete |
 
-## UI/UX milestone
+## UI/UX milestone (visual redesign — complete)
 
-- Original HSA-UQ SVG symbol, lockup, app icon and splash assets implemented.
-- Collapsible navigation, contextual top toolbar and `Ctrl+K` command palette implemented.
-- Light and dark native Qt themes implemented and verified through live window captures.
-- Settings exposes appearance and records an honest French-translation pending status.
-- Live screenshots: `docs/ui/screenshots/hsa-uq-light-window.png` and `docs/ui/screenshots/hsa-uq-dark-window.png`.
-- Remaining UI work: complete French source localization, wizard-focused project tabs and automated visual interaction checks.
+- Centralised semantic color tokens in `src/gui/theme/` (Palette, ThemeMetrics,
+  LightTheme, DarkTheme, ComponentStyles).
+- Light and dark native Qt themes verified through UI acceptance self-test
+  (18 checks, 0 failures) and WCAG 2.2 AA contrast audit (50 checks per theme,
+  0 failures).
+- Toolbar button black-background bug fixed (`background: $toolbar` instead of
+  `transparent`).
+- Typography rebalanced: body 10.5→11 pt, page title 22→24 pt, section
+  heading 13→15 pt.
+- Dropdown popup fully styled: QSS covers QComboBox QAbstractItemView,
+  QComboBoxPrivateContainer, drop-down, down-arrow, item hover/selected/
+  disabled states; runtime palette configuration via
+  `ThemeManager::configurePopupWidgets()`.
+- Sidebar uses neutral restrained surface with 1px border separation (not a
+  dominant brand color).
+- Live screenshots captured at 1920×1080 in both themes:
+  `docs/ui/redesign/overview-light.png`,
+  `docs/ui/redesign/overview-dark.png`,
+  `docs/ui/redesign/dropdown-light.png`,
+  `docs/ui/redesign/dropdown-dark.png`,
+  `docs/ui/redesign/assessment-configuration-light.png`,
+  `docs/ui/redesign/assessment-configuration-dark.png`,
+  `docs/ui/redesign/dataset-import-light.png`,
+  `docs/ui/redesign/dataset-import-dark.png`,
+  `docs/ui/redesign/results-light.png`,
+  `docs/ui/redesign/results-dark.png`,
+  `docs/ui/redesign/settings-light.png`,
+  `docs/ui/redesign/settings-dark.png`,
+  `docs/ui/redesign/main-menu.png`, `docs/ui/redesign/main-menu-dark.png`.
+- Documentation:
+  `docs/ui/REDESIGN_AUDIT.md`,
+  `docs/ui/DESIGN_TOKENS.md`,
+  `docs/ui/THEME_ARCHITECTURE.md`,
+  `docs/ui/DROPDOWN_FIX.md`,
+  `docs/ui/VISUAL_QA.md`,
+  `docs/ui/DESIGN_SYSTEM.md` (updated).
+- Remaining UI work: complete French source localization, wizard-focused
+  project tabs and automated visual interaction checks.
 
 ## Windows deployment (new)
 

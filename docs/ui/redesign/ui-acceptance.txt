@@ -1,0 +1,23 @@
+HSA-UQ UI acceptance self-test
+Theme manager runtime, palette, popup and contrast checks.
+
+- PASS Light style sheet has no unresolved tokens (all tokens substituted)
+- PASS Light style sheet covers popup and control selectors (11 selectors)
+- PASS Light palette active/inactive/disabled groups coherent (window=#F4F6F8 text=#17212F disabled=#8391A1 highlight=#E6F0F7)
+- PASS Light body text contrast (16.22:1)
+- PASS Light combo popup view uses readable palette (base=#FFFFFF text=#17212F selected=Synthetic)
+- PASS Light popup text contrast (16.22:1)
+- PASS Light menu palette (base=#FFFFFF text=#17212F)
+- PASS Light packaged popup assets present (8 assets)
+- PASS Light WCAG contrast audit (50 checks, 0 failing)
+- PASS Dark style sheet has no unresolved tokens (all tokens substituted)
+- PASS Dark style sheet covers popup and control selectors (11 selectors)
+- PASS Dark palette active/inactive/disabled groups coherent (window=#151B22 text=#EDF2F7 disabled=#6F7F90 highlight=#29465F)
+- PASS Dark body text contrast (13.59:1)
+- PASS Dark combo popup view uses readable palette (base=#253140 text=#EDF2F7 selected=Synthetic)
+- PASS Dark popup text contrast (11.71:1)
+- PASS Dark menu palette (base=#253140 text=#EDF2F7)
+- PASS Dark packaged popup assets present (8 assets)
+- PASS Dark WCAG contrast audit (50 checks, 0 failing)
+
+**Summary:** 18 checks, 0 failures.

@@ -1,0 +1,109 @@
+#include "gui/theme/ThemeTokens.hpp"
+
+namespace hsa::gui {
+
+Palette makeDarkPalette() {
+    Palette p;
+    p.windowBackground = QColor(0x15, 0x1b, 0x22);
+    p.surface = QColor(0x1d, 0x26, 0x30);
+    p.surfaceSecondary = QColor(0x20, 0x2b, 0x37);
+    p.surfaceTertiary = QColor(0x25, 0x31, 0x40);
+    p.surfaceElevated = QColor(0x25, 0x31, 0x40);
+    p.surfaceSunken = QColor(0x12, 0x18, 0x20);
+    p.border = QColor(0x39, 0x48, 0x58);
+    p.borderStrong = QColor(0x4a, 0x5c, 0x6e);
+    p.borderControl = QColor(0x6a, 0x7e, 0x92);
+    p.divider = QColor(0x2c, 0x39, 0x47);
+
+    p.textPrimary = QColor(0xed, 0xf2, 0xf7);
+    p.textSecondary = QColor(0xb3, 0xbf, 0xcc);
+    p.textMuted = QColor(0x93, 0xa2, 0xb2);
+    p.textDisabled = QColor(0x6f, 0x7f, 0x90);
+    p.textInverse = QColor(0x15, 0x1b, 0x22);
+
+    p.primary = QColor(0x2b, 0x65, 0x94);
+    p.primaryHover = QColor(0x35, 0x76, 0xaa);
+    p.primaryPressed = QColor(0x24, 0x57, 0x7f);
+    p.primarySubtle = QColor(0x20, 0x3a, 0x4e);
+    p.onPrimary = QColor(0xff, 0xff, 0xff);
+    p.actionText = QColor(0x8c, 0xc5, 0xe5);
+    p.selection = QColor(0x29, 0x46, 0x5f);
+    p.selectionText = QColor(0xed, 0xf2, 0xf7);
+    p.focusRing = QColor(0x7c, 0xb8, 0xd9);
+
+    p.accentTeal = QColor(0x65, 0xb8, 0xac);
+    p.accentAmber = QColor(0xe3, 0xb1, 0x5c);
+    p.hotSpot = QColor(0xe3, 0xb1, 0x5c);
+
+    p.success = QColor(0x65, 0xb8, 0xac);
+    p.successText = QColor(0x9a, 0xd9, 0xcf);
+    p.successSubtle = QColor(0x17, 0x35, 0x2f);
+    p.warning = QColor(0xe3, 0xb1, 0x5c);
+    p.warningText = QColor(0xf2, 0xce, 0x8a);
+    p.warningSubtle = QColor(0x3a, 0x2e, 0x18);
+    p.error = QColor(0xf0, 0x8a, 0x80);
+    p.errorText = QColor(0xff, 0xb4, 0xad);
+    p.errorSubtle = QColor(0x3b, 0x22, 0x22);
+    p.info = QColor(0x6f, 0xb3, 0xd9);
+    p.infoText = QColor(0xa9, 0xd6, 0xef);
+    p.infoSubtle = QColor(0x1b, 0x31, 0x41);
+    p.pending = QColor(0xd8, 0xa8, 0x4a);
+    p.pendingText = QColor(0xea, 0xcb, 0x86);
+    p.pendingSubtle = QColor(0x33, 0x2a, 0x18);
+    p.synthetic = QColor(0xe3, 0xb1, 0x5c);
+    p.syntheticText = QColor(0xf0, 0xd1, 0x9a);
+    p.syntheticSubtle = QColor(0x34, 0x2a, 0x17);
+    p.verified = p.success;
+    p.verifiedText = p.successText;
+    p.verifiedSubtle = p.successSubtle;
+    p.notValidated = QColor(0xe0, 0x9a, 0x78);
+    p.notValidatedText = QColor(0xf2, 0xbc, 0xa2);
+    p.notValidatedSubtle = QColor(0x35, 0x23, 0x1c);
+
+    p.toolbarBackground = QColor(0x1a, 0x23, 0x2d);
+    p.toolbarBorder = p.divider;
+    p.sidebarBackground = QColor(0x17, 0x1f, 0x28);
+    p.sidebarBorder = QColor(0x2a, 0x37, 0x44);
+    p.sidebarText = QColor(0xd6, 0xe0, 0xea);
+    p.sidebarMuted = QColor(0x8f, 0xa1, 0xb3);
+    p.sidebarHover = QColor(0x20, 0x2c, 0x39);
+    p.sidebarActive = QColor(0x23, 0x3b, 0x4d);
+    p.sidebarActiveText = QColor(0xea, 0xf5, 0xf3);
+    p.statusBackground = QColor(0x1a, 0x23, 0x2d);
+    p.statusText = p.textSecondary;
+    p.menuBarBackground = QColor(0x1a, 0x23, 0x2d);
+    p.menuBackground = QColor(0x25, 0x31, 0x40);
+    p.menuSelection = QColor(0x2e, 0x4a, 0x5f);
+    p.tooltipBackground = QColor(0x25, 0x31, 0x40);
+    p.tooltipText = p.textPrimary;
+
+    p.chartBackground = p.surface;
+    p.chartGrid = QColor(0x2b, 0x37, 0x45);
+    p.chartAxis = QColor(0x70, 0x83, 0x99);
+    p.chartText = p.textSecondary;
+    p.chartSeries1 = QColor(0x6f, 0xb3, 0xd9);
+    p.chartSeries2 = QColor(0x65, 0xb8, 0xac);
+    p.chartSeries3 = QColor(0xe3, 0xb1, 0x5c);
+    p.chartSeries4 = QColor(0xa9, 0x9b, 0xe0);
+    p.chartSeriesMuted = QColor(0x7d, 0x8c, 0x9c);
+    p.legendBackground = QColor(37, 49, 64, 235);
+    p.legendBorder = p.border;
+
+    // Compatibility aliases.
+    p.ink = p.textPrimary;
+    p.muted = p.textSecondary;
+    p.line = p.border;
+    p.paper = p.surface;
+    p.wash = p.windowBackground;
+    p.navy = p.chartSeries1;
+    p.navyDark = p.sidebarActiveText;
+    p.teal = p.chartSeries2;
+    p.amber = p.hotSpot;
+    p.red = p.errorText;
+    p.green = p.successText;
+    p.softBlue = p.selection;
+
+    return p;
+}
+
+} // namespace hsa::gui

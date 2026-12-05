@@ -1,0 +1,44 @@
+HSA-UQ UI capture report
+Generated: 2026-12-05T03:45:33
+Resolution: 1920x1080 (widget grab, not screen capture)
+Themes: light and dark
+
+Pixel diagnostics
+- assessment-configuration-dark.png: 1924x1061, unique colours 1364, pure white 0.02 %, pure black 0.00 %
+  dominant: #1D2630 (46.0%) #151B22 (16.4%) #171F28 (13.1%) #1A232D (12.1%) #1B3141 (4.8%) #233B4D (0.6%)
+- assessment-configuration-light.png: 1924x1061, unique colours 1374, pure white 55.85 %, pure black 0.00 %
+  dominant: #FFFFFF (55.8%) #F4F6F8 (16.4%) #F7F9FB (13.1%) #E9F2F8 (4.8%) #F8FAFC (3.0%) #E3EEF6 (0.6%)
+- dataset-import-dark.png: 1924x1061, unique colours 1245, pure white 0.02 %, pure black 0.00 %
+  dominant: #1D2630 (47.3%) #151B22 (17.0%) #171F28 (13.1%) #1A232D (12.1%) #1B3141 (4.5%) #233B4D (0.6%)
+- dataset-import-light.png: 1924x1061, unique colours 1248, pure white 56.90 %, pure black 0.00 %
+  dominant: #FFFFFF (56.9%) #F4F6F8 (17.0%) #F7F9FB (13.1%) #E9F2F8 (4.5%) #F8FAFC (3.0%) #ECF0F4 (0.7%)
+- dropdown-dark.png: 1256x212, unique colours 122, pure white 0.00 %, pure black 0.00 %
+  dominant: #253140 (43.5%) #1D2630 (24.6%) #29465F (21.7%) #151B22 (5.8%) #7CB8D9 (0.9%) #313D4B (0.9%)
+- dropdown-light.png: 1256x212, unique colours 101, pure white 68.19 %, pure black 0.00 %
+  dominant: #FFFFFF (68.2%) #E6F0F7 (21.7%) #F4F6F8 (5.8%) #2B6C8F (0.9%) #E0E7EC (0.9%) #CBDBE3 (0.9%)
+- main-menu-dark.png: 309x155, unique colours 45, pure white 0.00 %, pure black 0.00 %
+  dominant: #253140 (91.5%) #6A7E92 (3.0%) #394858 (1.1%) #586A7D (0.6%) #EDF2F7 (0.4%) #253163 (0.3%)
+- main-menu.png: 309x155, unique colours 46, pure white 91.50 %, pure black 0.00 %
+  dominant: #FFFFFF (91.5%) #79899A (3.0%) #D9E1E8 (1.1%) #9BA7B3 (0.6%) #17212F (0.4%) #FFFFDF (0.3%)
+- overview-dark.png: 1924x1061, unique colours 1666, pure white 0.02 %, pure black 0.00 %
+  dominant: #1D2630 (40.9%) #151B22 (18.3%) #171F28 (13.1%) #1A232D (12.1%) #1B3141 (6.1%) #EDF2F7 (0.8%)
+- overview-light.png: 1924x1061, unique colours 1639, pure white 50.48 %, pure black 0.00 %
+  dominant: #FFFFFF (50.5%) #F4F6F8 (18.3%) #F7F9FB (13.1%) #E9F2F8 (6.1%) #F8FAFC (3.0%) #17212F (0.8%)
+- results-dark.png: 1924x1061, unique colours 955, pure white 0.04 %, pure black 0.00 %
+  dominant: #151B22 (54.0%) #171F28 (13.1%) #1D2630 (12.8%) #1A232D (12.1%) #1B3141 (3.2%) #2B6594 (0.7%)
+- results-light.png: 1924x1061, unique colours 948, pure white 22.44 %, pure black 0.00 %
+  dominant: #F4F6F8 (54.0%) #FFFFFF (22.4%) #F7F9FB (13.1%) #E9F2F8 (3.2%) #F8FAFC (3.0%) #245A7A (0.7%)
+- settings-dark.png: 1924x1061, unique colours 1243, pure white 0.00 %, pure black 0.00 %
+  dominant: #1D2630 (49.0%) #151B22 (17.0%) #171F28 (13.1%) #1A232D (12.1%) #17352F (2.5%) #566879 (0.6%)
+- settings-light.png: 1924x1061, unique colours 1252, pure white 58.53 %, pure black 0.00 %
+  dominant: #FFFFFF (58.5%) #F4F6F8 (17.0%) #F7F9FB (13.1%) #F8FAFC (3.0%) #E7F5F2 (2.5%) #ECF0F4 (0.7%)
+
+Dropdown popup diagnostics
+- light pre-show: viewName=comboPopupView viewSize=100x30 rowHint=38 delegate=QComboBoxDelegate
+- light: combo=981x32 view=981x114 viewport=981x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#FFFFFF paletteText=#17212F captured=1226x143 comboGlobal=504,358 screen=1536x826 container=QComboBoxPrivateContainer 981x114
+- dark pre-show: viewName=comboPopupView viewSize=981x114 rowHint=38 delegate=QComboBoxDelegate
+- dark: combo=981x32 view=981x114 viewport=981x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#253140 paletteText=#EDF2F7 captured=1226x143 comboGlobal=504,358 screen=1536x826 container=QComboBoxPrivateContainer 981x114
+
+Interpretation
+- Dark-theme captures flagged with WARNING contain more than 1% pure white pixels, which would indicate an unstyled surface.
+- Table, chart and control colours are token-driven; see contrast-report.txt for WCAG ratios.
