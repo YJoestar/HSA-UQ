@@ -490,11 +490,14 @@ QWidget* MainWindow::createSidebar() {
         button->setAccessibleName(
             QCoreApplication::translate("MainWindow", definition.title));
         button->setToolTip(QCoreApplication::translate("MainWindow", definition.title));
+        button->setText(
+            QCoreApplication::translate("MainWindow", definition.title));
         group->addButton(button, index);
         navLayout->addWidget(button);
         navButtons_.push_back(button);
         connect(button, &QPushButton::clicked, this, [this, index] { navigateTo(index); });
     }
+    applySidebarCollapsed();
     layout->addLayout(navLayout);
     layout->addStretch();
 
