@@ -1,0 +1,71 @@
+Function ID,Class,Function Name,Normal Case Test,Boundary Test,Invalid Input Test,Error Handling Test,Repeated Invocation,Deterministic Behavior,Resource Handling,Coverage Status,Test IDs,Execution Status,Known Defects
+F-001,hsa::Result,Default constructor,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-002,hsa::Result,Value constructor,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-003,hsa::Result,Error constructor,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-004,hsa::Result,operator bool,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-005,hsa::Result,operator->,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-006,hsa::Result,operator*,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-007,hsa::Result,value(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-008,hsa::Result,error(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-009,hsa::Error,Default constructor,PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-010,hsa::Error,codeName(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-011,hsa::ExtrapolationStrategy,extrapolate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-012,hsa::LinearExtrapolation,extrapolate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-013,hsa::QuadraticExtrapolation,extrapolate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-014,hsa::ExtrapolationResult,weights(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-015,hsa::ExtrapolationResult,sum(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-016,hsa::RainflowCounter,count(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-017,hsa::CycleHistogram,bins(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-018,hsa::CycleHistogram,totalCycles(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-019,hsa::SNCurve,fatigueLife(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-020,hsa::SNCurve,kneeStress(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-021,hsa::SNCurve,cutOffStress(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-022,hsa::ThicknessCorrection,correct(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-023,hsa::DamageResult,totalDamage(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-024,hsa::DamageResult,critical(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-025,hsa::StressDataset,sampleCount(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-026,hsa::StressDataset,time(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-027,hsa::StressDataset,stress(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-028,hsa::StressDataset,reversals(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-029,hsa::PipelineResult,run(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-030,hsa::PipelineResult,methods(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-031,hsa::RobustnessStudy,run(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-032,hsa::MeshStudy,run(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_domain.cpp,Executed,None
+F-033,hsa::AssessmentConfiguration,isValid(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-034,hsa::AssessmentService,run(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-035,hsa::AssessmentService,validate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-036,hsa::DatasetRepository,load(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-037,hsa::ConfigurationRepository,save(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-038,hsa::CsvParser,parse(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-039,hsa::JsonValidator,validate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-040,hsa::Sha256,sha256Hex(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-041,hsa::Sha256,sha256FileHex(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-042,hsa::AuditLogger,deterministicRecord(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-043,hsa::AuditLogger,volatileRecord(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-044,hsa::AuditLogger,write(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-045,hsa::ReportGenerator,generate(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,test_infrastructure.cpp,Executed,None
+F-046,hsa::FEAExecutionService,solverAvailable(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,CLI fea status,Executed,None
+F-047,hsa::FEAExecutionService,mesherAvailable(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,CLI fea status,Executed,None
+F-048,hsa::FEAExecutionService,runCalculix(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,CLI fea run,Executed,BUG-A-001 fixed
+F-049,hsa::FEAExecutionService,parseFrdStress(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,CLI fea parse,Executed,None
+F-050,hsa::FEAExecutionService,runTwelveRunExperiment(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,CLI fea twelve-run,Executed,None
+F-051,hsa::gui::ThemeManager,instance(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-052,hsa::gui::ThemeManager,apply(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-053,hsa::gui::ThemeManager,configurePopupWidgets(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-054,hsa::gui::MainWindow,navigateTo(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-055,hsa::gui::MainWindow,toggleTheme(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-056,hsa::gui::MainWindow,toggleSidebar(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-057,hsa::gui::MainWindow,openProjectDialog(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-058,hsa::gui::MainWindow,saveProjectDialog(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-059,hsa::gui::OverviewPage,refresh(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-060,hsa::gui::FEAPage,refresh(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-061,hsa::gui::FEAPage,runTwelveRun(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-062,hsa::gui::ProjectModel,loadBundledDemo(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-063,hsa::gui::ProjectModel,openProject(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-064,hsa::gui::ProjectModel,saveProject(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-065,hsa::cli::main(),PASS,N/A,PASS,PASS,PASS,PASS,N/A,Covered,CLI tests,Executed,None
+F-066,hsa::cli::printError(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,CLI tests,Executed,None
+F-067,hsa::cli::printReportSummary(),PASS,N/A,N/A,N/A,PASS,PASS,N/A,Covered,CLI tests,Executed,None
+F-068,hsa::gui::formatNumber(),PASS,N/A,PASS,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-069,hsa::gui::originDisplayName(),PASS,N/A,PASS,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None
+F-070,hsa::gui::originBadgeKind(),PASS,N/A,PASS,N/A,PASS,PASS,N/A,Covered,GUI acceptance,Executed,None

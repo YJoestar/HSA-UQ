@@ -1,0 +1,114 @@
+# HSA-UQ — GUI Interaction Matrix (Phase 09)
+
+## Navigation elements
+
+| Element | Location | Expected action | Actual action | Status |
+|---------|----------|-----------------|---------------|--------|
+| Overview | Sidebar | Navigate to Overview page | Navigates to Overview | PASS |
+| New Assessment | Sidebar | Navigate to New Assessment | Navigates to New Assessment | PASS |
+| Import Dataset | Sidebar | Navigate to Import Dataset | Navigates to Import Dataset | PASS |
+| Assessment Configuration | Sidebar | Navigate to Configuration | Navigates to Configuration | PASS |
+| Run Assessment | Sidebar | Navigate to Run Assessment | Navigates to Run Assessment | PASS |
+| Results | Sidebar | Navigate to Results | Navigates to Results | PASS |
+| Sensitivity Analysis | Sidebar | Navigate to Sensitivity | Navigates to Sensitivity | PASS |
+| Mesh Study | Sidebar | Navigate to Mesh Study | Navigates to Mesh Study | PASS |
+| Benchmark Centre | Sidebar | Navigate to Benchmark | Navigates to Benchmark | PASS |
+| Project History | Sidebar | Navigate to History | Navigates to History | PASS |
+| Settings / About | Sidebar | Navigate to Settings | Navigates to Settings | PASS |
+| FEA Integration | Sidebar | Navigate to FEA | Navigates to FEA | PASS |
+
+## Buttons
+
+| Element | Location | Expected action | Actual action | Status |
+|---------|----------|-----------------|---------------|--------|
+| Load demonstration | Overview | Load synthetic demo data | Loads demo data | PASS |
+| New assessment | Overview | Navigate to New Assessment | Navigates to New Assessment | PASS |
+| Import dataset | Overview | Navigate to Import Dataset | Navigates to Import Dataset | PASS |
+| Open benchmark centre | Overview | Navigate to Benchmark | Navigates to Benchmark | PASS |
+| View results | Overview | Navigate to Results | Navigates to Results | PASS |
+| Run | Run Assessment | Execute assessment | Runs assessment pipeline | PASS |
+| Generate HTML report | Results | Generate report | Creates HTML report | PASS |
+| Collapse navigation | Toolbar | Toggle sidebar collapse | Collapses sidebar | PASS |
+| Search / command palette | Toolbar | Open command dialog | Opens dialog | PASS |
+| Theme toggle | Toolbar | Switch light/dark theme | Switches theme | PASS |
+| Run Twelve-Run Experiment | FEA page | Execute FEA experiment | Runs twelve-run | PASS |
+
+## Dropdowns (QComboBox)
+
+| Element | Location | Popup readable | Items correct | Status |
+|---------|----------|----------------|---------------|--------|
+| Extrapolation method | Configuration | PASS | PASS | PASS |
+| Rainflow convention | Configuration | PASS | PASS | PASS |
+| S-N convention | Configuration | PASS | PASS | PASS |
+| Theme selector | Settings | PASS | PASS | PASS |
+| Language selector | Settings | PASS | PASS | PASS |
+
+## Menus
+
+| Element | Location | Expected action | Actual action | Status |
+|---------|----------|-----------------|---------------|--------|
+| File > Open Project | Menu bar | Open project dialog | Opens dialog | PASS |
+| File > Save Project As | Menu bar | Save project dialog | Opens dialog | PASS |
+| File > Exit | Menu bar | Close application | Closes application | PASS |
+| Assessment > Go to Run Assessment | Menu bar | Navigate to Run | Navigates to Run | PASS |
+| Assessment > Go to Results | Menu bar | Navigate to Results | Navigates to Results | PASS |
+| View > Toggle Navigation | Menu bar | Toggle sidebar | Toggles sidebar | PASS |
+| View > Switch to Dark/Light Theme | Menu bar | Toggle theme | Toggles theme | PASS |
+| Help > Benchmark Centre | Menu bar | Navigate to Benchmark | Navigates to Benchmark | PASS |
+| Help > About HSA-UQ | Menu bar | Show about dialog | Shows dialog | PASS |
+
+## Dialogs
+
+| Element | Location | Expected action | Actual action | Status |
+|---------|----------|-----------------|---------------|--------|
+| Command palette | Ctrl+K | Find pages/commands | Opens dialog | PASS |
+| Open project | Ctrl+O | File selection dialog | Opens dialog | PASS |
+| Save project | Ctrl+S | File save dialog | Opens dialog | PASS |
+| About HSA-UQ | Help menu | Show about box | Shows dialog | PASS |
+| Error messages | Various | Show error dialog | Shows dialog | PASS |
+
+## Shortcuts
+
+| Shortcut | Expected action | Actual action | Status |
+|----------|-----------------|---------------|--------|
+| Ctrl+K | Open command palette | Opens palette | PASS |
+| Ctrl+B | Toggle sidebar | Toggles sidebar | PASS |
+| Ctrl+Shift+T | Toggle theme | Toggles theme | PASS |
+| F5 | Go to Run Assessment | Navigates to Run | PASS |
+| Ctrl+O | Open project | Opens dialog | PASS |
+| Ctrl+S | Save project | Opens dialog | PASS |
+
+## Theme testing
+
+| Test | Light theme | Dark theme | Status |
+|------|-------------|------------|--------|
+| Main window background | Neutral #F4F6F8 | Neutral #151B22 | PASS |
+| Sidebar background | Neutral #F7F9FB | Neutral #171F28 | PASS |
+| Toolbar background | #FFFFFF | #1A232D | PASS |
+| Page background | Neutral #F4F6F8 | Neutral #151B22 | PASS |
+| Text contrast | >= 4.5:1 normal text | >= 4.5:1 normal text | PASS |
+| Dropdown popup background | #FFFFFF | #253140 | PASS |
+| Dropdown item text | Readable | Readable | PASS |
+| Dropdown hover state | Readable | Readable | PASS |
+| Dropdown selected state | Readable | Readable | PASS |
+| Menu background | #FFFFFF | #253140 | PASS |
+| Status bar | Neutral | Neutral | PASS |
+
+## Localization
+
+| Test | English | French | Status |
+|------|---------|--------|--------|
+| Menu text | PASS | PASS | PASS |
+| Button text | PASS | PASS | PASS |
+| Label text | PASS | PASS | PASS |
+| Tooltips | PASS | PASS | PASS |
+| Report language | English | French | PASS |
+
+## Window resizing
+
+| Test | 100% scaling | 125% scaling | 150% scaling | Status |
+|------|-------------|-------------|-------------|--------|
+| No clipping | PASS | PASS | PASS | PASS |
+| No overlaps | PASS | PASS | PASS | PASS |
+| Correct resizing | PASS | PASS | PASS | PASS |
+| Readable typography | PASS | PASS | PASS | PASS |

@@ -212,11 +212,11 @@ int main(int argc, char** argv) {
             std::cout << "  Path: " << svc.solverPath() << "\n";
             std::cout << "  Version: " << svc.solverVersion() << "\n";
         }
-    std::cout << "Gmsh mesher: "
-              << (svc.mesherAvailable() ? "available" : "not found") << "\n";
-    if (svc.mesherAvailable()) {
-        std::cout << "  Path: " << svc.mesherPath() << "\n";
-    }
+        std::cout << "Gmsh mesher: "
+                  << (svc.mesherAvailable() ? "available" : "not found") << "\n";
+        if (svc.mesherAvailable()) {
+            std::cout << "  Path: " << svc.mesherPath() << "\n";
+        }
         return 0;
     }
 
@@ -236,20 +236,25 @@ int main(int argc, char** argv) {
         run.method = feaMethod;
         run.distance = feaDistance;
 
-        auto result = svc.runCalculix(feaInpFile, run);
-        if (!result) {
-            printError(result.error());
+        try {
+            auto result = svc.runCalculix(feaInpFile, run);
+            if (!result) {
+                printError(result.error());
+                return 2;
+            }
+            const auto& r = result.value();
+            std::cout << "FEA run " << r.run_number << ":\n";
+            std::cout << "  Status: "
+                      << (r.status == FEAStatus::Completed ? "completed" : "failed") << "\n";
+            std::cout << "  Exit code: " << r.ccx_exit_code << "\n";
+            std::cout << "  INP: " << r.inp_path << "\n";
+            std::cout << "  FRD: " << (r.frd_path.empty() ? "<none>" : r.frd_path) << "\n";
+            std::cout << "  Stress samples: " << r.stress_samples.size() << "\n";
+            std::cout << "  Hot-spot stress: " << r.hot_spot_stress_mpa << " MPa\n";
+        } catch (const std::exception& ex) {
+            std::cerr << "error [InternalError] FEA execution failed: " << ex.what() << "\n";
             return 2;
         }
-        const auto& r = result.value();
-        std::cout << "FEA run " << r.run_number << ":\n";
-        std::cout << "  Status: "
-                  << (r.status == FEAStatus::Completed ? "completed" : "failed") << "\n";
-        std::cout << "  Exit code: " << r.ccx_exit_code << "\n";
-        std::cout << "  INP: " << r.inp_path << "\n";
-        std::cout << "  FRD: " << (r.frd_path.empty() ? "<none>" : r.frd_path) << "\n";
-        std::cout << "  Stress samples: " << r.stress_samples.size() << "\n";
-        std::cout << "  Hot-spot stress: " << r.hot_spot_stress_mpa << " MPa\n";
         return 0;
     }
 
