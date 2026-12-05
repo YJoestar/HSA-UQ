@@ -13,6 +13,7 @@
 #include <QCheckBox>
 #include <QColor>
 #include <QComboBox>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
@@ -2864,6 +2865,191 @@ void SettingsPage::saveReportDirectory() {
     model_->setDefaultReportDirectory(directory);
     setNoteStyle(plotlyStatus_, QStringLiteral("Default report directory saved."),
                  QStringLiteral("noteOk"));
+}
+
+// ---------------------------------------------------------------------------
+// FEAPage
+// ---------------------------------------------------------------------------
+
+FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
+    : PageWidget(model, parent) {
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(24, 24, 24, 24);
+    layout->setSpacing(16);
+
+    auto* title = new QLabel(
+        QCoreApplication::translate("MainWindow", "Finite-Element Integration"),
+        this);
+    title->setObjectName(QStringLiteral("pageTitle"));
+    layout->addWidget(title);
+
+    auto* subtitle = new QLabel(
+        QCoreApplication::translate("MainWindow",
+                                    "CalculiX solver orchestration and twelve-run "
+                                    "sensitivity study."),
+        this);
+    subtitle->setObjectName(QStringLiteral("pageSubtitle"));
+    layout->addWidget(subtitle);
+
+    // Solver status group
+    auto* statusGroup = new QFrame(this);
+    statusGroup->setObjectName(QStringLiteral("panel"));
+    auto* statusLayout = new QGridLayout(statusGroup);
+    statusLayout->setContentsMargins(16, 16, 16, 16);
+    statusLayout->setSpacing(8);
+
+    auto* solverLabel = new QLabel(
+        QCoreApplication::translate("MainWindow", "CalculiX solver:"), this);
+    solverStatus_ = new QLabel(this);
+    solverVersion_ = new QLabel(this);
+    auto* mesherLabel = new QLabel(
+        QCoreApplication::translate("MainWindow", "Gmsh mesher:"), this);
+    mesherStatus_ = new QLabel(this);
+
+    statusLayout->addWidget(solverLabel, 0, 0);
+    statusLayout->addWidget(solverStatus_, 0, 1);
+    statusLayout->addWidget(new QLabel(
+                                QCoreApplication::translate("MainWindow", "Version:"),
+                                this),
+                            1, 0);
+    statusLayout->addWidget(solverVersion_, 1, 1);
+    statusLayout->addWidget(mesherLabel, 2, 0);
+    statusLayout->addWidget(mesherStatus_, 2, 1);
+    layout->addWidget(statusGroup);
+
+    // Run controls
+    auto* controls = new QHBoxLayout;
+    runButton_ = new QPushButton(
+        QCoreApplication::translate("MainWindow", "Run Twelve-Run Experiment"),
+        this);
+    runButton_->setProperty("primary", true);
+    connect(runButton_, &QPushButton::clicked, this, &FEAPage::runTwelveRun);
+    controls->addWidget(runButton_);
+    controls->addStretch(1);
+    layout->addLayout(controls);
+
+    // Run summary
+    runSummary_ = new QLabel(this);
+    runSummary_->setObjectName(QStringLiteral("sectionTitle"));
+    layout->addWidget(runSummary_);
+
+    // Runs table
+    runsTable_ = new QTableWidget(0, 6, this);
+    QStringList headers;
+    headers << QCoreApplication::translate("MainWindow", "Run")
+            << QCoreApplication::translate("MainWindow", "Mesh")
+            << QCoreApplication::translate("MainWindow", "Weld")
+            << QCoreApplication::translate("MainWindow", "Method")
+            << QCoreApplication::translate("MainWindow", "Distance")
+            << QCoreApplication::translate("MainWindow", "Status");
+    runsTable_->setHorizontalHeaderLabels(headers);
+    runsTable_->horizontalHeader()->setStretchLastSection(true);
+    runsTable_->setAlternatingRowColors(true);
+    runsTable_->setSelectionBehavior(QAbstractItemView::SelectRows);
+    layout->addWidget(runsTable_, 1);
+
+    // Log
+    log_ = new QPlainTextEdit(this);
+    log_->setReadOnly(true);
+    log_->setMaximumBlockCount(1000);
+    layout->addWidget(log_, 1);
+
+    updateSolverStatus();
+}
+
+void FEAPage::refresh() {
+    updateSolverStatus();
+}
+
+void FEAPage::updateSolverStatus() {
+    FEAExecutionService svc;
+    const bool solver = svc.solverAvailable();
+    const bool mesher = svc.mesherAvailable();
+
+    solverStatus_->setText(
+        solver
+            ? QCoreApplication::translate("MainWindow", "Available")
+            : QCoreApplication::translate("MainWindow", "Not found"));
+    solverStatus_->setProperty("ok", solver);
+    solverVersion_->setText(QString::fromStdString(svc.solverVersion()));
+    mesherStatus_->setText(
+        mesher
+            ? QCoreApplication::translate("MainWindow", "Available")
+            : QCoreApplication::translate("MainWindow", "Not found"));
+    mesherStatus_->setProperty("ok", mesher);
+
+    runButton_->setEnabled(solver);
+
+    // Repolish to apply ok/not-ok colors
+    solverStatus_->style()->unpolish(solverStatus_);
+    solverStatus_->style()->polish(solverStatus_);
+    mesherStatus_->style()->unpolish(mesherStatus_);
+    mesherStatus_->style()->polish(mesherStatus_);
+
+    // Populate runs table from the twelve-run definitions
+    auto runs = svc.twelveRunDefinitions({});
+    runsTable_->setRowCount(static_cast<int>(runs.size()));
+    for (int i = 0; i < static_cast<int>(runs.size()); ++i) {
+        const auto& r = runs[i];
+        auto meshText = QStringLiteral("coarse");
+        if (r.mesh == FEMeshDensity::Medium) meshText = QStringLiteral("medium");
+        if (r.mesh == FEMeshDensity::Refined) meshText = QStringLiteral("refined");
+
+        runsTable_->setItem(i, 0,
+                            new QTableWidgetItem(QString::number(r.run_number)));
+        runsTable_->setItem(i, 1, new QTableWidgetItem(meshText));
+        runsTable_->setItem(i, 2,
+                            new QTableWidgetItem(
+                                r.with_fillet ? QStringLiteral("With fillet")
+                                              : QStringLiteral("Without fillet")));
+        runsTable_->setItem(i, 3,
+                            new QTableWidgetItem(QString::fromStdString(r.method)));
+        runsTable_->setItem(i, 4,
+                            new QTableWidgetItem(QString::fromStdString(r.distance)));
+        runsTable_->setItem(i, 5,
+                            new QTableWidgetItem(
+                                QCoreApplication::translate("MainWindow", "Pending")));
+    }
+}
+
+void FEAPage::runTwelveRun() {
+    FEAExecutionService svc;
+    if (!svc.solverAvailable()) {
+        log_->appendPlainText(
+            QCoreApplication::translate("MainWindow", "CalculiX solver not "
+                                                      "available."));
+        return;
+    }
+
+    log_->appendPlainText(
+        QCoreApplication::translate("MainWindow", "Starting twelve-run "
+                                                  "experiment..."));
+    runButton_->setEnabled(false);
+
+    auto result = svc.runTwelveRunExperiment({});
+    if (!result) {
+        log_->appendPlainText(
+            QCoreApplication::translate("MainWindow",
+                                        "Experiment failed: %1")
+                .arg(QString::fromStdString(result.error().message)));
+        runButton_->setEnabled(true);
+        return;
+    }
+
+    const auto& study = result.value();
+    runSummary_->setText(
+        QCoreApplication::translate("MainWindow",
+                                    "Completed: %1 / %2 runs")
+            .arg(study.completedCount())
+            .arg(study.runs.size()));
+    log_->appendPlainText(
+        QCoreApplication::translate("MainWindow",
+                                    "Experiment complete: %1 / %2 runs.")
+            .arg(study.completedCount())
+            .arg(study.runs.size()));
+
+    updateSolverStatus();
+    runButton_->setEnabled(true);
 }
 
 } // namespace hsa::gui

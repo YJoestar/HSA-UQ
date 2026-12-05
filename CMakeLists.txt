@@ -32,6 +32,7 @@ add_library(hsa_core STATIC
     src/domain/configuration.cpp
     src/domain/damage.cpp
     src/domain/extrapolation.cpp
+    src/domain/fea.cpp
     src/domain/mesh_study.cpp
     src/domain/pipeline.cpp
     src/domain/rainflow.cpp
@@ -46,6 +47,7 @@ add_library(hsa_core STATIC
     src/infrastructure/audit.cpp
     src/infrastructure/configuration_json.cpp
     src/infrastructure/csv_io.cpp
+    src/infrastructure/fea_execution_service.cpp
     src/infrastructure/serialization.cpp
     src/infrastructure/sha256.cpp
     src/reporting/report.cpp

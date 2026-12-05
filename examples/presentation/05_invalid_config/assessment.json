@@ -1,0 +1,46 @@
+{
+  "schema_version": "9.9",
+  "project": {
+    "name": "Invalid Config - Rejection Demo",
+    "assessment_id": "pres-05-invalid"
+  },
+  "provenance": {
+    "data_origin": "synthetic",
+    "solver": "demo",
+    "solver_version": "1.0",
+    "stress_recovery": "nodal",
+    "git_sha": "abc"
+  },
+  "geometry": {
+    "plate_thickness_mm": -5.0,
+    "hot_spot_type": "b",
+    "joint_family": "welded_plate"
+  },
+  "material": {
+    "youngs_modulus_GPa": 210.0,
+    "poisson_ratio": 0.3
+  },
+  "stress_history": {
+    "file": "datasets/synthetic/demo_stress_history.csv",
+    "time_column": "time_s",
+    "stress_unit": "MPa",
+    "columns": {}
+  },
+  "extrapolation": {
+    "method": "linear_iiw",
+    "reference_distances_ratio": [0.4]
+  },
+  "s_n": {
+    "fatigue_class_mpa": 90.0,
+    "m1": 3.0,
+    "m2": 2.0,
+    "N_C": 2000000.0,
+    "N_knee": 10000000.0,
+    "N_cut": 100000000.0,
+    "convention": "VA"
+  },
+  "thickness_correction": {
+    "t_ref_mm": 25.0,
+    "n_t": 0.2
+  }
+}

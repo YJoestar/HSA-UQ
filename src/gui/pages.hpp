@@ -4,18 +4,22 @@
 
 #include <QWidget>
 
+#include <QCheckBox>
+#include <QComboBox>
+#include <QDoubleSpinBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QTableWidget>
+#include <QTabWidget>
+#include <QVBoxLayout>
+
+#include "hsa/fea.hpp"
+#include "hsa/fea_execution_service.hpp"
+
 class QCheckBox;
-class QComboBox;
-class QDoubleSpinBox;
-class QLabel;
-class QLineEdit;
-class QPlainTextEdit;
-class QPushButton;
-class QSpinBox;
-class QComboBox;
-class QTableWidget;
-class QTabWidget;
-class QVBoxLayout;
 
 namespace hsa::gui {
 
@@ -33,6 +37,7 @@ enum class PageIndex {
     Benchmark = 8,
     History = 9,
     Settings = 10,
+    FEA = 11,
 };
 
 class PageWidget : public QWidget {
@@ -281,6 +286,26 @@ private:
     QLabel* plotlyStatus_{nullptr};
     QComboBox* themeSelector_{nullptr};
     QComboBox* languageSelector_{nullptr};
+};
+
+class FEAPage final : public PageWidget {
+    Q_OBJECT
+
+public:
+    explicit FEAPage(ProjectModel* model, QWidget* parent = nullptr);
+    void refresh() override;
+
+private:
+    void updateSolverStatus();
+    void runTwelveRun();
+
+    QLabel* solverStatus_{nullptr};
+    QLabel* solverVersion_{nullptr};
+    QLabel* mesherStatus_{nullptr};
+    QLabel* runSummary_{nullptr};
+    QPlainTextEdit* log_{nullptr};
+    QPushButton* runButton_{nullptr};
+    QTableWidget* runsTable_{nullptr};
 };
 
 } // namespace hsa::gui

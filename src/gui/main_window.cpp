@@ -64,7 +64,7 @@ struct PageDefinition {
     const char* group;
 };
 
-constexpr std::array<PageDefinition, 11> kPageDefinitions{{
+constexpr std::array<PageDefinition, 12> kPageDefinitions{{
     {"Overview", "Workspace"},
     {"New Assessment", "Workspace"},
     {"Import Dataset", "Workspace"},
@@ -76,6 +76,7 @@ constexpr std::array<PageDefinition, 11> kPageDefinitions{{
     {"Benchmark Centre", "Evidence"},
     {"Project History", "Evidence"},
     {"Settings / About", "Application"},
+    {"FEA Integration", "Application"},
 }};
 
 constexpr double kPi = 3.14159265358979323846;
@@ -183,6 +184,13 @@ QPixmap navGlyph(int index, const QColor& color) {
         painter.drawEllipse(QRectF(3.0, 3.0, 14.0, 14.0));
         painter.drawLine(QPointF(10.0, 6.0), QPointF(10.0, 10.2));
         painter.drawLine(QPointF(10.0, 10.2), QPointF(13.0, 12.2));
+        break;
+    case 11: // FEA: structure element
+        painter.drawRect(QRectF(3.0, 3.0, 14.0, 14.0));
+        painter.drawLine(QPointF(3.0, 10.0), QPointF(17.0, 10.0));
+        painter.drawLine(QPointF(10.0, 3.0), QPointF(10.0, 17.0));
+        painter.drawLine(QPointF(3.0, 3.0), QPointF(10.0, 10.0));
+        painter.drawLine(QPointF(10.0, 10.0), QPointF(17.0, 17.0));
         break;
     default: { // Settings: gear
         painter.drawEllipse(QRectF(7.2, 7.2, 5.6, 5.6));
@@ -394,6 +402,7 @@ void MainWindow::createPages() {
     auto* benchmark = new BenchmarkPage(model_);
     auto* history = new HistoryPage(model_);
     auto* settings = new SettingsPage(model_);
+    auto* fea = new FEAPage(model_);
 
     addPage(overview, QStringLiteral("Overview"));
     addPage(newAssessment, QStringLiteral("New Assessment"));
@@ -406,6 +415,7 @@ void MainWindow::createPages() {
     addPage(benchmark, QStringLiteral("Benchmark Centre"));
     addPage(history, QStringLiteral("Project History"));
     addPage(settings, QStringLiteral("Settings / About"));
+    addPage(fea, QStringLiteral("FEA Integration"));
 
     for (auto* page : pages_) {
         connect(page, &PageWidget::navigateRequested, this,

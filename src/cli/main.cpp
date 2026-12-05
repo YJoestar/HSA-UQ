@@ -1,3 +1,5 @@
+#include "hsa/fea.hpp"
+#include "hsa/fea_execution_service.hpp"
 #include "hsa/report.hpp"
 #include "hsa/repositories.hpp"
 #include "hsa/verification.hpp"
@@ -9,6 +11,8 @@
 #include <filesystem>
 #include <iostream>
 #include <string>
+
+using namespace hsa;
 
 namespace {
 
@@ -90,6 +94,39 @@ int main(int argc, char** argv) {
 
     auto* info = app.add_subcommand("info", "Show software and environment information");
 
+    // ------------------------------------------------------------------
+    // FEA subcommands
+    // ------------------------------------------------------------------
+    auto* fea = app.add_subcommand("fea", "Finite-element integration with CalculiX");
+
+    std::string feaInpFile;
+    int feaRunNumber = 0;
+    bool feaWithFillet = true;
+    std::string feaMesh = "medium";
+    std::string feaMethod = "linear";
+    std::string feaDistance = "nominal";
+    auto* feaRun = fea->add_subcommand("run", "Run a single CalculiX analysis");
+    feaRun->add_option("inp", feaInpFile, "Path to CalculiX input deck (.inp)")->required();
+    feaRun->add_option("--run", feaRunNumber, "Run number for the experiment log");
+    feaRun->add_flag("--fillet", feaWithFillet, "Model with weld fillet");
+    feaRun->add_flag("--no-fillet", feaWithFillet, "Model without weld fillet");
+    feaRun->add_option("--mesh", feaMesh, "Mesh density: coarse, medium, refined");
+    feaRun->add_option("--method", feaMethod, "Extrapolation method: linear, quadratic");
+    feaRun->add_option("--distance", feaDistance, "Reference distance: nominal, lower, upper");
+
+    std::string feaFrdFile;
+    std::vector<int> feaNodeTags;
+    auto* feaParse = fea->add_subcommand("parse", "Parse nodal stress from .frd file");
+    feaParse->add_option("frd", feaFrdFile, "Path to CalculiX .frd output file")->required();
+    feaParse->add_option("--node,-n", feaNodeTags, "Node tag(s) to extract stress for")->required();
+
+    std::string feaExperimentDir;
+    auto* feaTwelve = fea->add_subcommand("twelve-run", "Execute the twelve-run experiment matrix");
+    feaTwelve->add_option("dir", feaExperimentDir,
+                          "Experiment directory containing .inp decks")->required();
+
+    auto* feaStatus = fea->add_subcommand("status", "Show CalculiX solver status");
+
     CLI11_PARSE(app, argc, argv);
 
     if (*info) {
@@ -160,6 +197,107 @@ int main(int argc, char** argv) {
                 std::cout << "  Deterministic audit: "
                           << report.value().deterministicAudit.string() << "\n";
             }
+        }
+        return 0;
+    }
+
+    // ------------------------------------------------------------------
+    // FEA subcommands
+    // ------------------------------------------------------------------
+    if (*feaStatus) {
+        FEAExecutionService svc;
+        std::cout << "CalculiX solver: "
+                  << (svc.solverAvailable() ? "available" : "not found") << "\n";
+        if (svc.solverAvailable()) {
+            std::cout << "  Path: " << svc.solverPath() << "\n";
+            std::cout << "  Version: " << svc.solverVersion() << "\n";
+        }
+    std::cout << "Gmsh mesher: "
+              << (svc.mesherAvailable() ? "available" : "not found") << "\n";
+    if (svc.mesherAvailable()) {
+        std::cout << "  Path: " << svc.mesherPath() << "\n";
+    }
+        return 0;
+    }
+
+    if (*feaRun) {
+        FEAExecutionService svc;
+        if (!svc.solverAvailable()) {
+            std::cerr << "error [InternalError] CalculiX solver (ccx) not found\n";
+            return 2;
+        }
+
+        FEARun run;
+        run.run_number = feaRunNumber;
+        run.mesh = (feaMesh == "coarse")  ? FEMeshDensity::Coarse
+                   : (feaMesh == "refined") ? FEMeshDensity::Refined
+                                            : FEMeshDensity::Medium;
+        run.with_fillet = feaWithFillet;
+        run.method = feaMethod;
+        run.distance = feaDistance;
+
+        auto result = svc.runCalculix(feaInpFile, run);
+        if (!result) {
+            printError(result.error());
+            return 2;
+        }
+        const auto& r = result.value();
+        std::cout << "FEA run " << r.run_number << ":\n";
+        std::cout << "  Status: "
+                  << (r.status == FEAStatus::Completed ? "completed" : "failed") << "\n";
+        std::cout << "  Exit code: " << r.ccx_exit_code << "\n";
+        std::cout << "  INP: " << r.inp_path << "\n";
+        std::cout << "  FRD: " << (r.frd_path.empty() ? "<none>" : r.frd_path) << "\n";
+        std::cout << "  Stress samples: " << r.stress_samples.size() << "\n";
+        std::cout << "  Hot-spot stress: " << r.hot_spot_stress_mpa << " MPa\n";
+        return 0;
+    }
+
+    if (*feaParse) {
+        FEAExecutionService svc;
+        auto result = svc.parseFrdStress(feaFrdFile, feaNodeTags);
+        if (!result) {
+            printError(result.error());
+            return 2;
+        }
+        std::cout << "Parsed stress from " << feaFrdFile << ":\n";
+        for (const auto& s : result.value()) {
+            std::cout << "  Node " << s.node_tag
+                      << "  S11=" << s.s11_mpa << " S22=" << s.s22_mpa
+                      << " S33=" << s.s33_mpa
+                      << " S12=" << s.s12_mpa << " S13=" << s.s13_mpa
+                      << " S23=" << s.s23_mpa << " MPa\n";
+        }
+        return 0;
+    }
+
+    if (*feaTwelve) {
+        FEAExecutionService svc;
+        if (!svc.solverAvailable()) {
+            std::cerr << "error [InternalError] CalculiX solver (ccx) not found\n";
+            return 2;
+        }
+        auto result = svc.runTwelveRunExperiment(feaExperimentDir);
+        if (!result) {
+            printError(result.error());
+            return 2;
+        }
+        const auto& study = result.value();
+        std::cout << "Twelve-run experiment: " << study.title << "\n";
+        std::cout << "  Completed: " << study.completedCount() << " / "
+                  << study.runs.size() << "\n";
+        std::cout << "  Failed: " << study.failedCount() << "\n";
+        for (const auto& run : study.runs) {
+            std::cout << "  Run " << run.run_number << " (mesh="
+                      << (run.mesh == FEMeshDensity::Coarse ? "coarse"
+                          : run.mesh == FEMeshDensity::Refined ? "refined"
+                                                               : "medium")
+                      << ", fillet=" << (run.with_fillet ? "yes" : "no")
+                      << ", method=" << run.method
+                      << ", distance=" << run.distance
+                      << ", status="
+                      << (run.status == FEAStatus::Completed ? "completed" : "failed")
+                      << ", stress=" << run.hot_spot_stress_mpa << " MPa)\n";
         }
         return 0;
     }
