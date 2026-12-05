@@ -109,32 +109,37 @@ Result<CycleHistogram> RainflowCounter::countReversals(
 
 Result<CycleHistogram> RainflowCounter::countThesisFourPoint(
     std::span<const double> reversals) const {
-    std::vector<double> sequence(reversals.begin(), reversals.end());
+    std::vector<double> stack;
+    stack.reserve(reversals.size());
     std::vector<CycleRecord> records;
 
-    bool extracted = true;
-    std::size_t scanStart = 0;
-    while (extracted && sequence.size() >= 4) {
-        extracted = false;
-        for (std::size_t i = scanStart; i + 3 < sequence.size(); ++i) {
-            const double firstRange = rangeOf(sequence[i], sequence[i + 1]);
-            const double middleRange = rangeOf(sequence[i + 1], sequence[i + 2]);
-            const double lastRange = rangeOf(sequence[i + 2], sequence[i + 3]);
+    for (double x : reversals) {
+        stack.push_back(x);
+        while (stack.size() >= 4) {
+            const std::size_t m = stack.size();
+            const double x0 = stack[m - 4];
+            const double x1 = stack[m - 3];
+            const double x2 = stack[m - 2];
+            const double x3 = stack[m - 1];
+            const double firstRange = rangeOf(x0, x1);
+            const double middleRange = rangeOf(x1, x2);
+            const double lastRange = rangeOf(x2, x3);
             if (middleRange <= firstRange && middleRange <= lastRange) {
-                const double mean = 0.5 * (sequence[i + 1] + sequence[i + 2]);
+                const double mean = 0.5 * (x1 + x2);
                 addRecord(records, middleRange, mean, 1.0, true);
-                sequence.erase(sequence.begin() + static_cast<std::ptrdiff_t>(i + 1),
-                               sequence.begin() + static_cast<std::ptrdiff_t>(i + 3));
-                scanStart = i > 0 ? i - 1 : 0;
-                extracted = true;
+                // Remove the two middle reversals x1 and x2, leaving x0 adjacent to x3.
+                stack.erase(stack.end() - 3);
+                stack.erase(stack.end() - 2);
+                // Re-examine the new top of the stack (a cycle may now span the removal point).
+            } else {
                 break;
             }
         }
     }
 
-    for (std::size_t i = 0; i + 1 < sequence.size(); ++i) {
-        const double range = rangeOf(sequence[i], sequence[i + 1]);
-        const double mean = 0.5 * (sequence[i] + sequence[i + 1]);
+    for (std::size_t i = 0; i + 1 < stack.size(); ++i) {
+        const double range = rangeOf(stack[i], stack[i + 1]);
+        const double mean = 0.5 * (stack[i] + stack[i + 1]);
         addRecord(records, range, mean, 0.5, false);
     }
 

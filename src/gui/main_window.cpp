@@ -29,6 +29,7 @@
 #include <QListWidget>
 #include <QShortcut>
 #include <QSettings>
+#include <QCoreApplication>
 
 #include <array>
 
@@ -203,13 +204,15 @@ QWidget* MainWindow::createSidebar() {
         const QString groupName = QString::fromLatin1(definition.group);
         if (groupName != currentGroup) {
             currentGroup = groupName;
-            auto* label = new QLabel(groupName, sidebar);
+            auto* label = new QLabel(
+                QCoreApplication::translate("MainWindow", definition.group), sidebar);
             label->setStyleSheet(QStringLiteral(
                 "color:#7f96ad; font-size:8pt; font-weight:700; letter-spacing:1px;"
                 "padding:12px 16px 4px 18px;"));
             navLayout->addWidget(label);
         }
-        auto* button = new QPushButton(QString::fromLatin1(definition.title), sidebar);
+        auto* button = new QPushButton(
+            QCoreApplication::translate("MainWindow", definition.title), sidebar);
         button->setObjectName(QStringLiteral("navButton"));
         button->setCheckable(true);
         button->setCursor(Qt::PointingHandCursor);
@@ -281,7 +284,7 @@ void MainWindow::toggleSidebar() {
     } else {
         for (int index = 0; index < navButtons_.size(); ++index) {
             navButtons_[index]->setText(
-                QString::fromLatin1(kPageDefinitions[index].title));
+                QCoreApplication::translate("MainWindow", kPageDefinitions[index].title));
         }
     }
 }
@@ -317,7 +320,8 @@ void MainWindow::showCommandPalette() {
     };
     QVector<Entry> entries;
     for (int index = 0; index < static_cast<int>(kPageDefinitions.size()); ++index) {
-        entries.push_back({QString::fromLatin1(kPageDefinitions[index].title),
+        entries.push_back({QCoreApplication::translate("MainWindow",
+                                                        kPageDefinitions[index].title),
                            QStringLiteral("Page"), index});
     }
     entries.push_back({QStringLiteral("Toggle light/dark theme"),
@@ -390,7 +394,9 @@ void MainWindow::buildMenus() {
     auto* view = menuBar()->addMenu(QStringLiteral("&View"));
     for (int index = 0; index < static_cast<int>(kPageDefinitions.size()); ++index) {
         auto* action = view->addAction(
-            QString::fromLatin1(kPageDefinitions[static_cast<std::size_t>(index)].title));
+            QCoreApplication::translate(
+                "MainWindow",
+                kPageDefinitions[static_cast<std::size_t>(index)].title));
         connect(action, &QAction::triggered, this,
                 [this, index] { navigateTo(index); });
     }

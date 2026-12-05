@@ -31,6 +31,8 @@ QString styleSheet();
 QString styleSheet(ThemeMode mode);
 ThemeMode currentTheme();
 void setTheme(ThemeMode mode);
+void setLanguage(const QString& languageCode);
+QString currentLanguage();
 QFont baseFont(int pointSize = 10, bool bold = false);
 
 } // namespace hsa::gui

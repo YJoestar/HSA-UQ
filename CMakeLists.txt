@@ -95,8 +95,27 @@ if(HSA_UQ_BUILD_GUI)
             resources/branding/logo-light.svg
             resources/branding/logo-dark.svg
             resources/branding/splash.svg
+            resources/translations/hsa_fr.qm
             resources/demo/demo_stress_history.csv
     )
+    find_program(HSA_LRELEASE_EXECUTABLE
+        NAMES lrelease lrelease-qt6
+        HINTS "D:/msys/ucrt64/bin" "C:/msys64/ucrt64/bin"
+    )
+    if(HSA_LRELEASE_EXECUTABLE)
+        add_custom_target(hsa-translations
+            COMMAND ${CMAKE_COMMAND} -E make_directory
+                    ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations
+            COMMAND ${HSA_LRELEASE_EXECUTABLE}
+                    ${CMAKE_CURRENT_SOURCE_DIR}/translations/hsa_fr.ts
+                    -qm ${CMAKE_CURRENT_SOURCE_DIR}/resources/translations/hsa_fr.qm
+            DEPENDS translations/hsa_fr.ts
+            WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+            COMMENT "Compiling HSA-UQ French translation"
+            VERBATIM
+        )
+        add_dependencies(hsa-uq-desktop hsa-translations)
+    endif()
     target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg)
     target_include_directories(hsa-uq-desktop PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
     if(WIN32)

@@ -3,6 +3,11 @@
 #include <QApplication>
 #include <QPalette>
 #include <QSettings>
+#include <QCoreApplication>
+#include <QTranslator>
+#include <QDir>
+#include <QFile>
+#include <QTextStream>
 
 namespace hsa::gui {
 
@@ -30,6 +35,8 @@ Palette makeDarkPalette() {
 
 ThemeMode g_theme = ThemeMode::Light;
 Palette g_palette = makeLightPalette();
+QTranslator* g_translator = nullptr;
+QString g_language = QStringLiteral("en");
 }
 
 const Palette& palette() {
@@ -45,6 +52,41 @@ void setTheme(ThemeMode mode) {
     settings.setValue(QStringLiteral("appearance/theme"),
                       mode == ThemeMode::Dark ? QStringLiteral("dark") : QStringLiteral("light"));
 }
+
+void setLanguage(const QString& languageCode) {
+    g_language = languageCode == QStringLiteral("fr") ? QStringLiteral("fr")
+                                                       : QStringLiteral("en");
+    if (g_translator != nullptr) {
+        QCoreApplication::removeTranslator(g_translator);
+        delete g_translator;
+        g_translator = nullptr;
+    }
+    if (g_language == QStringLiteral("fr")) {
+        g_translator = new QTranslator(qApp);
+        bool loaded = false;
+        if (g_translator->load(QStringLiteral(":/resources/translations/hsa_fr.qm")) ||
+            g_translator->load(QStringLiteral(":/translations/hsa_fr.qm")) ||
+            g_translator->load(QStringLiteral(":/i18n/hsa_fr.qm")) ||
+            g_translator->load(QDir(QCoreApplication::applicationDirPath())
+                                   .filePath(QStringLiteral("../resources/translations/hsa_fr.qm"))) ||
+            g_translator->load(QDir::current().filePath(
+                                   QStringLiteral("resources/translations/hsa_fr.qm")))) {
+            loaded = true;
+            QCoreApplication::installTranslator(g_translator);
+        }
+        QFile trace(QStringLiteral("D:/HCU CQ/lang-debug.txt"));
+        if (trace.open(QIODevice::WriteOnly | QIODevice::Text)) {
+            QTextStream out(&trace);
+            out << "requested=" << g_language << "\nloaded=" << (loaded ? "yes" : "no")
+                << "\ntranslation="
+                << QCoreApplication::translate("MainWindow", "Overview") << "\n";
+        }
+    }
+    QSettings settings;
+    settings.setValue(QStringLiteral("appearance/language"), g_language);
+}
+
+QString currentLanguage() { return g_language; }
 
 QFont baseFont(int pointSize, bool bold) {
     QFont font(QStringLiteral("Segoe UI"));
@@ -269,6 +311,21 @@ QTabBar::tab:selected {
     color: #17324d;
     font-weight: 600;
 }
+QLabel#wizardStep {
+    background: #edf2f7;
+    border: 1px solid #d8e0e8;
+    border-radius: 3px;
+    color: #5b6b7c;
+    padding: 4px 8px;
+}
+QLabel#wizardStepActive {
+    background: #dbeafe;
+    border: 1px solid #1f4e79;
+    border-radius: 3px;
+    color: #17324d;
+    font-weight: 700;
+    padding: 4px 8px;
+}
 QGroupBox {
     border: 1px solid #d8e0e8;
     border-radius: 2px;
@@ -371,6 +428,10 @@ QTabWidget::pane { border: 1px solid #394d60; background: #162431; top: -1px; }
 QTabBar::tab { background: #1a2a38; color: #a8bacA; border: 1px solid #394d60;
     border-bottom: none; padding: 7px 16px; margin-right: 2px; }
 QTabBar::tab:selected { background: #162431; color: #f2f7fb; font-weight: 600; }
+QLabel#wizardStep { background: #1a2a38; border: 1px solid #394d60;
+    border-radius: 3px; color: #a8baca; padding: 4px 8px; }
+QLabel#wizardStepActive { background: #173953; border: 1px solid #66a8d8;
+    border-radius: 3px; color: #dceaf4; font-weight: 700; padding: 4px 8px; }
 QGroupBox { border: 1px solid #394d60; border-radius: 4px; margin-top: 12px;
     padding: 14px 12px 10px 12px; background: #162431; font-weight: 600; color: #dceaf4; }
 QScrollArea { border: none; background: transparent; }

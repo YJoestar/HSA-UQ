@@ -5,6 +5,7 @@
 #include <QApplication>
 #include <QIcon>
 #include <QSettings>
+#include <QTranslator>
 
 int main(int argc, char* argv[]) {
     QApplication application(argc, argv);
@@ -21,6 +22,9 @@ int main(int argc, char* argv[]) {
                       QStringLiteral("dark");
     hsa::gui::setTheme(dark ? hsa::gui::ThemeMode::Dark
                             : hsa::gui::ThemeMode::Light);
+    hsa::gui::setLanguage(
+        settings.value(QStringLiteral("appearance/language"), QStringLiteral("en"))
+            .toString());
     application.setStyleSheet(hsa::gui::styleSheet(hsa::gui::currentTheme()));
 
     hsa::gui::MainWindow window;

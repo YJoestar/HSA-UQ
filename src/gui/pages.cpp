@@ -111,6 +111,30 @@ QWidget* makeButtonRow(const QVector<QPushButton*>& buttons) {
     return row;
 }
 
+QWidget* makeWizardStepStrip(int activeStep) {
+    auto* strip = new QWidget;
+    auto* layout = new QHBoxLayout(strip);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(6);
+    const QStringList labels{
+        QStringLiteral("1  Project"),
+        QStringLiteral("2  Dataset"),
+        QStringLiteral("3  Geometry"),
+        QStringLiteral("4  Extrapolation"),
+        QStringLiteral("5  Fatigue"),
+        QStringLiteral("6  Review"),
+    };
+    for (int index = 0; index < labels.size(); ++index) {
+        auto* step = new QLabel(labels[index], strip);
+        step->setAlignment(Qt::AlignCenter);
+        step->setMinimumHeight(34);
+        step->setObjectName(index == activeStep ? QStringLiteral("wizardStepActive")
+                                                 : QStringLiteral("wizardStep"));
+        layout->addWidget(step);
+    }
+    return strip;
+}
+
 void setNoteStyle(QLabel* label, const QString& text, const QString& kind) {
     if (label == nullptr) return;
     label->setText(text);
@@ -211,7 +235,6 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
     header->actions()->addWidget(demo);
     header->actions()->addWidget(newButton);
     root->addWidget(header);
-
     root->addWidget(makeNote(
         QStringLiteral("HSA-UQ combines hot-spot extrapolation, a documented four-point "
                        "rainflow count, CA/VA S-N branches, thickness correction and "
@@ -422,7 +445,7 @@ NewAssessmentPage::NewAssessmentPage(ProjectModel* model, QWidget* parent)
     root->setSpacing(16);
 
     auto* header = new PageHeader(
-        QStringLiteral("New Assessment"),
+        tr("New Assessment"),
         QStringLiteral("Define the project, data provenance, geometry and material before "
                        "importing a stress history."),
         this);
@@ -430,6 +453,7 @@ NewAssessmentPage::NewAssessmentPage(ProjectModel* model, QWidget* parent)
     auto* save = new QPushButton(QStringLiteral("Save configuration..."), this);
     header->actions()->addWidget(save);
     root->addWidget(header);
+    root->addWidget(makeWizardStepStrip(0));
 
     root->addWidget(makeNote(
         QStringLiteral("Provenance fields are mandatory because the report labels the evidence "
@@ -2695,23 +2719,21 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
     root->setSpacing(16);
 
     auto* header = new PageHeader(
-        QStringLiteral("Settings / About"),
-        QStringLiteral("Application paths, build identity and the scientific scope of this "
-                       "release."),
+        tr("Settings / About"),
+        tr("Application paths, build identity and the scientific scope of this release."),
         this);
     header->setBadge(QStringLiteral("v%1").arg(QString::fromLatin1(kApplicationVersion)),
                      QStringLiteral("info"));
     root->addWidget(header);
 
     auto* appearance = new SectionPanel(
-        QStringLiteral("Appearance and language"),
-        QStringLiteral("Presentation preferences are separate from engineering values"));
+        tr("Appearance and language"),
+        tr("Presentation preferences are separate from engineering values"));
     auto* appearanceForm = makeForm();
     themeSelector_ = new QComboBox;
-    themeSelector_->addItems({QStringLiteral("Light"), QStringLiteral("Dark")});
+    themeSelector_->addItems({tr("Light"), tr("Dark")});
     languageSelector_ = new QComboBox;
-    languageSelector_->addItems({QStringLiteral("English"),
-                                 QStringLiteral("French — translation pending")});
+    languageSelector_->addItems({tr("English"), tr("French")});
     appearanceForm->addRow(QStringLiteral("Theme"), themeSelector_);
     appearanceForm->addRow(QStringLiteral("Language"), languageSelector_);
     appearance->body()->addLayout(appearanceForm);
@@ -2798,9 +2820,9 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
         setTheme(text == QStringLiteral("Dark") ? ThemeMode::Dark : ThemeMode::Light);
         qApp->setStyleSheet(hsa::gui::styleSheet(hsa::gui::currentTheme()));
     });
-    connect(languageSelector_, &QComboBox::currentTextChanged, this, [](const QString&) {
-        QSettings settings;
-        settings.setValue(QStringLiteral("appearance/language"), QStringLiteral("en"));
+    connect(languageSelector_, &QComboBox::currentTextChanged, this, [](const QString& text) {
+        setLanguage(text == tr("French") ? QStringLiteral("fr")
+                                                       : QStringLiteral("en"));
     });
     connect(model_, &ProjectModel::projectReset, this, [this] { refresh(); });
 

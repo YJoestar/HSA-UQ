@@ -85,6 +85,19 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 - Live screenshots: `docs/ui/screenshots/hsa-uq-light-window.png` and `docs/ui/screenshots/hsa-uq-dark-window.png`.
 - Remaining UI work: complete French source localization, wizard-focused project tabs and automated visual interaction checks.
 
+## Windows deployment (new)
+
+| Artifact | Location | Status |
+|----------|----------|--------|
+| One-click launcher | `Run-HSA-UQ.cmd` | Complete |
+| Build-and-run script | `Build-And-Run-HSA-UQ.cmd` | Complete |
+| Portable distribution | `dist/HSA-UQ/` | Complete (windeployqt: Qt DLLs + plugins bundled) |
+| Desktop shortcut creator | `scripts/windows/Create-Desktop-Shortcut.ps1` | Complete |
+| Diagnostics logger | `scripts/windows/diagnose.ps1` | Complete |
+| `.gitignore` exclusions | `/dist/`, `*.lnk` | Complete |
+
+The launcher auto-selects the newest valid executable (`build\release\bin\hsa-uq-desktop.exe` preferred over `dist\HSA-UQ\hsa-uq-desktop.exe`), sets the working directory, forwards arguments, and shows a readable error (with pause) when no build exists.
+
 ## Pending features
 
 | Feature | Priority | Status |
