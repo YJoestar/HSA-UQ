@@ -42,57 +42,30 @@ The project treats sensitivity as a sequence of explicit methodological choices 
 
 HSA-UQ implements the complete post-processing and fatigue pipeline as a C++20 domain core:
 
-```text
-FEA stress history
-  -> strict input validation
-  -> IIW linear or quadratic extrapolation
-  -> documented rainflow cycle counting
-  -> IIW CA/VA S-N evaluation
-  -> thickness correction
-  -> Palmgren-Miner damage accumulation
-  -> deterministic sensitivity and robustness
-  -> JSON audit trail and offline HTML report
-```
+| Stage | Engineering operation | Result |
+|---|---|---|
+| 1 · Input | Parse and validate the exported stress history and assessment configuration | Validated, traceable input |
+| 2 · Hot-spot | Apply the selected IIW linear or quadratic extrapolation at every time sample | Structural hot-spot stress history |
+| 3 · Fatigue | Count cycles using the declared rainflow convention; evaluate the configured S-N curve | Cycle histogram and fatigue lives |
+| 4 · Assessment | Apply thickness correction and accumulate Palmgren–Miner damage | Damage result and criticality index |
+| 5 · Sensitivity | Vary supported reference distances and compare configured analysis cases | Deterministic sensitivity results |
+| 6 · Evidence | Serialize configuration, checksums and audit records; generate the report | Reproducible JSON and offline HTML |
 
-The extrapolated history is evaluated at every stress sample:
+The extrapolated history is evaluated at every stress sample. For reference-point stresses $\sigma_j(t_i)$ and computed weights $w_j$, the general form is:
 
-$$
-\sigma_{\mathrm{hs}}(t_i)
-=
-\sum_{j=1}^{n_p}
-w_j(r_j)\,\sigma_j(t_i),
-\qquad
-\sum_{j=1}^{n_p}w_j=1
-$$
+> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \sum_{j=1}^{n_p} w_j(r_j)\,\sigma_j(t_i), \qquad \sum_{j=1}^{n_p} w_j = 1$
 
-For the implemented linear IIW-type-a scheme,
+For the implemented linear IIW type-a scheme:
 
-$$
-\sigma_{\mathrm{hs}}(t_i)
-=
-\frac{5}{3}\sigma_{0.4t}(t_i)
--\frac{2}{3}\sigma_{1.0t}(t_i).
-$$
+> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{5}{3}\sigma_{0.4t}(t_i) - \frac{2}{3}\sigma_{1.0t}(t_i)$
 
-For the quadratic scheme,
+For the quadratic scheme:
 
-$$
-\sigma_{\mathrm{hs}}(t_i)
-=
-\frac{63}{25}\sigma_{0.4t}(t_i)
--\frac{56}{25}\sigma_{0.9t}(t_i)
-+\frac{18}{25}\sigma_{1.4t}(t_i).
-$$
+> $\displaystyle \sigma_{\mathrm{hs}}(t_i) = \frac{63}{25}\sigma_{0.4t}(t_i) - \frac{56}{25}\sigma_{0.9t}(t_i) + \frac{18}{25}\sigma_{1.4t}(t_i)$
 
-The four-point rainflow output is aggregated before damage evaluation:
+After rainflow counting and S-N evaluation, cumulative damage is:
 
-$$
-D=\sum_k \frac{n_k}{N_k},
-\qquad
-n_k=c_k\,w_k,
-\qquad
-N_k=N(\Delta\sigma_k).
-$$
+> $\displaystyle D = \sum_k \frac{n_k}{N_k}, \qquad n_k = c_k \cdot w_k, \qquad N_k = N(\Delta\sigma_k)$
 
 Here, $c_k$ is the raw cycle count and $w_k$ is $1.0$ for a full cycle or $0.5$ for a residual half cycle in the documented `thesis_four_point` convention.
 
@@ -184,17 +157,9 @@ The engineering workflow is deliberately bounded:
 
 ### Linear extrapolation
 
-```text
-σ_hs = (5/3) σ_0.4t - (2/3) σ_1.0t
-```
-
 The implementation's exact form uses the IIW reference positions `0.4t` and `1.0t`, with weights `5/3` and `-2/3`.
 
 ### Quadratic extrapolation
-
-```text
-σ_hs = (63/25) σ_0.4t - (56/25) σ_0.9t + (18/25) σ_1.4t
-```
 
 Exact rational coefficients are retained in calculations. Display rounding does not replace stored coefficients.
 
@@ -205,10 +170,6 @@ The `thesis_four_point` convention follows the thesis Appendix A procedure: plat
 It is not described as identical to every implementation labelled ASTM or Amzallag rainflow.
 
 ### Damage accumulation
-
-```text
-D = Σ n_i / N_i
-```
 
 A total `D >= 1` is reported as a conventional criticality design index. It is not presented as a universal physical failure threshold.
 
