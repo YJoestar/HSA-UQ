@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "Test - Quadratic Field (AV2)",
+    "assessment_id": "test-quadratic-field"
+  },
+  "provenance": {
+    "data_origin": "synthetic",
+    "solver": "HSA-UQ synthetic field generator",
+    "solver_version": "1.0",
+    "stress_recovery": "Analytical quadratic surface field at x/t = 0.4, 0.9, 1.4",
+    "git_sha": "test-dataset",
+    "source_description": "Synthetic quadratic field. Not FEA or experimental evidence."
+  },
+  "geometry": {
+    "plate_thickness_mm": 30.0,
+    "hot_spot_type": "a",
+    "joint_family": "welded_plate"
+  },
+  "material": {
+    "youngs_modulus_GPa": 210.0,
+    "poisson_ratio": 0.3
+  },
+  "stress_history": {
+    "file": "../../datasets/test/quadratic_field.csv",
+    "time_column": "time_s",
+    "time_unit": "s",
+    "stress_unit": "MPa",
+    "representation": "sampled",
+    "columns": {
+      "0.4": "sigma_0p4t_mpa",
+      "0.9": "sigma_0p9t_mpa",
+      "1.4": "sigma_1p4t_mpa"
+    }
+  },
+  "extrapolation": {
+    "method": "quadratic_iiw",
+    "reference_distances_ratio": [0.4, 0.9, 1.4],
+    "rainflow_convention": "thesis_four_point"
+  },
+  "s_n": {
+    "fatigue_class_mpa": 90.0,
+    "m1": 3.0,
+    "m2": 5.0,
+    "N_C": 2000000.0,
+    "N_knee": 10000000.0,
+    "N_cut": 100000000.0,
+    "convention": "VA"
+  },
+  "thickness_correction": {
+    "t_ref_mm": 25.0,
+    "n_t": 0.2
+  },
+  "robustness": {
+    "enabled": false,
+    "samples_per_axis": 3,
+    "notes": "Robustness disabled for quadratic field verification.",
+    "intervals": []
+  }
+}
