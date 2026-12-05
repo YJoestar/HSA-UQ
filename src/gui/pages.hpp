@@ -11,6 +11,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QProgressBar>
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTabWidget>
@@ -179,6 +180,7 @@ private:
     QPushButton* generateButton_{nullptr};
     QPushButton* openReportButton_{nullptr};
     QLabel* reportStatus_{nullptr};
+    QProgressBar* runProgress_{nullptr};
 };
 
 class ResultsPage final : public PageWidget {

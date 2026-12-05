@@ -308,6 +308,36 @@ QLabel#metricUnit {
     color: $textSecondary;
     font-size: $secondaryPtpt;
 }
+QFrame#heroCard {
+    background: $surfaceElevated;
+    border: 1px solid $borderStrong;
+    border-left: 4px solid $primary;
+    border-radius: $radiusMediumpx;
+}
+QFrame#heroCard[heroKind="ok"] { border-left-color: $success; }
+QFrame#heroCard[heroKind="critical"] { border-left-color: $error; }
+QFrame#heroCard[heroKind="range"] { border-left-color: $primary; }
+QLabel#heroLabel {
+    color: $textSecondary;
+    font-size: $secondaryPtpt;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+QLabel#heroValue {
+    color: $textPrimary;
+    font-size: 26pt;
+    font-weight: 700;
+}
+QLabel#heroUnit {
+    color: $textSecondary;
+    font-size: $secondaryPtpt;
+}
+QLabel#heroNote {
+    color: $textSecondary;
+    font-size: $secondaryPtpt;
+    margin-top: 4px;
+}
 QLabel#stepTitle {
     color: $text;
     font-size: 10.5pt;

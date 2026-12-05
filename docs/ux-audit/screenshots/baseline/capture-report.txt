@@ -1,0 +1,24 @@
+HSA-UQ UI capture report
+Generated: 2026-12-05T12:56:02
+Resolution: 1920x1080 (widget grab, not screen capture)
+Themes: light and dark
+
+Pixel diagnostics
+
+Dropdown popup diagnostics
+- light pre-show: viewName=comboPopupView viewSize=100x30 rowHint=38 delegate=QComboBoxDelegate
+- light: combo=1346x32 view=1346x114 viewport=1346x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#FFFFFF paletteText=#17212F captured=1346x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1346x114
+- dark pre-show: viewName=comboPopupView viewSize=1346x114 rowHint=38 delegate=QComboBoxDelegate
+- dark: combo=1346x32 view=1346x114 viewport=1346x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#253140 paletteText=#EDF2F7 captured=1346x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1346x114
+- light pre-show: viewName=comboPopupView viewSize=1346x114 rowHint=38 delegate=QComboBoxDelegate
+- light: combo=1350x32 view=1350x114 viewport=1350x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#FFFFFF paletteText=#17212F captured=1350x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1350x114
+- dark pre-show: viewName=comboPopupView viewSize=1350x114 rowHint=38 delegate=QComboBoxDelegate
+- dark: combo=1350x32 view=1350x114 viewport=1350x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#253140 paletteText=#EDF2F7 captured=1350x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1350x114
+- light pre-show: viewName=comboPopupView viewSize=1350x114 rowHint=38 delegate=QComboBoxDelegate
+- light: combo=2306x32 view=1920x114 viewport=1920x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#FFFFFF paletteText=#17212F captured=1920x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1920x114
+- dark pre-show: viewName=comboPopupView viewSize=1920x114 rowHint=38 delegate=QComboBoxDelegate
+- dark: combo=2306x32 view=1920x114 viewport=1920x114 items=3 firstRow=38 lastBottom=113 name=comboPopupView paletteBase=#253140 paletteText=#EDF2F7 captured=1920x114 comboGlobal=522,355 screen=1920x1032 container=QComboBoxPrivateContainer 1920x114
+
+Interpretation
+- Dark-theme captures flagged with WARNING contain more than 1% pure white pixels, which would indicate an unstyled surface.
+- Table, chart and control colours are token-driven; see contrast-report.txt for WCAG ratios.

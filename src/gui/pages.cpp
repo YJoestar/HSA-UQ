@@ -363,9 +363,11 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
     auto* quick = new SectionPanel(QStringLiteral("Quick actions"));
     auto* quickButtons = new QHBoxLayout;
     quickButtons->setSpacing(8);
+    auto* getStarted = primaryButton(QStringLiteral("Get started"));
     auto* importButton = new QPushButton(QStringLiteral("Import dataset"));
     auto* benchmarkButton = new QPushButton(QStringLiteral("Open benchmark centre"));
     auto* resultsButton = new QPushButton(QStringLiteral("View results"));
+    quickButtons->addWidget(getStarted);
     quickButtons->addWidget(importButton);
     quickButtons->addWidget(benchmarkButton);
     quickButtons->addWidget(resultsButton);
@@ -373,6 +375,7 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
     quick->body()->addLayout(quickButtons);
     datasetStatus_ = new QLabel(QStringLiteral("No dataset loaded."));
     datasetStatus_->setObjectName(QStringLiteral("pageSubtitle"));
+    datasetStatus_->setWordWrap(true);
     quick->body()->addWidget(datasetStatus_);
     root->addWidget(quick);
 
@@ -403,6 +406,9 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
     });
     connect(resultsButton, &QPushButton::clicked, this, [this] {
         emit navigateRequested(static_cast<int>(PageIndex::Results));
+    });
+    connect(getStarted, &QPushButton::clicked, this, [this] {
+        emit navigateRequested(static_cast<int>(PageIndex::ImportDataset));
     });
 
     refresh();
@@ -1344,6 +1350,13 @@ RunAssessmentPage::RunAssessmentPage(ProjectModel* model, QWidget* parent)
     log_->setMinimumHeight(190);
     log_->setPlaceholderText(QStringLiteral("Execution log appears here."));
     execution->body()->addWidget(log_);
+
+    auto* progress = new QProgressBar;
+    progress->setRange(0, 0);
+    progress->setValue(0);
+    progress->setVisible(false);
+    progress->setObjectName(QStringLiteral("runProgress"));
+    execution->body()->addWidget(progress);
     root->addWidget(execution);
 
     auto* report = new SectionPanel(
@@ -1459,15 +1472,21 @@ void RunAssessmentPage::refresh() {
 
 void RunAssessmentPage::runAssessment() {
     appendLog(QStringLiteral("Starting assessment..."));
+    runButton_->setEnabled(false);
+    runProgress_->setVisible(true);
     QString error;
     if (!model_->run(&error)) {
         appendLog(QStringLiteral("FAILED: ") + error);
         setNoteStyle(status_,
                      QStringLiteral("Assessment failed: %1").arg(error),
                      QStringLiteral("noteWarn"));
+        runButton_->setEnabled(true);
+        runProgress_->setVisible(false);
         return;
     }
     appendLog(QStringLiteral("Assessment completed successfully."));
+    runButton_->setEnabled(true);
+    runProgress_->setVisible(false);
     refresh();
     emit navigateRequested(static_cast<int>(PageIndex::Results));
 }
@@ -1593,11 +1612,81 @@ void ResultsPage::buildSummaryTab(QTabWidget* tabs) {
 
     if (primary == nullptr) {
         layout->addWidget(makeNote(QStringLiteral("Primary method missing from the result."),
-                                   QStringLiteral("noteWarn")));
+                                    QStringLiteral("noteWarn")));
         tabs->addTab(page, QStringLiteral("Summary"));
         return;
     }
 
+    // ---- Primary results dashboard (key results up front) ----
+    auto* keyResults = new SectionPanel(
+        QStringLiteral("Key results"),
+        QStringLiteral("Headline figures from this assessment. All values are in engineering "
+                       "units; refer to the tabs below for cycle-level detail."));
+    auto* keyLayout = new QVBoxLayout;
+    keyLayout->setSpacing(10);
+
+    // Hot-spot stress hero card
+    auto* hsCard = new QFrame;
+    hsCard->setObjectName(QStringLiteral("heroCard"));
+    hsCard->setProperty("heroKind", QStringLiteral("range"));
+    auto* hsLayout = new QVBoxLayout(hsCard);
+    hsLayout->setContentsMargins(16, 14, 16, 14);
+    hsLayout->setSpacing(4);
+    auto* hsLabel = new QLabel(QStringLiteral("Hot-spot stress"));
+    hsLabel->setObjectName(QStringLiteral("heroLabel"));
+    auto* hsValue = new QLabel(QStringLiteral("%1 MPa")
+                                   .arg(formatNumber(primary->pipeline.hot_spot_range_corrected_mpa, 3)));
+    hsValue->setObjectName(QStringLiteral("heroValue"));
+    hsValue->setProperty("heroKind", QStringLiteral("range"));
+    auto* hsUnit = new QLabel(QStringLiteral("Structural hot-spot stress, thickness-corrected "
+                                             "(IIW extrapolation)"));
+    hsUnit->setObjectName(QStringLiteral("heroUnit"));
+    hsLayout->addWidget(hsLabel);
+    hsLayout->addWidget(hsValue);
+    hsLayout->addWidget(hsUnit);
+
+    // Miner damage hero card
+    const bool critical = primary->pipeline.damage.critical;
+    auto* dCard = new QFrame;
+    dCard->setObjectName(QStringLiteral("heroCard"));
+    dCard->setProperty("heroKind", critical ? QStringLiteral("critical") : QStringLiteral("ok"));
+    auto* dLayout = new QVBoxLayout(dCard);
+    dLayout->setContentsMargins(16, 14, 16, 14);
+    dLayout->setSpacing(4);
+    auto* dLabel = new QLabel(QStringLiteral("Miner damage"));
+    dLabel->setObjectName(QStringLiteral("heroLabel"));
+    auto* dValue = new QLabel(QStringLiteral("%1")
+                                  .arg(formatScientific(primary->pipeline.damage.total_damage, 3)));
+    dValue->setObjectName(QStringLiteral("heroValue"));
+    dValue->setProperty("heroKind", critical ? QStringLiteral("critical") : QStringLiteral("ok"));
+    auto* dUnit = new QLabel(QStringLiteral("Palmgren-Miner cumulative damage index "
+                                            "(D >= 1 is a codified design index)"));
+    dUnit->setObjectName(QStringLiteral("heroUnit"));
+    dLayout->addWidget(dLabel);
+    dLayout->addWidget(dValue);
+    dLayout->addWidget(dUnit);
+
+    // Conventional interpretation note
+    auto* dNote = new QLabel(
+        critical
+            ? QStringLiteral("<b>Criticality flagged (D >= 1):</b> codified design index reached; "
+                               "review design or loading. Not a universal physical failure threshold.")
+            : QStringLiteral("<b>Below criticality (D < 1):</b> cumulative damage is below the "
+                               "codified design index for this assessment."));
+    dNote->setObjectName(QStringLiteral("heroNote"));
+    dNote->setWordWrap(true);
+    dNote->setTextFormat(Qt::RichText);
+    dLayout->addWidget(dNote);
+
+    auto* keyRow = new QHBoxLayout;
+    keyRow->setSpacing(16);
+    keyRow->addWidget(hsCard, 1);
+    keyRow->addWidget(dCard, 1);
+    keyLayout->addLayout(keyRow);
+    keyResults->body()->addLayout(keyLayout);
+    layout->addWidget(keyResults);
+
+    // Existing metric cards (secondary detail)
     auto* rangeCard = new MetricCard;
     rangeCard->setData(QStringLiteral("Hot-spot range"),
                        formatNumber(primary->pipeline.hot_spot_range_corrected_mpa, 3),

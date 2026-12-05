@@ -117,6 +117,44 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 - Remaining UI work: complete French source localization, wizard-focused
   project tabs and automated visual interaction checks.
 
+## UX/UI audit (new — complete)
+
+Comprehensive UX/UI audit performed covering all 12 screens, 6 user journeys,
+visual design, chart design system, accessibility, and performance.
+
+### Audit documents (docs/ux-audit/)
+
+| Document | Status |
+|----------|--------|
+| INITIAL_AUDIT.md | Baseline screens, workflows, UX issues |
+| REFERENCE_ANALYSIS.md | Reference systems, design patterns adopted |
+| SCREEN_AUDIT_MATRIX.csv | Per-screen audit with priorities |
+| USER_JOURNEY_REPORT.md | 6 user journeys tested |
+| CHART_AUDIT.md | 14 charts audited |
+| VISUAL_QA.md | Visual consistency report |
+| ENHANCEMENT_ROADMAP.md | P0/P1/P2/P3 prioritization |
+| screenshots/baseline/ | 78 screenshots (12 pages × 3 scales × 2 themes) |
+
+### P1 fixes implemented
+
+| ID | Fix | Component |
+|----|-----|-----------|
+| P1-04 | Results dashboard: hero metric cards with hot-spot stress, Miner damage, criticality flag | `src/gui/pages.cpp`, `src/gui/theme/ComponentStyles.cpp` |
+| P1-03 | Progress bar during assessment execution | `src/gui/pages.cpp`, `src/gui/pages.hpp` |
+| P2-01 | "Get started" primary action on Overview page | `src/gui/pages.cpp` |
+| P1-01 | Import column auto-detection | Already existed (`autoMapColumns()` called on load) |
+
+### P1 fixes pending
+
+| ID | Fix | Reason |
+|----|-----|--------|
+| P1-02 | Configuration grouping with collapsible sections | Requires ConfigurationPage refactor; deferred |
+
+### WCAG contrast audit
+
+50 checks per theme (light + dark), 0 failures. Body text contrast 16.22:1 (light), 13.59:1 (dark).
+
+
 ## Windows deployment (new)
 
 | Artifact | Location | Status |
