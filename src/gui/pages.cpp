@@ -191,22 +191,10 @@ PlotSeries seriesFromValues(const QString& name, const std::vector<double>& x,
     return series;
 }
 
-QString originLabel(const ProjectModel& model) {
-    return originDisplayName(QString::fromStdString(model.draft().provenance.data_origin));
-}
-
-QString originKind(const ProjectModel& model) {
-    return originBadgeKind(QString::fromStdString(model.draft().provenance.data_origin));
-}
-
 QString relativeTime(const QString& iso) {
     const QDateTime time = QDateTime::fromString(iso, Qt::ISODate);
     return time.isValid() ? time.toLocalTime().toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"))
                           : iso;
-}
-
-QString htmlEscape(const QString& text) {
-    return text.toHtmlEscaped();
 }
 
 } // namespace

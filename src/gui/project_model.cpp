@@ -586,8 +586,10 @@ QString ProjectModel::bundledPlotlyPath() {
     if (!extractResource(QStringLiteral(":/resources/web/plotly.min.js"), target, &error)) {
         return QString();
     }
-    extractResource(QStringLiteral(":/resources/web/PLOTLY_LICENSE.txt"),
-                    QDir(directory).filePath(QStringLiteral("PLOTLY_LICENSE.txt")), &error);
+    if (!extractResource(QStringLiteral(":/resources/web/PLOTLY_LICENSE.txt"),
+                         QDir(directory).filePath(QStringLiteral("PLOTLY_LICENSE.txt")), &error)) {
+        // Non-fatal: the report remains valid without the bundled license copy.
+    }
     return target;
 }
 

@@ -1,0 +1,24 @@
+---
+# HSA-UQ clang-tidy configuration
+# C++20 core guidelines + correctness + performance checks for the
+# computational engine (domain layer has no Qt dependency).
+Checks: >
+  -*,
+  clang-analyzer-*,
+  clang-diagnostic-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  cppcoreguidelines-*,
+  bugprone-*,
+  -cppcoreguidelines-avoid-non-const-global-variables,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-type-member-init,
+  -modernize-use-nodiscard,
+  -readability-magic-number,
+  -readability-function-size,
+  -performance-unnecessary-value-param,
+WarningsAsErrors: ''
+HeaderFilterRegex: ''
+FormatStyle:     none
+...

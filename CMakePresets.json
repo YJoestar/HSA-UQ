@@ -12,7 +12,8 @@
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_C_COMPILER": "gcc",
         "HSA_UQ_BUILD_TESTS": "ON",
-        "HSA_UQ_BUILD_GUI": "ON"
+        "HSA_UQ_BUILD_GUI": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {
@@ -25,7 +26,8 @@
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_C_COMPILER": "gcc",
         "HSA_UQ_BUILD_TESTS": "ON",
-        "HSA_UQ_BUILD_GUI": "ON"
+        "HSA_UQ_BUILD_GUI": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
       }
     },
     {

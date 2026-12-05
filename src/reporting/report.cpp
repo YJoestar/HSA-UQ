@@ -68,18 +68,6 @@ std::string provenanceClass(DataOrigin origin) {
     return "synthetic";
 }
 
-json arrayOf(const std::vector<double>& values) {
-    json out = json::array();
-    for (double value : values) out.push_back(value);
-    return out;
-}
-
-json stringArrayOf(const std::vector<std::string>& values) {
-    json out = json::array();
-    for (const auto& value : values) out.push_back(value);
-    return out;
-}
-
 struct Series {
     json x;
     json y;
@@ -156,17 +144,11 @@ std::string section(const std::string& id, const std::string& title, const std::
         << "</h2>" << body << "</section>";
     return out.str();
 }
-
-const MeshLevelComparison* findMeshComparison(const MeshStudyResult& result,
-                                              const std::string& name) {
-    for (const auto& comparison : result.comparisons) {
-        if (comparison.name == name) return &comparison;
-    }
-    return nullptr;
-}
-
 } // namespace
 
+// ---------------------------------------------------------------------------
+// ReportGenerator::generate
+// ---------------------------------------------------------------------------
 Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
                                               const StressDataset& dataset,
                                               const ReportOptions& options) {

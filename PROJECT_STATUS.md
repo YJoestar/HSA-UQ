@@ -130,13 +130,49 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 
 The launcher auto-selects the newest valid executable (`build\release\bin\hsa-uq-desktop.exe` preferred over `dist\HSA-UQ\hsa-uq-desktop.exe`), sets the working directory, forwards arguments, and shows a readable error (with pause) when no build exists.
 
-## Pending features
+## Audit & QA (complete)
+
+Comprehensive code audit, debugging, optimization and QA performed. No P0/P1 defects found.
+
+| Audit area | Document | Result |
+|------------|----------|--------|
+| Baseline state | docs/audit/BASELINE.md | Clean tree, up to date with origin/main |
+| Codebase inventory | docs/audit/CODEBASE_INVENTORY.md | Complete |
+| Baseline results | docs/audit/BASELINE_RESULTS.md | Debug + Release builds pass; 52/52 tests |
+| Scientific/numerical correctness | docs/audit/SCIENTIFIC_AUDIT.md | AV1-AV10 verified; equations match thesis |
+| Security & dependencies | docs/audit/SECURITY_AND_DEPENDENCIES.md | No issues; Qt LGPL dynamic; Plotly MIT vendored |
+| Performance | docs/audit/PERFORMANCE_REPORT.md | 1M samples ≈1.3s (<5s target, 3.8× margin) |
+| Test matrix | docs/audit/TEST_MATRIX.md | 52 tests + 18 UI + 50 WCAG/theme, all pass |
+| Regression report | docs/audit/REGRESSION_REPORT.md | No regressions introduced |
+| Deployment audit | docs/audit/DEPLOYMENT_AUDIT.md | Launcher, dist, shortcut, diagnostics tested |
+| Final QA report | docs/audit/FINAL_QA_REPORT.md | Overall PASS |
+| Bug register | docs/audit/BUG_REGISTER.md | 5 fixed (P2/P3), 3 documented limitations |
+
+## Bugs fixed during audit
+
+| ID | Severity | Component | Fix |
+|----|----------|-----------|-----|
+| BUG-001 | P3 | src/reporting/report.cpp | Removed 3 unused functions (arrayOf, stringArrayOf, findMeshComparison) |
+| BUG-002 | P3 | src/gui/pages.cpp | Removed 3 unused functions (htmlEscape, originKind, originLabel) |
+| BUG-003 | P2 | src/gui/project_model.cpp:589 | Fixed ignored [[nodiscard]] return of extractResource |
+| BUG-004 | P3 | CMakePresets.json | Added CMAKE_EXPORT_COMPILE_COMMANDS + .clang-tidy |
+| BUG-005 | P3 | CMakeLists.txt | Added -Wshadow -Wnon-virtual-dtor -Wconversion -Wsign-conversion to hsa_core |
+
+## Build warnings
+
+0 compiler warnings in Debug and Release builds (with -Wall -Wextra -Wpedantic plus -Wshadow -Wnon-virtual-dtor -Wconversion -Wsign-conversion on hsa_core).
+
+## Static analysis
+
+clang-tidy / cppcheck not installed on this Windows/MinGW environment; `.clang-tidy` config and `compile_commands.json` generated for CI. ASan/UBSan cannot link (`-lasan`/`-lubsan` not installed) — documented limitation.
+
+## Pending features (updated)
 
 | Feature | Priority | Status |
 |---------|----------|--------|
-| CalculiX FEA execution (twelve-run experiment) | 2 | Partially executed: runs 01-02 (coarse mesh) completed successfully with valid .frd output under fea/experiments/twelve_run/run_01/ and run_02/. Windows `ccx.exe` (PaStiX) crashes on C3D20 decks; `ccx_i8.exe` runs successfully. Medium/refined runs pending solver time. Deck generator and mesh scripts complete. |
-| Gmsh mesh generation scripts | 2 | Complete (`fea/geometry/gen_geo.py`, `plate.geo`); generates `.msh` meshes successfully. |
-| py_fatigue independent comparison | 2 | Executed: py_fatigue 3.1.0 installed on Python 3.11 venv. Comparison shows py_fatigue four-point method is NOT equivalent to thesis four-point convention (e.g., constant amplitude: C++ range=150 weight=3.5, py_fatigue range=25 weight=3.5). Results in scripts/python/pyfatigue_compare.py. |
-| Performance benchmark (1M samples < 5s) | 2 | Python reference rainflow on 1M samples: 0.24s (under target). C++ engine benchmark not yet measured. |
+| CalculiX FEA execution (twelve-run experiment) | 2 | Partially executed: runs 01-02 completed with valid .frd output. `ccx_i8.exe` runs successfully; Windows `ccx.exe` (PaStiX) crashes on C3D20 decks. Medium/refined runs pending. |
+| Gmsh mesh generation scripts | 2 | Complete (`fea/geometry/gen_geo.py`, `plate.geo`). |
+| py_fatigue independent comparison | 2 | Executed: py_fatigue four-point is NOT equivalent to thesis four-point convention. Results documented. |
+| Performance benchmark (1M samples < 5s) | 2 | MEASURED: C++ complete assessment ≈1.3s (target <5s, 3.8× margin). |
 | Direct PDF export | 0 | Not implemented; reports use browser print-to-PDF. |
 

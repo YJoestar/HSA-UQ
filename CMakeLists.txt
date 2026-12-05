@@ -55,6 +55,10 @@ target_compile_definitions(hsa_core PUBLIC HSA_UQ_VERSION="${PROJECT_VERSION}")
 if(WIN32)
     target_compile_definitions(hsa_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
+# Stricter warnings on the computational engine (domain layer, no Qt noise).
+target_compile_options(hsa_core PRIVATE
+    -Wshadow -Wnon-virtual-dtor -Wconversion -Wsign-conversion
+)
 
 # ---------------------------------------------------------------------------
 # Command-line application
