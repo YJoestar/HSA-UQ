@@ -142,6 +142,10 @@ Run an assessment with `--out` to produce a standalone offline HTML report, resu
 | Reproducibility | docs/REPRODUCIBILITY.md |
 | Developer guide | docs/DEVELOPER_GUIDE.md |
 | User guide | docs/USER_GUIDE.md |
+| Codebase audit | docs/engineering/CODEBASE_AUDIT.md |
+| Performance baseline/results | docs/engineering/PERFORMANCE_BASELINE.md, docs/engineering/PERFORMANCE_RESULTS.md |
+| Cleanup ledger | docs/engineering/CLEANUP_LEDGER.md |
+| Final engineering audit | docs/engineering/FINAL_AUDIT.md |
 
 ## CI
 

@@ -4,6 +4,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -42,6 +43,9 @@ public:
 
     [[nodiscard]] Result<std::vector<double>> sampleAtRatio(double ratio) const;
 
+    [[nodiscard]] Result<void> addWeightedSamplesAtRatio(
+        double ratio, double weight, std::span<double> output) const;
+
     [[nodiscard]] StressSample sample(std::size_t index) const;
 
 private:
@@ -51,6 +55,8 @@ private:
 };
 
 [[nodiscard]] Result<std::vector<double>> extractReversals(const std::vector<double>& samples,
+                                                           double tolerance = 1e-12);
+[[nodiscard]] Result<std::vector<double>> extractReversals(std::span<const double> samples,
                                                            double tolerance = 1e-12);
 
 } // namespace hsa

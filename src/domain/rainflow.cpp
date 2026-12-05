@@ -115,6 +115,7 @@ Result<CycleHistogram> RainflowCounter::countThesisFourPoint(
     std::vector<double> stack;
     stack.reserve(reversals.size());
     std::vector<CycleRecord> records;
+    records.reserve(reversals.size());
 
     for (double x : reversals) {
         stack.push_back(x);
@@ -162,14 +163,14 @@ Result<CycleHistogram> RainflowCounter::countConsecutiveHalfCycles(
 
 Result<CycleHistogram> RainflowCounter::countSamples(
     std::span<const double> stress_samples) const {
-    auto reversals = reversalsFromSamples(stress_samples);
+    auto reversals = extractReversals(stress_samples);
     if (!reversals) return reversals.error();
     return countReversals(reversals.value());
 }
 
 Result<std::vector<double>> RainflowCounter::reversalsFromSamples(
     std::span<const double> stress_samples) {
-    return extractReversals(std::vector<double>(stress_samples.begin(), stress_samples.end()));
+    return extractReversals(stress_samples);
 }
 
 } // namespace hsa

@@ -35,6 +35,8 @@ char detectDelimiter(const std::string& line) {
 std::vector<std::string> splitRecord(const std::string& line, char delimiter,
                                      const std::string& context) {
     std::vector<std::string> fields;
+    fields.reserve(static_cast<std::size_t>(
+        std::count(line.begin(), line.end(), delimiter) + 1));
     std::string current;
     bool quoted = false;
     for (std::size_t i = 0; i < line.size(); ++i) {
@@ -100,6 +102,7 @@ Result<CsvTable> parseCsvText(const std::string& rawText, const std::string& sou
     }
     std::istringstream input(text);
     std::vector<std::string> lines;
+    lines.reserve(static_cast<std::size_t>(std::count(text.begin(), text.end(), '\n') + 1));
     std::string line;
     while (std::getline(input, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -133,6 +136,7 @@ Result<CsvTable> parseCsvText(const std::string& rawText, const std::string& sou
                                   "column",
                                   sourceLabel);
         }
+        table.rows.reserve(lines.size() > 0 ? lines.size() - 1 : 0);
         for (std::size_t lineIndex = 1; lineIndex < lines.size(); ++lineIndex) {
             auto fields = splitRecord(lines[lineIndex], delimiter,
                                       "row " + std::to_string(lineIndex + 1));
@@ -161,9 +165,9 @@ Result<CsvTable> loadCsvFile(const std::filesystem::path& path) {
         return fail<CsvTable>(ErrorCode::InputDataError, "Could not open CSV file",
                               path.string());
     }
-    std::ostringstream buffer;
-    buffer << stream.rdbuf();
-    return parseCsvText(buffer.str(), path.string());
+    std::string text((std::istreambuf_iterator<char>(stream)),
+                     std::istreambuf_iterator<char>());
+    return parseCsvText(text, path.string());
 }
 
 Result<StressDataset> buildStressDataset(const CsvTable& table,

@@ -15,6 +15,15 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 option(HSA_UQ_BUILD_TESTS "Build the GoogleTest verification suite" ON)
 option(HSA_UQ_BUILD_GUI "Build the Qt 6 desktop application" ON)
+option(HSA_UQ_ENABLE_IPO "Enable interprocedural optimization in supported configurations" OFF)
+
+include(CheckIPOSupported)
+check_ipo_supported(RESULT HSA_IPO_SUPPORTED OUTPUT HSA_IPO_SUPPORT_MESSAGE)
+if(HSA_UQ_ENABLE_IPO AND HSA_IPO_SUPPORTED)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+elseif(HSA_UQ_ENABLE_IPO)
+    message(WARNING "IPO requested but not supported: ${HSA_IPO_SUPPORT_MESSAGE}")
+endif()
 
 if(MSVC)
     add_compile_options(/W4 /permissive- /utf-8)

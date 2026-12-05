@@ -40,12 +40,28 @@
         "HSA_UQ_BUILD_TESTS": "ON",
         "HSA_UQ_BUILD_GUI": "OFF"
       }
+    },
+    {
+      "name": "benchmark",
+      "displayName": "Release benchmark build",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/benchmark",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "g++",
+        "CMAKE_C_COMPILER": "gcc",
+        "HSA_UQ_BUILD_TESTS": "ON",
+        "HSA_UQ_BUILD_GUI": "OFF",
+        "HSA_UQ_BUILD_QA": "ON",
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
     }
   ],
   "buildPresets": [
     { "name": "windows-release", "configurePreset": "windows-release" },
     { "name": "windows-debug", "configurePreset": "windows-debug" },
-    { "name": "core-only", "configurePreset": "core-only" }
+    { "name": "core-only", "configurePreset": "core-only" },
+    { "name": "benchmark", "configurePreset": "benchmark", "targets": ["hsa-qa-performance"] }
   ],
   "testPresets": [
     {
@@ -56,6 +72,11 @@
     {
       "name": "core-only",
       "configurePreset": "core-only",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "benchmark",
+      "configurePreset": "benchmark",
       "output": { "outputOnFailure": true }
     }
   ]

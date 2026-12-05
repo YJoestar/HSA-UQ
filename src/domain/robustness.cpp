@@ -127,6 +127,7 @@ Result<RobustnessResult> RobustnessStudy::run(
     std::vector<double> cornerMax(sampleCount, -std::numeric_limits<double>::infinity());
     bool haveCorners = false;
     bool initializedDamage = false;
+    bool initializedStressRange = false;
 
     struct Evaluated {
         RobustnessSample summary;
@@ -162,7 +163,7 @@ Result<RobustnessResult> RobustnessStudy::run(
         updateRange(summary.damage, result.sampled_damage_min, result.sampled_damage_max,
                     initializedDamage);
         updateRange(summary.hot_spot_range_mpa, result.sampled_stress_range_min,
-                    result.sampled_stress_range_max, initializedDamage);
+                    result.sampled_stress_range_max, initializedStressRange);
         if (summary.nominal) result.nominal = summary;
         evaluated.push_back(Evaluated{summary, value.hot_spot_corrected_mpa});
         result.samples.push_back(summary);

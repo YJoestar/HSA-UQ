@@ -93,6 +93,10 @@ Result<T> ok(T value) {
     return Result<T>::success(std::move(value));
 }
 
+inline Result<void> ok() {
+    return Result<void>::success();
+}
+
 template <typename T>
 Result<T> fail(ErrorCode code, std::string message, std::string context = {}) {
     return Result<T>::failure(Error{code, std::move(message), std::move(context)});

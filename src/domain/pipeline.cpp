@@ -26,12 +26,10 @@ Result<PipelineResult> runPipeline(const StressDataset& dataset,
     result.hot_spot_uncorrected_mpa.assign(count, 0.0);
 
     for (std::size_t i = 0; i < reference_ratios.size(); ++i) {
-        auto seriesResult = dataset.sampleAtRatio(reference_ratios[i]);
-        if (!seriesResult) return seriesResult.error();
-        const auto& series = seriesResult.value();
-        for (std::size_t j = 0; j < count; ++j) {
-            result.hot_spot_uncorrected_mpa[j] += weights.weights[i] * series[j];
-        }
+        auto sampleResult = dataset.addWeightedSamplesAtRatio(
+            reference_ratios[i], weights.weights[i],
+            result.hot_spot_uncorrected_mpa);
+        if (!sampleResult) return sampleResult.error();
     }
 
     auto factor = thickness.factor(plateThicknessMm);
