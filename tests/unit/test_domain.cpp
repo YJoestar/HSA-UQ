@@ -152,6 +152,13 @@ TEST(Rainflow, EmptyAndConstantHistoriesProduceNoCycles) {
     EXPECT_DOUBLE_EQ(constant.value().total_cycles, 0.0);
 }
 
+TEST(Rainflow, EmptySamplesProduceNoCycles) {
+    RainflowCounter counter;
+    auto histogram = counter.countSamples(std::vector<double>{});
+    ASSERT_TRUE(histogram.hasValue());
+    EXPECT_DOUBLE_EQ(histogram.value().total_cycles, 0.0);
+}
+
 TEST(Rainflow, MonotonicHistoryBecomesOneHalfCycle) {
     RainflowCounter counter;
     auto histogram = counter.countSamples(std::vector<double>{0.0, 1.0, 2.0, 3.0});

@@ -1,5 +1,6 @@
 #include "hsa/configuration.hpp"
 #include "hsa/extrapolation.hpp"
+#include "hsa/rainflow.hpp"
 #include "hsa/version.hpp"
 
 #include <algorithm>
@@ -222,6 +223,9 @@ Result<void> validateConfiguration(const AssessmentConfiguration& config,
                                          "extrapolation.reference_distances_ratio");
         if (!dist) return dist.error();
     }
+
+    auto rainflowConvention = parseRainflowConvention(config.extrapolation.rainflow_convention);
+    if (!rainflowConvention) return rainflowConvention.error();
 
     auto snValid = config.sn.validate();
     if (!snValid) return snValid.error();

@@ -90,8 +90,10 @@ Result<AssessmentResult> AssessmentService::run(const AssessmentConfiguration& c
     auto thicknessValid = thickness.validate(configuration.geometry.plate_thickness_mm);
     if (!thicknessValid) return thicknessValid.error();
 
-    const RainflowConvention rainflow =
+    auto rainflowResult =
         parseRainflowConvention(configuration.extrapolation.rainflow_convention);
+    if (!rainflowResult) return rainflowResult.error();
+    const RainflowConvention rainflow = rainflowResult.value();
     const bool reversals =
         configuration.stress_history.representation == HotSpotRepresentation::Reversals;
 

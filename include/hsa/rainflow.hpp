@@ -16,7 +16,7 @@ enum class RainflowConvention {
 };
 
 [[nodiscard]] std::string toString(RainflowConvention convention);
-[[nodiscard]] RainflowConvention parseRainflowConvention(const std::string& value);
+[[nodiscard]] Result<RainflowConvention> parseRainflowConvention(const std::string& value);
 
 struct CycleRecord {
     double range_mpa{0.0};

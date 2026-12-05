@@ -31,12 +31,15 @@ std::string toString(RainflowConvention convention) {
     return "thesis_four_point";
 }
 
-RainflowConvention parseRainflowConvention(const std::string& value) {
+Result<RainflowConvention> parseRainflowConvention(const std::string& value) {
     if (value == "thesis_four_point" || value == "four_point" || value == "amzallag_four_point") {
-        return RainflowConvention::ThesisFourPoint;
+        return ok(RainflowConvention::ThesisFourPoint);
     }
-    if (value == "consecutive_half_cycles") return RainflowConvention::ConsecutiveHalfCycles;
-    return RainflowConvention::ThesisFourPoint;
+    if (value == "consecutive_half_cycles") return ok(RainflowConvention::ConsecutiveHalfCycles);
+    return fail<RainflowConvention>(
+        ErrorCode::ConfigurationError,
+        "Unsupported rainflow convention. Expected 'thesis_four_point' or 'consecutive_half_cycles'.",
+        value);
 }
 
 CycleHistogram buildHistogram(std::vector<CycleRecord> records, RainflowConvention convention,

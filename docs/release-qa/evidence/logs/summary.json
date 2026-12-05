@@ -1,0 +1,12 @@
+{
+  "assertion_failures": 0,
+  "assertions": 16852640,
+  "executed": 210022,
+  "failed": 0,
+  "generated": 210022,
+  "master_seed": "0x0000485341554151",
+  "mode": "full",
+  "passed": 210022,
+  "seconds": 116.1025863,
+  "timestamp_utc": "2026-12-05T18:05:32Z"
+}

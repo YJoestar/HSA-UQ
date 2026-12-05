@@ -133,8 +133,7 @@ StressSample StressDataset::sample(std::size_t index) const {
 Result<std::vector<double>> extractReversals(const std::vector<double>& samples,
                                              double tolerance) {
     if (samples.empty()) {
-        return fail<std::vector<double>>(ErrorCode::InputDataError,
-                                         "Cannot extract reversals from an empty history");
+        return ok(std::vector<double>{});
     }
     for (double value : samples) {
         if (!std::isfinite(value)) {

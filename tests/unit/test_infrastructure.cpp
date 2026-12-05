@@ -197,6 +197,16 @@ TEST(ConfigurationJson, RejectsUserSuppliedWeights) {
     EXPECT_FALSE(parseConfigurationJson(config, "memory").hasValue());
 }
 
+TEST(ConfigurationJson, RejectsUnknownRainflowConvention) {
+    auto config = minimalConfig();
+    config["extrapolation"]["rainflow_convention"] = "typo_bad";
+    auto parsed = parseConfigurationJson(config, "memory");
+    ASSERT_TRUE(parsed.hasValue());
+    auto valid = validateConfiguration(parsed.value(),
+                                       {"time_s", "sigma_0p4t_mpa", "sigma_1p0t_mpa"});
+    EXPECT_FALSE(valid.hasValue());
+}
+
 TEST(ConfigurationJson, RejectsUnsupportedJointFamily) {
     auto config = minimalConfig();
     config["geometry"]["hot_spot_type"] = "b";
