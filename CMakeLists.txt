@@ -80,6 +80,13 @@ if(HSA_UQ_BUILD_GUI)
         src/gui/project_model.cpp
         src/gui/plot_widget.cpp
         src/gui/theme.cpp
+        src/gui/theme/ThemeTokens.cpp
+        src/gui/theme/LightTheme.cpp
+        src/gui/theme/DarkTheme.cpp
+        src/gui/theme/ComponentStyles.cpp
+        src/gui/theme/ThemeManager.cpp
+        src/gui/theme/ContrastValidator.cpp
+        src/gui/theme/UiAcceptance.cpp
     )
 
     qt_add_executable(hsa-uq-desktop WIN32 ${HSA_GUI_SOURCES})
@@ -89,6 +96,18 @@ if(HSA_UQ_BUILD_GUI)
             resources/web/plotly.min.js
             resources/web/PLOTLY_LICENSE.txt
             resources/icons/hsa-uq.svg
+            resources/icons/ui/chevron-down-light.svg
+            resources/icons/ui/chevron-up-light.svg
+            resources/icons/ui/chevron-down-dark.svg
+            resources/icons/ui/chevron-up-dark.svg
+            resources/icons/ui/chevron-down-disabled.svg
+            resources/icons/ui/chevron-up-disabled.svg
+            resources/icons/ui/chevron-down-disabled-dark.svg
+            resources/icons/ui/chevron-up-disabled-dark.svg
+            resources/icons/ui/check.svg
+            resources/icons/ui/radio-dot.svg
+            resources/icons/ui/menu-check-light.svg
+            resources/icons/ui/menu-check-dark.svg
             resources/branding/app-icon.svg
             resources/branding/symbol.svg
             resources/branding/logo.svg
@@ -144,6 +163,9 @@ if(HSA_UQ_BUILD_TESTS)
         target_compile_definitions(hsa-uq-tests PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     endif()
     add_test(NAME hsa-uq-unit-tests COMMAND hsa-uq-tests)
+    if(HSA_UQ_BUILD_GUI)
+        add_test(NAME hsa-uq-ui-acceptance COMMAND hsa-uq-desktop --ui-self-test)
+    endif()
 endif()
 
 install(TARGETS hsa-uq-cli RUNTIME DESTINATION bin)

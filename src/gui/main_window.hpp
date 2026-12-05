@@ -1,13 +1,17 @@
 #pragma once
 
+#include "gui/theme/ThemeTokens.hpp"
+
 #include <QMainWindow>
 #include <QVector>
 
+class QAction;
+class QLabel;
+class QLineEdit;
 class QPushButton;
+class QScrollArea;
 class QStackedWidget;
 class QWidget;
-class QLineEdit;
-class QListWidget;
 
 namespace hsa::gui {
 
@@ -20,6 +24,11 @@ class MainWindow final : public QMainWindow {
 public:
     explicit MainWindow(QWidget* parent = nullptr);
     ~MainWindow() override;
+
+    // Public navigation and QA hooks used by the non-interactive capture mode.
+    void showPage(int index);
+    void captureUi(const QString& directory);
+    void dumpUi(const QString& path);
 
 private:
     void buildUi();
@@ -37,14 +46,27 @@ private:
     void showCommandPalette();
     QWidget* createTopToolbar();
     void toggleSidebar();
+    void onThemeChanged(ThemeMode mode);
+    void rebuildNavIcons();
+    void updateThemeChrome();
+    void applySidebarCollapsed();
 
     ProjectModel* model_{nullptr};
     QStackedWidget* stack_{nullptr};
     QWidget* content_{nullptr};
     QVector<PageWidget*> pages_;
+    QVector<QScrollArea*> pageScrolls_;
     QVector<QPushButton*> navButtons_;
+    QVector<QLabel*> navGroupLabels_;
     QWidget* sidebar_{nullptr};
     QWidget* topToolbar_{nullptr};
+    QWidget* brandText_{nullptr};
+    QLabel* sidebarLogo_{nullptr};
+    QLabel* versionLabel_{nullptr};
+    QLabel* breadcrumb_{nullptr};
+    QLabel* themeStatus_{nullptr};
+    QPushButton* themeButton_{nullptr};
+    QAction* themeAction_{nullptr};
     bool sidebarCollapsed_{false};
 };
 

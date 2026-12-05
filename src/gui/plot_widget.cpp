@@ -216,14 +216,15 @@ double PlotWidget::mapY(double value, double min, double max, const QRectF& area
 }
 
 void PlotWidget::drawBackground(QPainter& painter, const QRectF& area) {
-    painter.fillRect(rect(), hsa::gui::palette().paper);
-    painter.setPen(QPen(hsa::gui::palette().line, 1.0));
+    const Palette& p = hsa::gui::palette();
+    painter.fillRect(rect(), p.chartBackground);
+    painter.setPen(QPen(p.legendBorder, 1.0));
     painter.drawRect(rect().adjusted(0, 0, -1, -1));
-    painter.fillRect(area, hsa::gui::palette().paper);
+    painter.fillRect(area, p.chartBackground);
 
     if (!title_.isEmpty()) {
-        painter.setPen(hsa::gui::palette().ink);
-        painter.setFont(baseFont(10, true));
+        painter.setPen(p.chartText);
+        painter.setFont(baseFont(10.5, true));
         painter.drawText(QRectF(12, 8, width() - 24, 24), Qt::AlignLeft | Qt::AlignVCenter,
                          title_);
     }
@@ -231,9 +232,10 @@ void PlotWidget::drawBackground(QPainter& painter, const QRectF& area) {
 
 void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double xMin,
                                  double xMax, double yMin, double yMax) {
-    painter.setFont(baseFont(8, false));
+    const Palette& p = hsa::gui::palette();
+    painter.setFont(baseFont(9, false));
     const QFontMetrics metrics = painter.fontMetrics();
-    painter.setPen(QPen(QColor(0xe3, 0xe9, 0xf0), 1.0));
+    painter.setPen(QPen(p.chartGrid, 1.0));
 
     QVector<double> xTicks;
     QVector<double> yTicks;
@@ -256,9 +258,9 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
         const double transformed = logY_ ? tick : tick;
         if (transformed < yMin - 1e-9 || transformed > yMax + 1e-9) continue;
         const double y = area.bottom() - (transformed - yMin) / (yMax - yMin) * area.height();
-        painter.setPen(QPen(QColor(0xe8, 0xed, 0xf3), 1.0));
+        painter.setPen(QPen(p.chartGrid, 1.0));
         painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
-        painter.setPen(hsa::gui::palette().muted);
+        painter.setPen(p.chartText);
         const QString label = logY_ ? decadeLabel(static_cast<int>(std::lround(tick)))
                                     : axisTickLabel(tick);
         painter.drawText(QRectF(4, y - 9, area.left() - 10, 18),
@@ -270,7 +272,7 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
         const double tick = xTicks.at(index);
         if (tick < xMin - 1e-9 || tick > xMax + 1e-9) continue;
         const double x = area.left() + (tick - xMin) / (xMax - xMin) * area.width();
-        painter.setPen(QPen(QColor(0xee, 0xf2, 0xf6), 1.0));
+        painter.setPen(QPen(p.chartGrid, 1.0));
         painter.drawLine(QPointF(x, area.top()), QPointF(x, area.bottom()));
         QString label;
         if (bars) {
@@ -282,7 +284,7 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
         } else {
             label = axisTickLabel(tick);
         }
-        painter.setPen(hsa::gui::palette().muted);
+        painter.setPen(p.chartText);
         const QRectF labelRect(x - 40, area.bottom() + 6, 80, 16);
         if (bars && metrics.horizontalAdvance(label) >
                         area.width() / std::max<qsizetype>(1, xTicks.size()) &&
@@ -292,13 +294,13 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
         painter.drawText(labelRect, Qt::AlignHCenter | Qt::AlignTop, label);
     }
 
-    painter.setPen(QPen(QColor(0x9a, 0xac, 0xc0), 1.2));
+    painter.setPen(QPen(p.chartAxis, 1.2));
     painter.drawLine(QPointF(area.left(), area.bottom()), QPointF(area.right(), area.bottom()));
     painter.drawLine(QPointF(area.left(), area.top()), QPointF(area.left(), area.bottom()));
 
     if (!xLabel_.isEmpty()) {
-        painter.setPen(hsa::gui::palette().muted);
-        painter.setFont(baseFont(8, false));
+        painter.setPen(p.chartText);
+        painter.setFont(baseFont(9, false));
         painter.drawText(QRectF(area.left(), height() - 24, area.width(), 18),
                          Qt::AlignHCenter | Qt::AlignVCenter, xLabel_);
     }
@@ -306,8 +308,8 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
         painter.save();
         painter.translate(14, area.center().y());
         painter.rotate(-90);
-        painter.setPen(hsa::gui::palette().muted);
-        painter.setFont(baseFont(8, false));
+        painter.setPen(p.chartText);
+        painter.setFont(baseFont(9, false));
         painter.drawText(QRectF(-area.height() / 2.0, -9, area.height(), 18),
                          Qt::AlignHCenter | Qt::AlignVCenter, yLabel_);
         painter.restore();
@@ -316,7 +318,8 @@ void PlotWidget::drawGridAndAxes(QPainter& painter, const QRectF& area, double x
 
 void PlotWidget::drawLegend(QPainter& painter, const QRectF& area) {
     if (mode_ != Mode::Lines || series_.isEmpty()) return;
-    painter.setFont(baseFont(8, false));
+    const Palette& p = hsa::gui::palette();
+    painter.setFont(baseFont(9, false));
     const QFontMetrics metrics = painter.fontMetrics();
     int width = 0;
     for (const auto& item : series_) {
@@ -329,15 +332,15 @@ void PlotWidget::drawLegend(QPainter& painter, const QRectF& area) {
     if (box.width() > area.width() * 0.55) {
         box.setWidth(area.width() * 0.55);
     }
-    painter.setPen(QPen(hsa::gui::palette().line, 1.0));
-    painter.setBrush(QColor(255, 255, 255, 225));
-    painter.drawRoundedRect(box, 2, 2);
+    painter.setPen(QPen(p.legendBorder, 1.0));
+    painter.setBrush(p.legendBackground);
+    painter.drawRoundedRect(box, 4, 4);
     painter.setBrush(Qt::NoBrush);
     int y = static_cast<int>(box.top()) + 7;
     for (const auto& item : series_) {
         painter.setPen(QPen(item.color, 2.0));
         painter.drawLine(QPointF(box.left() + 8, y + 5), QPointF(box.left() + 24, y + 5));
-        painter.setPen(hsa::gui::palette().ink);
+        painter.setPen(p.chartText);
         const QRectF textRect(box.left() + 30, y, box.width() - 34, rowHeight);
         painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
                          metrics.elidedText(item.name, Qt::ElideRight,
@@ -355,8 +358,8 @@ void PlotWidget::paintEvent(QPaintEvent* event) {
     drawBackground(painter, area);
 
     if (mode_ == Mode::Empty) {
-        painter.setPen(hsa::gui::palette().muted);
-        painter.setFont(baseFont(9, false));
+        painter.setPen(hsa::gui::palette().chartText);
+        painter.setFont(baseFont(10, false));
         painter.drawText(area, Qt::AlignCenter | Qt::TextWordWrap, emptyMessage_);
         return;
     }
@@ -412,7 +415,7 @@ void PlotWidget::paintEvent(QPaintEvent* event) {
             if (item.drawLine) painter.drawPath(path);
             if (item.drawPoints) {
                 painter.setBrush(item.color);
-                painter.setPen(QPen(Qt::white, 1.0));
+                painter.setPen(QPen(hsa::gui::palette().chartBackground, 1.0));
                 for (int i = 0; i < count; ++i) {
                     const double xValue = item.x.at(i);
                     const double yValue = item.y.at(i);

@@ -86,8 +86,8 @@ MetricCard::MetricCard(QWidget* parent) : QFrame(parent) {
     setObjectName(QStringLiteral("metricCard"));
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(14, 12, 14, 12);
-    layout->setSpacing(2);
+    layout->setContentsMargins(16, 14, 16, 14);
+    layout->setSpacing(3);
 
     auto* label = new QLabel(this);
     label->setObjectName(QStringLiteral("metricLabel"));
@@ -112,7 +112,7 @@ void MetricCard::setData(const QString& label, const QString& value, const QStri
     const auto labels = findChildren<QLabel*>();
     for (auto* item : labels) {
         if (item->property("role") == QStringLiteral("label")) {
-            item->setText(label.toUpper());
+            item->setText(label);
         } else if (item->property("role") == QStringLiteral("value")) {
             item->setText(value);
         } else if (item->property("role") == QStringLiteral("unit")) {
@@ -128,8 +128,8 @@ SectionPanel::SectionPanel(const QString& title, const QString& subtitle, QWidge
     : QFrame(parent) {
     setObjectName(QStringLiteral("panel"));
     auto* outer = new QVBoxLayout(this);
-    outer->setContentsMargins(16, 14, 16, 16);
-    outer->setSpacing(8);
+    outer->setContentsMargins(18, 16, 18, 18);
+    outer->setSpacing(4);
 
     title_ = new QLabel(title, this);
     title_->setObjectName(QStringLiteral("sectionTitle"));
@@ -137,15 +137,15 @@ SectionPanel::SectionPanel(const QString& title, const QString& subtitle, QWidge
     outer->addWidget(title_);
 
     subtitle_ = new QLabel(subtitle, this);
-    subtitle_->setObjectName(QStringLiteral("pageSubtitle"));
+    subtitle_->setObjectName(QStringLiteral("sectionSubtitle"));
     subtitle_->setWordWrap(true);
     subtitle_->setVisible(!subtitle.isEmpty());
     outer->addWidget(subtitle_);
 
     auto* content = new QWidget(this);
     body_ = new QVBoxLayout(content);
-    body_->setContentsMargins(0, 4, 0, 0);
-    body_->setSpacing(8);
+    body_->setContentsMargins(0, 10, 0, 0);
+    body_->setSpacing(10);
     outer->addWidget(content);
 }
 
@@ -158,8 +158,8 @@ PageHeader::PageHeader(const QString& title, const QString& subtitle, QWidget* p
     : QFrame(parent) {
     setObjectName(QStringLiteral("pageHeader"));
     auto* layout = new QHBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 14);
-    layout->setSpacing(16);
+    layout->setContentsMargins(0, 0, 0, 18);
+    layout->setSpacing(18);
 
     auto* textColumn = new QVBoxLayout;
     textColumn->setSpacing(3);
@@ -212,6 +212,7 @@ void setupTable(QTableWidget* table, const QStringList& headers) {
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
     table->setSelectionMode(QAbstractItemView::SingleSelection);
     table->verticalHeader()->setVisible(false);
+    table->verticalHeader()->setDefaultSectionSize(32);
     table->horizontalHeader()->setStretchLastSection(true);
     table->horizontalHeader()->setHighlightSections(false);
     table->setWordWrap(false);
@@ -251,7 +252,7 @@ void addFormRow(QFormLayout* form, const QString& label, QWidget* field,
     layout->addWidget(field);
     if (!hint.isEmpty()) {
         auto* note = new QLabel(hint, wrapper);
-        note->setObjectName(QStringLiteral("pageSubtitle"));
+        note->setObjectName(QStringLiteral("fieldHint"));
         note->setWordWrap(true);
         layout->addWidget(note);
     }

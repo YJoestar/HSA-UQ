@@ -2,6 +2,7 @@
 
 #include "gui/plot_widget.hpp"
 #include "gui/theme.hpp"
+#include "gui/theme/ThemeManager.hpp"
 #include "gui/widgets.hpp"
 #include "hsa/serialization.hpp"
 #include "hsa/sn_curve.hpp"
@@ -345,7 +346,7 @@ OverviewPage::OverviewPage(ProjectModel* model, QWidget* parent) : PageWidget(mo
         badge->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
         layout->addWidget(badge);
         auto* heading = new QLabel(title);
-        heading->setStyleSheet(QStringLiteral("font-weight: 600; color: #17324d;"));
+        heading->setObjectName(QStringLiteral("stepTitle"));
         layout->addWidget(heading);
         auto* body = new QLabel(text);
         body->setObjectName(QStringLiteral("pageSubtitle"));
@@ -2817,23 +2818,31 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
             QUrl::fromLocalFile(model_->applicationDataDirectory()));
     });
     connect(themeSelector_, &QComboBox::currentTextChanged, this, [](const QString& text) {
-        setTheme(text == QStringLiteral("Dark") ? ThemeMode::Dark : ThemeMode::Light);
-        qApp->setStyleSheet(hsa::gui::styleSheet(hsa::gui::currentTheme()));
+        const ThemeMode mode =
+            text == QStringLiteral("Dark") ? ThemeMode::Dark : ThemeMode::Light;
+        if (mode != currentTheme()) setTheme(mode);
     });
     connect(languageSelector_, &QComboBox::currentTextChanged, this, [](const QString& text) {
         setLanguage(text == tr("French") ? QStringLiteral("fr")
                                                        : QStringLiteral("en"));
     });
+    connect(&ThemeManager::instance(), &ThemeManager::themeChanged, this,
+            [this](ThemeMode mode) {
+                if (themeSelector_ == nullptr) return;
+                const QSignalBlocker blocker(themeSelector_);
+                themeSelector_->setCurrentIndex(mode == ThemeMode::Dark ? 1 : 0);
+            });
     connect(model_, &ProjectModel::projectReset, this, [this] { refresh(); });
 
     refresh();
 }
 
 void SettingsPage::refresh() {
+    if (themeSelector_ != nullptr) {
+        const QSignalBlocker blocker(themeSelector_);
+        themeSelector_->setCurrentIndex(currentTheme() == ThemeMode::Dark ? 1 : 0);
+    }
     QSettings settings;
-    const QString theme = settings.value(QStringLiteral("appearance/theme"),
-                                         QStringLiteral("light")).toString();
-    if (themeSelector_) themeSelector_->setCurrentIndex(theme == QStringLiteral("dark") ? 1 : 0);
     const QString language = settings.value(QStringLiteral("appearance/language"),
                                             QStringLiteral("en")).toString();
     if (languageSelector_) languageSelector_->setCurrentIndex(language == QStringLiteral("fr") ? 1 : 0);

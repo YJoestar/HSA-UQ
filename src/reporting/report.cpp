@@ -106,17 +106,18 @@ Series downsample(const std::vector<double>& x, const std::vector<double>& y,
 
 json layout(const std::string& xTitle, const std::string& yTitle, bool xLog = false,
             bool yLog = false) {
-    json axis = {{"title", xTitle}, {"gridcolor", "#e2e8f0"}, {"zerolinecolor", "#cbd5e1"}};
+    json axis = {{"title", xTitle}, {"gridcolor", "#e4ebf1"}, {"zerolinecolor", "#c4d0db"}};
     if (xLog) axis["type"] = "log";
-    json yaxis = {{"title", yTitle}, {"gridcolor", "#e2e8f0"}, {"zerolinecolor", "#cbd5e1"}};
+    json yaxis = {{"title", yTitle}, {"gridcolor", "#e4ebf1"}, {"zerolinecolor", "#c4d0db"}};
     if (yLog) yaxis["type"] = "log";
     return json{{"xaxis", axis},
                 {"yaxis", yaxis},
                 {"margin", {{"l", 66}, {"r", 24}, {"t", 24}, {"b", 56}}},
                 {"paper_bgcolor", "#ffffff"},
                 {"plot_bgcolor", "#ffffff"},
-                {"font", {{"family", "Segoe UI, Arial, sans-serif"}, {"size", 12},
-                          {"color", "#26364a"}}},
+                {"font", {{"family", "Segoe UI Variable Text, Segoe UI, Arial, sans-serif"},
+                          {"size", 12},
+                          {"color", "#526174"}}},
                 {"hovermode", "closest"},
                 {"showlegend", true},
                 {"legend", {{"orientation", "h"}, {"y", 1.08}}}};
@@ -297,7 +298,7 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
             y.push_back(bin.cycles);
         }
         json trace = json{{"x", x}, {"y", y}, {"type", "bar"},
-                          {"marker", {{"color", "#1f4e79"}}}, {"name", "Cycle count"}};
+                          {"marker", {{"color", "#245a7a"}}}, {"name", "Cycle count"}};
         charts.push_back(json{{"id", "chart-rainflow-histogram"},
                               {"data", json::array({trace})},
                               {"layout", layout("Stress range (MPa)", "Cycles (weighted)")}});
@@ -331,9 +332,9 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
         }
         json traces = json::array();
         traces.push_back(json{{"x", caX}, {"y", caY}, {"type", "scatter"}, {"mode", "lines"},
-                              {"name", "CA convention"}, {"line", {{"color", "#b45309"}}}});
+                              {"name", "CA convention"}, {"line", {{"color", "#c58a32"}}}});
         traces.push_back(json{{"x", vaX}, {"y", vaY}, {"type", "scatter"}, {"mode", "lines"},
-                              {"name", "VA convention"}, {"line", {{"color", "#1f4e79"}}}});
+                              {"name", "VA convention"}, {"line", {{"color", "#245a7a"}}}});
         charts.push_back(json{{"id", "chart-sn-curve"},
                               {"data", traces},
                               {"layout", layout("Stress range (MPa)", "Cycles to failure N",
@@ -365,7 +366,7 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
             y.push_back(bin.contribution);
         }
         json trace = json{{"x", x}, {"y", y}, {"type", "bar"},
-                          {"marker", {{"color", "#7c2d12"}}}, {"name", "Damage contribution"}};
+                          {"marker", {{"color", "#b3261e"}}}, {"name", "Damage contribution"}};
         charts.push_back(json{{"id", "chart-damage-contributions"},
                               {"data", json::array({trace})},
                               {"layout", layout("Stress range (MPa)",
@@ -416,7 +417,7 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
                                             result.comparison().quadratic_damage});
         json traces = json::array();
         traces.push_back(json{{"x", labels}, {"y", linearValues}, {"type", "bar"},
-                              {"name", "Linear"}, {"marker", {{"color", "#1f4e79"}}}});
+                              {"name", "Linear"}, {"marker", {{"color", "#245a7a"}}}});
         traces.push_back(json{{"x", labels}, {"y", quadraticValues}, {"type", "bar"},
                               {"name", "Quadratic"}, {"marker", {{"color", "#0f766e"}}}});
         json chartLayout = layout("Metric", "Value", false, true);
@@ -472,31 +473,31 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
          << "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
          << "<title>HSA-UQ Assessment Report - " << htmlEscape(result.assessment_id)
          << "</title><style>" << R"CSS(
-:root{--ink:#1c2a3a;--muted:#5b6b7c;--line:#d8e0e8;--paper:#ffffff;--wash:#f4f7fa;--navy:#1f4e79;--teal:#0f766e;--amber:#b45309;--red:#b91c1c;}
-*{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 "Segoe UI",Arial,sans-serif}
-.report-shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.report-nav{background:#17324d;color:#e8eef5;padding:28px 20px;position:sticky;top:0;height:100vh;overflow:auto}
-.report-nav .brand{font-weight:700;font-size:20px;letter-spacing:.04em}.report-nav .sub{color:#b9c9da;font-size:12px;margin:4px 0 24px}
-.report-nav a{display:block;color:#d8e4f0;text-decoration:none;padding:7px 0;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)}
-.report-nav a:hover{color:#fff}.report-main{max-width:1240px;width:100%;padding:38px 44px 80px}
-.report-header{border-bottom:2px solid var(--navy);padding-bottom:20px;margin-bottom:28px}
-.report-header h1{font-size:30px;line-height:1.2;margin:0 0 8px;color:#10263d}.report-header .meta{color:var(--muted);font-size:13px}
-.tag{display:inline-block;border-radius:3px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.tag.synthetic{background:#fef3c7;color:#854d0e}.tag.analytical{background:#dbeafe;color:#1e40af}.tag.fea{background:#dcfce7;color:#166534}.tag.benchmark{background:#ede9fe;color:#5b21b6}.tag.experimental{background:#fee2e2;color:#991b1b}
+:root{--bg:#f4f6f8;--surface:#ffffff;--surface-2:#f8fafc;--surface-3:#eef2f6;--border:#d9e1e8;--border-strong:#c4d0db;--text:#17212f;--text-2:#526174;--text-muted:#5f7084;--primary:#245a7a;--primary-hover:#1d4d69;--selection:#e6f0f7;--teal:#0f766e;--amber:#c58a32;--red:#b3261e;--sidebar:#f7f9fb;--sidebar-text:#314154;--sidebar-muted:#58697c;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 "Segoe UI Variable Text","Segoe UI","Noto Sans",Arial,sans-serif}
+.report-shell{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.report-nav{background:var(--sidebar);color:var(--sidebar-text);padding:28px 22px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--border)}
+.report-nav .brand{font-weight:700;font-size:22px;letter-spacing:.01em;color:var(--text)}.report-nav .sub{color:var(--sidebar-muted);font-size:12px;margin:6px 0 24px;line-height:1.4}
+.report-nav a{display:block;color:var(--sidebar-text);text-decoration:none;padding:8px 10px;font-size:13px;border-radius:6px}
+.report-nav a:hover{background:var(--surface-3);color:var(--text)}.report-main{max-width:1240px;width:100%;padding:38px 44px 80px}
+.report-header{border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:28px}
+.report-header h1{font-size:30px;line-height:1.2;margin:0 0 8px;color:var(--text);font-weight:700}.report-header .meta{color:var(--text-2);font-size:13px}
+.tag{display:inline-block;border-radius:10px;padding:3px 10px;font-size:11px;font-weight:650;border:1px solid transparent}
+.tag.synthetic{background:#fcf1d8;color:#6e470b;border-color:#c58a32}.tag.analytical{background:#e9f2f8;color:#1e4f6c;border-color:#245a7a}.tag.fea{background:#e7f5f2;color:#0a5b55;border-color:#0f766e}.tag.benchmark{background:#efedf8;color:#4e3f86;border-color:#6b5ca5}.tag.experimental{background:#fbe9e8;color:#8e1e17;border-color:#b3261e}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
-.card{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--navy);padding:14px 16px}
-.card .label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.card .value{font-size:22px;font-weight:650;margin-top:4px}.card .unit{font-size:12px;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:6px;padding:16px 18px}
+.card .label{font-size:12px;font-weight:600;color:var(--text-2)}.card .value{font-size:24px;font-weight:700;margin-top:4px;color:var(--text)}.card .unit{font-size:12px;color:var(--text-2)}
 .card.critical{border-left-color:var(--red)}.card.ok{border-left-color:var(--teal)}
-.report-section{background:var(--paper);border:1px solid var(--line);padding:24px 28px;margin:18px 0}
-.report-section h2{font-size:19px;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);color:#10263d}
-.report-section h3{font-size:15px;margin:20px 0 8px;color:#1f3a56}
-p{margin:8px 0}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:#edf2f7;font-weight:600}tbody tr:nth-child(even){background:#f8fafc}
-.figure{margin:20px 0 26px}.figure-title{font-weight:600;font-size:14px;margin-bottom:6px}.figure-note{font-size:12px;color:var(--muted);margin-top:6px}.chart{height:390px;border:1px solid var(--line);background:#fff}
-.note{background:#f1f5f9;border-left:3px solid var(--navy);padding:10px 14px;margin:12px 0;font-size:13px}
-.note.warn{background:#fff7ed;border-left-color:var(--amber)}.note.critical{background:#fef2f2;border-left-color:var(--red)}.note.ok{background:#f0fdfa;border-left-color:var(--teal)}
-code,pre{font-family:Consolas,"Courier New",monospace;font-size:12px}pre{background:#0f2033;color:#dbe7f3;padding:14px;overflow:auto;border-radius:3px}
-.pass{color:#166534;font-weight:600}.fail{color:#b91c1c;font-weight:600}.unavailable{color:#854d0e;font-weight:600}
-.small{font-size:12px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.report-section{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:26px 30px;margin:18px 0}
+.report-section h2{font-size:20px;font-weight:650;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text)}
+.report-section h3{font-size:16px;font-weight:600;margin:22px 0 8px;color:var(--text)}
+p{margin:8px 0}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--surface-3);color:var(--text-2);font-weight:600}tbody tr:nth-child(even){background:var(--surface-2)}
+.figure{margin:20px 0 26px}.figure-title{font-weight:600;font-size:14px;margin-bottom:6px}.figure-note{font-size:12px;color:var(--text-2);margin-top:6px}.chart{height:390px;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.note{background:#e9f2f8;border-left:3px solid var(--primary);border-radius:4px;padding:10px 14px;margin:12px 0;font-size:13px;color:var(--text)}
+.note.warn{background:#fbf1e2;border-left-color:var(--amber)}.note.critical{background:#fbe9e8;border-left-color:var(--red)}.note.ok{background:#e7f5f2;border-left-color:var(--teal)}
+code,pre{font-family:"Cascadia Mono",Consolas,"Courier New",monospace;font-size:12px}pre{background:var(--surface-2);color:var(--text);border:1px solid var(--border);padding:14px;overflow:auto;border-radius:6px}
+.pass{color:#0a5b55;font-weight:600}.fail{color:#8e1e17;font-weight:600}.unavailable{color:#7a4a08;font-weight:600}
+.small{font-size:12px;color:var(--text-2)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media (max-width:900px){.report-shell{grid-template-columns:1fr}.report-nav{position:static;height:auto}.report-main{padding:24px}.grid2{grid-template-columns:1fr}}
 @media print{.report-nav{display:none}.report-shell{display:block}.report-main{max-width:none;padding:0}.report-section{break-inside:avoid;border:0;padding:12px 0}.chart{height:320px}.report-section h2{break-after:avoid}body{background:#fff}.note{break-inside:avoid}}
 )CSS"
