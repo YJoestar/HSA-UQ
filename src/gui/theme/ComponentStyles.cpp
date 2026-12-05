@@ -179,11 +179,12 @@ QLabel#navGroupLabel {
 QPushButton#navButton {
     background: transparent;
     color: $sidebarText;
-    border: 1px solid transparent;
-    border-radius: 7px;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 0;
     margin: 1px 8px;
-    padding: 7px 12px;
-    min-height: 22px;
+    padding: 8px 12px;
+    min-height: $navItemHeightpx;
     text-align: left;
     font-size: $navPtpt;
     font-weight: 500;
@@ -191,20 +192,28 @@ QPushButton#navButton {
 QPushButton#navButton:hover {
     background: $sidebarHover;
     color: $sidebarText;
+    border-left: 3px solid transparent;
 }
 QPushButton#navButton:checked {
     background: $sidebarActive;
     color: $sidebarActiveText;
-    border: 1px solid $sidebarBorder;
+    border-left: 3px solid $primary;
     font-weight: 600;
 }
 QPushButton#navButton:focus {
-    border: 1px solid $focus;
+    border-left: 3px solid $focus;
 }
 QFrame#sidebar[collapsed="true"] QPushButton#navButton {
     padding-left: 0;
     padding-right: 0;
     text-align: center;
+    border-left: none;
+    min-height: $navItemHeightpx;
+}
+QFrame#sidebar[collapsed="true"] QPushButton#navButton:checked {
+    background: $sidebarActive;
+    border-left: none;
+    border-right: 3px solid $primary;
 }
 QFrame#sidebar[collapsed="true"] QLabel#navGroupLabel {
     padding: 10px 0 2px 0;
@@ -1036,6 +1045,7 @@ QSplitter::handle:hover {
         {QStringLiteral("$badgePt"), number(m.badgePt)},
         {QStringLiteral("$navPt"), number(m.navPt)},
         {QStringLiteral("$navGroupPt"), number(m.navGroupPt)},
+        {QStringLiteral("$navItemHeight"), number(m.navItemHeight)},
         {QStringLiteral("$radiusMedium"), QString::number(m.radiusMedium)},
         {QStringLiteral("$arrowDownDisabled"), arrowDownDisabled},
         {QStringLiteral("$arrowDown"), arrowDown},

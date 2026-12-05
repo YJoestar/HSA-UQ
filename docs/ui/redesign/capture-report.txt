@@ -1,17 +1,17 @@
 HSA-UQ UI capture report
-Generated: 2026-12-05T03:55:29
+Generated: 2026-12-05T04:36:00
 Resolution: 1920x1080 (widget grab, not screen capture)
 Themes: light and dark
 
 Pixel diagnostics
-- assessment-configuration-dark.png: 1920x1061, unique colours 2852, pure white 0.00 %, pure black 0.00 %
-  dominant: #1D2630 (53.2%) #151B22 (15.4%) #171F28 (11.1%) #1A232D (9.5%) #1B3141 (2.6%) #6A7E92 (2.4%)
-- assessment-configuration-light.png: 1920x1061, unique colours 2882, pure white 60.93 %, pure black 0.00 %
-  dominant: #FFFFFF (60.9%) #F4F6F8 (15.4%) #F7F9FB (11.1%) #E9F2F8 (2.6%) #79899A (2.6%) #F8FAFC (2.3%)
-- dataset-import-dark.png: 1920x1061, unique colours 2485, pure white 0.00 %, pure black 0.00 %
-  dominant: #1D2630 (53.9%) #151B22 (15.2%) #171F28 (11.1%) #1A232D (9.5%) #1B3141 (5.1%) #394858 (1.1%)
-- dataset-import-light.png: 1920x1061, unique colours 2506, pure white 61.51 %, pure black 0.00 %
-  dominant: #FFFFFF (61.5%) #F4F6F8 (15.2%) #F7F9FB (11.1%) #E9F2F8 (5.1%) #F8FAFC (2.3%) #D9E1E8 (1.3%)
+- assessment-configuration-dark.png: 1920x1061, unique colours 2831, pure white 0.00 %, pure black 0.00 %
+  dominant: #1D2630 (53.2%) #151B22 (15.4%) #171F28 (10.9%) #1A232D (9.5%) #1B3141 (2.6%) #6A7E92 (2.4%)
+- assessment-configuration-light.png: 1920x1061, unique colours 2868, pure white 60.93 %, pure black 0.00 %
+  dominant: #FFFFFF (60.9%) #F4F6F8 (15.4%) #F7F9FB (10.9%) #E9F2F8 (2.6%) #79899A (2.6%) #F8FAFC (2.3%)
+- dataset-import-dark.png: 1920x1061, unique colours 2472, pure white 0.00 %, pure black 0.00 %
+  dominant: #1D2630 (53.9%) #151B22 (15.2%) #171F28 (10.3%) #1A232D (9.5%) #1B3141 (5.1%) #394858 (1.1%)
+- dataset-import-light.png: 1920x1061, unique colours 2488, pure white 61.51 %, pure black 0.00 %
+  dominant: #FFFFFF (61.5%) #F4F6F8 (15.2%) #F7F9FB (10.9%) #E9F2F8 (5.1%) #F8FAFC (2.3%) #D9E1E8 (1.3%)
 - dropdown-dark.png: 1370x169, unique colours 332, pure white 0.00 %, pure black 0.00 %
   dominant: #253140 (43.4%) #1D2630 (24.2%) #29465F (21.6%) #151B22 (5.9%) #7CB8D9 (2.3%) #394858 (1.2%)
 - dropdown-light.png: 1370x169, unique colours 280, pure white 67.61 %, pure black 0.00 %
@@ -20,18 +20,18 @@ Pixel diagnostics
   dominant: #253140 (89.7%) #6A7E92 (4.4%) #394858 (1.4%) #253182 (0.4%) #915640 (0.2%) #EDF2F7 (0.2%)
 - main-menu.png: 251x127, unique colours 168, pure white 89.66 %, pure black 0.00 %
   dominant: #FFFFFF (89.7%) #79899A (4.4%) #D9E1E8 (1.4%) #FFFFC0 (0.4%) #95DEFF (0.2%) #17212F (0.2%)
-- overview-dark.png: 1920x1061, unique colours 3663, pure white 0.00 %, pure black 0.00 %
-  dominant: #1D2630 (48.3%) #151B22 (16.9%) #171F28 (11.1%) #1A232D (9.5%) #1B3141 (5.5%) #394858 (1.5%)
-- overview-light.png: 1920x1061, unique colours 3631, pure white 55.90 %, pure black 0.00 %
-  dominant: #FFFFFF (55.9%) #F4F6F8 (17.0%) #F7F9FB (11.1%) #E9F2F8 (5.5%) #F8FAFC (2.3%) #D9E1E8 (1.7%)
-- results-dark.png: 1920x1061, unique colours 2020, pure white 0.01 %, pure black 0.00 %
-  dominant: #151B22 (62.0%) #1D2630 (11.3%) #171F28 (11.1%) #1A232D (9.5%) #1B3141 (2.9%) #233B4D (0.4%)
-- results-light.png: 1920x1061, unique colours 2051, pure white 18.86 %, pure black 0.00 %
-  dominant: #F4F6F8 (62.0%) #FFFFFF (18.9%) #F7F9FB (11.1%) #E9F2F8 (2.9%) #F8FAFC (2.3%) #D9E1E8 (0.6%)
-- settings-dark.png: 1920x1061, unique colours 2754, pure white 0.00 %, pure black 0.00 %
-  dominant: #1D2630 (55.5%) #151B22 (15.9%) #171F28 (11.1%) #1A232D (9.5%) #17352F (2.2%) #394858 (1.0%)
-- settings-light.png: 1920x1061, unique colours 2775, pure white 63.09 %, pure black 0.00 %
-  dominant: #FFFFFF (63.1%) #F4F6F8 (15.9%) #F7F9FB (11.1%) #F8FAFC (2.3%) #E7F5F2 (2.2%) #D9E1E8 (1.2%)
+- overview-dark.png: 1920x1061, unique colours 3649, pure white 0.00 %, pure black 0.00 %
+  dominant: #1D2630 (48.3%) #151B22 (16.9%) #171F28 (10.3%) #1A232D (9.5%) #1B3141 (5.5%) #394858 (1.5%)
+- overview-light.png: 1920x1061, unique colours 3614, pure white 55.90 %, pure black 0.00 %
+  dominant: #FFFFFF (55.9%) #F4F6F8 (17.0%) #F7F9FB (10.9%) #E9F2F8 (5.5%) #F8FAFC (2.3%) #D9E1E8 (1.7%)
+- results-dark.png: 1920x1061, unique colours 2005, pure white 0.01 %, pure black 0.00 %
+  dominant: #151B22 (62.0%) #1D2630 (11.3%) #171F28 (10.3%) #1A232D (9.5%) #1B3141 (2.9%) #202C39 (0.6%)
+- results-light.png: 1920x1061, unique colours 2036, pure white 18.86 %, pure black 0.00 %
+  dominant: #F4F6F8 (62.0%) #FFFFFF (18.9%) #F7F9FB (10.9%) #E9F2F8 (2.9%) #F8FAFC (2.3%) #E3EEF6 (0.6%)
+- settings-dark.png: 1920x1061, unique colours 2739, pure white 0.00 %, pure black 0.00 %
+  dominant: #1D2630 (55.5%) #151B22 (15.9%) #171F28 (10.3%) #1A232D (9.5%) #17352F (2.2%) #394858 (1.0%)
+- settings-light.png: 1920x1061, unique colours 2760, pure white 63.09 %, pure black 0.00 %
+  dominant: #FFFFFF (63.1%) #F4F6F8 (15.9%) #F7F9FB (10.9%) #F8FAFC (2.3%) #E7F5F2 (2.2%) #D9E1E8 (1.2%)
 
 Dropdown popup diagnostics
 - light pre-show: viewName=comboPopupView viewSize=100x30 rowHint=38 delegate=QComboBoxDelegate
