@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ software architecture</title>
+  <desc id="desc">Qt and CLI presentation depend on application and infrastructure layers; all engineering mathematics live in the domain core.</desc>
+  <rect width="980" height="300" fill="#f7fafc"/>
+  <g font-family="Segoe UI, Arial" text-anchor="middle">
+    <text x="490" y="30" fill="#0f293f" font-size="20" font-weight="700">Layered C++20 architecture</text>
+    <g stroke="#0f293f" stroke-width="2">
+      <rect x="210" y="55" width="560" height="52" rx="8" fill="#dceaf2"/>
+      <rect x="210" y="125" width="560" height="52" rx="8" fill="#e8f1f5"/>
+      <rect x="210" y="195" width="560" height="52" rx="8" fill="#ffffff"/>
+    </g>
+    <g fill="#0f293f" font-size="16">
+      <text x="490" y="87" font-weight="700">Presentation: Qt 6 Widgets / CLI11</text>
+      <text x="490" y="157" font-weight="700">Application: Assessment orchestration / audits / repositories</text>
+      <text x="490" y="227" font-weight="700">Domain: Extrapolation / rainflow / S-N / damage / robustness</text>
+    </g>
+    <rect x="210" y="265" width="560" height="24" rx="6" fill="#0f3d5c"/>
+    <text x="490" y="282" fill="#ffffff" font-size="13" font-weight="700">Infrastructure: JSON / CSV / SHA-256 / reporting</text>
+    <path d="M490 107v18M490 177v18M490 247v18" stroke="#66b7d2" stroke-width="4" fill="none"/>
+  </g>
+</svg>

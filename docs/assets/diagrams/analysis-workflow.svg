@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="220" viewBox="0 0 980 220" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ analysis workflow</title>
+  <desc id="desc">External Gmsh and CalculiX feed stress data into HSA-UQ for extrapolation, rainflow, fatigue, robustness and reporting.</desc>
+  <rect width="980" height="220" fill="#f7fafc"/>
+  <g font-family="Segoe UI, Arial" text-anchor="middle">
+    <g fill="#0f3d5c" stroke="#0f293f" stroke-width="2">
+      <rect x="20" y="68" width="145" height="84" rx="10"/>
+      <rect x="205" y="68" width="145" height="84" rx="10"/>
+    </g>
+    <g fill="#ffffff">
+      <text x="92" y="103" font-size="18" font-weight="700">Gmsh</text>
+      <text x="92" y="128" font-size="14">Generate mesh</text>
+      <text x="277" y="103" font-size="18" font-weight="700">CalculiX</text>
+      <text x="277" y="128" font-size="14">Solve model</text>
+    </g>
+    <path d="M165 110h40M350 110h40" stroke="#66b7d2" stroke-width="5" fill="none"/>
+
+    <rect x="390" y="30" width="270" height="160" rx="12" fill="#ffffff" stroke="#0f3d5c" stroke-width="3"/>
+    <text x="525" y="60" fill="#0f293f" font-size="20" font-weight="700">HSA-UQ core</text>
+    <g fill="#0f3d5c" font-size="14">
+      <text x="525" y="88">Validate stress history</text>
+      <text x="525" y="112">Extrapolate hot-spot stress</text>
+      <text x="525" y="136">Rainflow count and evaluate S-N</text>
+      <text x="525" y="160">Thickness, Miner and robustness</text>
+    </g>
+
+    <path d="M660 110h40M840 110h40" stroke="#66b7d2" stroke-width="5" fill="none"/>
+    <rect x="700" y="68" width="140" height="84" rx="10" fill="#e8f1f5" stroke="#0f3d5c" stroke-width="2"/>
+    <text x="770" y="103" fill="#0f293f" font-size="17" font-weight="700">Sensitivity</text>
+    <text x="770" y="128" fill="#0f293f" font-size="14">Deterministic study</text>
+
+    <rect x="880" y="68" width="80" height="84" rx="10" fill="#f2b84b" stroke="#0f293f" stroke-width="2"/>
+    <text x="920" y="103" fill="#0f293f" font-size="16" font-weight="700">Report</text>
+    <text x="920" y="128" fill="#0f293f" font-size="12">HTML / JSON</text>
+  </g>
+</svg>
