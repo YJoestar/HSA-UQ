@@ -16,6 +16,117 @@ HSA-UQ is a C++20 desktop and CLI scientific framework for processing structural
 
 > HSA-UQ is a numerical assessment framework, not a general-purpose finite-element solver. Gmsh and CalculiX are external components; HSA-UQ consumes and processes engineering stress data.
 
+## Engineering contribution
+
+### Problem
+
+Structural fatigue assessment of welded joints depends on a stress value measured and extrapolated outside the physical finite-element model. That value is sensitive to geometry, mesh density, weld representation, extrapolation reference points and cycle-processing conventions.
+
+A fatigue assessment can therefore produce different damage estimates even when the underlying stress history and material parameters are nominally identical. Commercial workflows may separate mesh generation, stress extraction, rainflow counting and reporting between tools, making the assumptions and provenance difficult to inspect.
+
+### Idea
+
+HSA-UQ separates the numerical assessment pipeline from external finite-element solving. Gmsh generates geometry and meshes; CalculiX solves the mechanical model; HSA-UQ validates exported stress data and makes the subsequent engineering transformations reproducible and auditable.
+
+The project treats sensitivity as a sequence of explicit methodological choices rather than as unbounded physical uncertainty:
+
+- extrapolation method,
+- extrapolation reference coordinates,
+- rainflow convention,
+- S-N curve branch,
+- thickness correction,
+- reference-distance interval,
+- mesh-density representation.
+
+### Solution
+
+HSA-UQ implements the complete post-processing and fatigue pipeline as a C++20 domain core:
+
+```text
+FEA stress history
+  -> strict input validation
+  -> IIW linear or quadratic extrapolation
+  -> documented rainflow cycle counting
+  -> IIW CA/VA S-N evaluation
+  -> thickness correction
+  -> Palmgren-Miner damage accumulation
+  -> deterministic sensitivity and robustness
+  -> JSON audit trail and offline HTML report
+```
+
+The extrapolated history is evaluated at every stress sample:
+
+$$
+\sigma_{\mathrm{hs}}(t_i)
+=
+\sum_{j=1}^{n_p}
+w_j(r_j)\,\sigma_j(t_i),
+\qquad
+\sum_{j=1}^{n_p}w_j=1
+$$
+
+For the implemented linear IIW-type-a scheme,
+
+$$
+\sigma_{\mathrm{hs}}(t_i)
+=
+\frac{5}{3}\sigma_{0.4t}(t_i)
+-\frac{2}{3}\sigma_{1.0t}(t_i).
+$$
+
+For the quadratic scheme,
+
+$$
+\sigma_{\mathrm{hs}}(t_i)
+=
+\frac{63}{25}\sigma_{0.4t}(t_i)
+-\frac{56}{25}\sigma_{0.9t}(t_i)
++\frac{18}{25}\sigma_{1.4t}(t_i).
+$$
+
+The four-point rainflow output is aggregated before damage evaluation:
+
+$$
+D=\sum_k \frac{n_k}{N_k},
+\qquad
+n_k=c_k\,w_k,
+\qquad
+N_k=N(\Delta\sigma_k).
+$$
+
+Here, $c_k$ is the raw cycle count and $w_k$ is $1.0$ for a full cycle or $0.5$ for a residual half cycle in the documented `thesis_four_point` convention.
+
+### Original contribution
+
+HSA-UQ does not claim to originate the IIW extrapolation formulas, rainflow method or Palmgren-Miner rule. Its research-oriented contribution is the integration of those steps into a reproducible, auditable software boundary:
+
+| Contribution | Practical implementation |
+|---|---|
+| Method preservation | Exact rational extrapolation coefficients are retained by the numerical core. |
+| Convention transparency | The selected rainflow procedure is named and serialized instead of being hidden behind a generic implementation label. |
+| Data provenance | Dataset/configuration SHA-256 checksums and deterministic plus volatile audit records accompany assessment outputs. |
+| Sensitivity structure | Mesh, weld representation, extrapolation method and reference-distance intervals are represented as explicit experimental factors. |
+| Layer separation | The domain engine has no Qt dependency and can be tested independently of the desktop interface. |
+| Self-contained reporting | Scientific results, configuration and charts can be exported to an offline HTML report. |
+| Failure honesty | Synthetic and pending FEA cases are identified explicitly; no synthetic data is labelled as solver-derived evidence. |
+
+This contribution is primarily software and methodological reproducibility, not a new fatigue-life theory or an experimental engineering validation.
+
+### System boundary and data flow
+
+![HSA-UQ architecture and data boundary](docs/assets/diagrams/software-architecture.svg)
+
+The software boundary prevents ambiguous ownership:
+
+| Layer | Responsibility |
+|---|---|
+| Gmsh | External geometry and mesh generation |
+| CalculiX | External finite-element solution |
+| HSA-UQ infrastructure | CSV/JSON parsing, validation and provenance |
+| HSA-UQ domain | Extrapolation, rainflow, S-N evaluation and damage |
+| HSA-UQ application | Assessment orchestration and sensitivity studies |
+| HSA-UQ presentation | CLI and Qt 6 visualization/reporting |
+
 ## Application preview
 
 | Overview | Assessment results |
