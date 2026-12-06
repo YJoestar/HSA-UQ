@@ -276,7 +276,19 @@ Run the CLI:
 .\build\release\bin\hsa-uq-cli.exe info
 .\build\release\bin\hsa-uq-cli.exe validate examples\demo\assessment.json
 .\build\release\bin\hsa-uq-cli.exe run examples\demo\assessment.json --out reports\demo
+.\build\release\bin\hsa-uq-cli.exe verify
+.\build\release\bin\hsa-uq-cli.exe fea status
 ```
+
+For a guided terminal workflow, launch the interactive menu:
+
+```powershell
+.\build\release\bin\hsa-uq-cli.exe --interactive
+```
+
+The menu provides real validation, assessment, software-information,
+verification, and Gmsh/CalculiX status actions. Invalid selections and end-of-
+input are handled without starting a second numerical engine.
 
 Core-only builds are available through the `core-only` CMake preset and do not require Qt:
 
