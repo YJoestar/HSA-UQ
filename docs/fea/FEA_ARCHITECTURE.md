@@ -38,9 +38,20 @@ AssessmentService results are documented in
 
 ## Mesh viewer
 
-The Qt viewer reads the generated CalculiX input deck, extracts C3D20R element
-corner edges, deduplicates shared edges, and draws a rotatable wireframe with
-Qt painting. It does not depend on VTK and does not render stress contours.
+The Qt mesh viewer (`src/gui/mesh_viewer.*`) is an OpenGL-based FEA post-processor
+that reads CalculiX `.frd` result files via `FEAExecutionService::parseFrdFull()`.
+It renders:
+
+- Nodes and elements from the parsed mesh
+- Von Mises stress contours (jet colormap with scalar bar)
+- Individual stress tensor components (Sxx, Syy, Szz, Sxy, Syz, Sxz)
+- Displacement magnitude and deformed shape
+- Element edges and wireframe mode
+- Interactive camera: rotate (left-drag), pan (right-drag), zoom (wheel)
+- Preset views: isometric, top, front, side; fit and reset
+- Keyboard shortcuts: keys 1-0 for modes, R/I/T/F/S for camera, E/W for edges/wireframe
+
+The viewer uses `Qt6::OpenGLWidgets` and does not depend on VTK.
 
 ## Evidence limits
 
