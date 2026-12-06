@@ -116,7 +116,13 @@ void FeaViewport::applyResultData(FEAResultData data) {
 
     buildSurfaceTriangles();
     buildElementEdges();
-    rebuildBuffers();
+    // Upload to GPU if an OpenGL context is already available (e.g. async
+    // .frd callback runs after initializeGL()). If not (synchronous .inp
+    // load in the dialog constructor), initializeGL() will call
+    // rebuildBuffers() once the context exists.
+    if (QOpenGLContext* ctx = context(); ctx && ctx->isValid()) {
+        rebuildBuffers();
+    }
 
     bboxMin_ = QVector3D(std::numeric_limits<double>::max(),
                          std::numeric_limits<double>::max(),
@@ -149,9 +155,7 @@ void FeaViewport::applyResultData(FEAResultData data) {
         scalarUnits_ = "";
     }
 
-    updateScalarColors();
     resetCamera();
-    update();
     emit resultsLoaded(true);
 }
 
@@ -719,6 +723,14 @@ void FeaViewport::initializeGL() {
     program_->bindAttributeLocation("a_normal", 1);
     program_->bindAttributeLocation("a_color", 2);
     program_->link();
+
+    // Upload vertex data to GPU now that an OpenGL context is available.
+    // applyResultData() may have been called before initializeGL() (e.g.
+    // synchronous .inp loading in the dialog constructor), so the buffers
+    // need to be (re)built here to avoid rendering an empty/blank view.
+    if (hasResults_) {
+        rebuildBuffers();
+    }
 }
 
 void FeaViewport::resizeGL(int w, int h) {
