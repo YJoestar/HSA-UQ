@@ -3,7 +3,7 @@
 #include "gui/theme/ThemeTokens.hpp"
 
 #include <QMainWindow>
-#include <QPropertyAnimation>
+#include <QVariantAnimation>
 #include <QVector>
 
 class QAction;
@@ -80,9 +80,16 @@ private:
     QLabel* themeStatus_{nullptr};
     QPushButton* themeButton_{nullptr};
     QAction* themeAction_{nullptr};
-    QPropertyAnimation* sidebarAnimation_{nullptr};
+    QVariantAnimation* sidebarWidthAnimation_{nullptr};
+    QMap<QPushButton*, QVariantAnimation*> navHoverAnimations_;
+    QMap<QPushButton*, qreal> navHoverLevels_;
     bool sidebarCollapsed_{false};
     bool reducedMotion_{false};
+
+    void animateSidebarWidth(int targetWidth);
+    void onSidebarWidthChanged(const QVariant& value);
+    bool eventFilter(QObject* obj, QEvent* event) override;
+    void animateNavButtonHover(QPushButton* button, qreal targetLevel);
 };
 
 } // namespace hsa::gui

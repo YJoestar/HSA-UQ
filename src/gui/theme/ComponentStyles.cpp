@@ -194,6 +194,11 @@ QPushButton#navButton:hover {
     color: $sidebarText;
     border-left: 3px solid transparent;
 }
+QPushButton#navButton[hovered="true"] {
+    background: $sidebarHover;
+    color: $sidebarText;
+    border-left: 3px solid transparent;
+}
 QPushButton#navButton:checked {
     background: $sidebarActive;
     color: $sidebarActiveText;
@@ -209,6 +214,9 @@ QFrame#sidebar[collapsed="true"] QPushButton#navButton {
     text-align: center;
     border-left: none;
     min-height: $navItemHeightpx;
+}
+QFrame#sidebar[collapsed="true"] QPushButton#navButton[hovered="true"] {
+    background: $sidebarHover;
 }
 QFrame#sidebar[collapsed="true"] QPushButton#navButton:checked {
     background: $sidebarActive;

@@ -40,7 +40,6 @@
 #include <QPixmap>
 #include <QPoint>
 #include <QPushButton>
-#include <QPropertyAnimation>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QScreen>
@@ -359,9 +358,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     QSettings settings;
     reducedMotion_ = settings.value(QStringLiteral("ui/reducedMotion"), false).toBool();
 
-    sidebarAnimation_ = new QPropertyAnimation(sidebar_, QByteArray("fixedWidth"), this);
-    sidebarAnimation_->setEasingCurve(QEasingCurve::OutCubic);
-    sidebarAnimation_->setDuration(reducedMotion_ ? 0 : 200);
+    sidebarWidthAnimation_ = new QVariantAnimation(this);
+    sidebarWidthAnimation_->setEasingCurve(QEasingCurve::OutCubic);
+    sidebarWidthAnimation_->setDuration(reducedMotion_ ? 0 : 200);
+    connect(sidebarWidthAnimation_, &QVariantAnimation::valueChanged, this,
+            &MainWindow::onSidebarWidthChanged);
 
     statusBar()->showMessage(
         QStringLiteral("HSA-UQ %1 ready. Load the synthetic demonstration or open a project.")
@@ -534,6 +535,8 @@ QWidget* MainWindow::createSidebar() {
         group->addButton(button, index);
         navLayout->addWidget(button);
         navButtons_.push_back(button);
+        button->setProperty("hovered", false);
+        button->installEventFilter(this);
         connect(button, &QPushButton::clicked, this, [this, index] { navigateTo(index); });
     }
     applySidebarCollapsed();
@@ -598,9 +601,82 @@ void MainWindow::setReducedMotion(bool enabled) {
     reducedMotion_ = enabled;
     QSettings settings;
     settings.setValue(QStringLiteral("ui/reducedMotion"), enabled);
-    if (sidebarAnimation_ != nullptr) {
-        sidebarAnimation_->setDuration(enabled ? 0 : 200);
+    if (sidebarWidthAnimation_ != nullptr) {
+        sidebarWidthAnimation_->setDuration(enabled ? 0 : 200);
     }
+}
+
+void MainWindow::animateSidebarWidth(int targetWidth) {
+    if (sidebar_ == nullptr || sidebarWidthAnimation_ == nullptr) return;
+    if (sidebarWidthAnimation_->state() == QAbstractAnimation::Running) {
+        sidebarWidthAnimation_->stop();
+    }
+    sidebarWidthAnimation_->setStartValue(static_cast<qreal>(sidebar_->width()));
+    sidebarWidthAnimation_->setEndValue(static_cast<qreal>(targetWidth));
+    sidebarWidthAnimation_->start();
+}
+
+void MainWindow::onSidebarWidthChanged(const QVariant& value) {
+    if (sidebar_ == nullptr) return;
+    sidebar_->setFixedWidth(value.toInt());
+}
+
+void MainWindow::animateNavButtonHover(QPushButton* button, qreal targetLevel) {
+    if (button == nullptr || reducedMotion_) {
+        button->setProperty("hovered", targetLevel > 0.5);
+        button->style()->unpolish(button);
+        button->style()->polish(button);
+        button->update();
+        return;
+    }
+
+    auto it = navHoverLevels_.find(button);
+    qreal currentLevel = (it != navHoverLevels_.end()) ? *it : 0.0;
+
+    auto animIt = navHoverAnimations_.find(button);
+    if (animIt != navHoverAnimations_.end() && animIt.value()->state() == QAbstractAnimation::Running) {
+        animIt.value()->stop();
+    }
+
+    auto* anim = new QVariantAnimation(button);
+    anim->setStartValue(currentLevel);
+    anim->setEndValue(targetLevel);
+    anim->setDuration(140);
+    anim->setEasingCurve(QEasingCurve::OutCubic);
+
+    navHoverLevels_[button] = targetLevel;
+    navHoverAnimations_[button] = anim;
+
+    connect(anim, &QVariantAnimation::valueChanged, this, [this, button](const QVariant& value) {
+        qreal level = value.toReal();
+        navHoverLevels_[button] = level;
+        button->setProperty("hovered", level > 0.5);
+        button->style()->unpolish(button);
+        button->style()->polish(button);
+        button->update();
+    });
+
+    connect(anim, &QVariantAnimation::finished, [this, button, anim]() {
+        navHoverAnimations_.remove(button);
+        anim->deleteLater();
+    });
+
+    anim->start();
+}
+
+bool MainWindow::eventFilter(QObject* obj, QEvent* event) {
+    auto* button = qobject_cast<QPushButton*>(obj);
+    if (button == nullptr || !navButtons_.contains(button)) return QMainWindow::eventFilter(obj, event);
+
+    if (event->type() == QEvent::Enter) {
+        animateNavButtonHover(button, 1.0);
+        return true;
+    }
+    if (event->type() == QEvent::Leave) {
+        animateNavButtonHover(button, 0.0);
+        return true;
+    }
+    return QMainWindow::eventFilter(obj, event);
 }
 
 void MainWindow::applySidebarCollapsed() {
@@ -609,27 +685,16 @@ void MainWindow::applySidebarCollapsed() {
     const int targetWidth = sidebarCollapsed_ ? metrics().sidebarCollapsedWidth
                                               : metrics().sidebarWidth;
 
-    if (sidebarAnimation_ != nullptr && sidebarAnimation_->state() == QAbstractAnimation::Running) {
-        sidebarAnimation_->stop();
+    if (reducedMotion_) {
+        sidebar_->setFixedWidth(targetWidth);
+    } else {
+        animateSidebarWidth(targetWidth);
     }
 
-    if (reducedMotion_ || sidebarAnimation_ == nullptr) {
-        sidebar_->setFixedWidth(targetWidth);
-        sidebar_->setProperty("collapsed", sidebarCollapsed_);
-        sidebar_->style()->unpolish(sidebar_);
-        sidebar_->style()->polish(sidebar_);
-        sidebar_->update();
-    } else {
-        sidebarAnimation_->setStartValue(sidebar_->width());
-        sidebarAnimation_->setEndValue(targetWidth);
-        connect(sidebarAnimation_, &QPropertyAnimation::finished, this, [this]() {
-            sidebar_->setProperty("collapsed", sidebarCollapsed_);
-            sidebar_->style()->unpolish(sidebar_);
-            sidebar_->style()->polish(sidebar_);
-            sidebar_->update();
-        }, Qt::UniqueConnection);
-        sidebarAnimation_->start();
-    }
+    sidebar_->setProperty("collapsed", sidebarCollapsed_);
+    sidebar_->style()->unpolish(sidebar_);
+    sidebar_->style()->polish(sidebar_);
+    sidebar_->update();
 
     if (brandText_ != nullptr) brandText_->setVisible(!sidebarCollapsed_);
     for (auto* label : navGroupLabels_) label->setVisible(!sidebarCollapsed_);
