@@ -19,354 +19,45 @@ from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, RegularPolygon
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUTPUT = ROOT / "docs" / "assets" / "architecture"
 
-BLUE = "#245A7A"
-TEAL = "#0F766E"
-AMBER = "#C58A32"
-SLATE = "#607080"
-INK = "#17212F"
-GRID = "#D9E1E8"
-PAPER = "#F4F6F8"
-WHITE = "#FFFFFF"
-RED = "#B42318"
+from diagram_tooling.theme import (  # noqa: E402
+    AMBER,
+    BLUE,
+    GRID,
+    INK,
+    NODE_STYLES,
+    PALETTE,
+    PAPER,
+    RED,
+    SLATE,
+    TEAL,
+    WHITE,
+)
 
 NODE_COLORS = {
-    "app": (BLUE, "#EAF2F7"),
-    "domain": (TEAL, "#E8F4F2"),
-    "external": (AMBER, "#FFF6E5"),
-    "file": (SLATE, "#EEF1F4"),
-    "warning": (RED, "#FDECEC"),
+    "app": (BLUE, NODE_STYLES["app"]["fill"]),
+    "domain": (TEAL, NODE_STYLES["domain"]["fill"]),
+    "external": (AMBER, NODE_STYLES["external"]["fill"]),
+    "file": (SLATE, NODE_STYLES["file"]["fill"]),
+    "warning": (RED, NODE_STYLES["warning"]["fill"]),
     "neutral": (SLATE, WHITE),
 }
 
 
-class Diagram:
-    def __init__(
-        self,
-        name: str,
-        title: str,
-        description: str,
-        note: str,
-    ) -> None:
-        self.name = name
-        self.title = title
-        self.description = description
-        self.note = note
-        self.figure, self.axes = plt.subplots(figsize=(16, 9))
-        self.figure.set_facecolor(PAPER)
-        self.axes.set_facecolor(PAPER)
-        self.axes.set_xlim(0, 100)
-        self.axes.set_ylim(0, 64)
-        self.axes.axis("off")
-        self.axes.set_position((0.035, 0.115, 0.93, 0.78))
-        self.figure.text(
-            0.035,
-            0.965,
-            title,
-            ha="left",
-            va="top",
-            fontsize=17,
-            fontweight="bold",
-            color=INK,
-        )
-        self.figure.text(
-            0.035,
-            0.925,
-            description,
-            ha="left",
-            va="top",
-            fontsize=9.5,
-            color=SLATE,
-        )
-        self.figure.text(
-            0.035,
-            0.035,
-            note,
-            ha="left",
-            va="bottom",
-            fontsize=7.6,
-            color=SLATE,
-            wrap=True,
-        )
-
-    def group(
-        self,
-        x: float,
-        y: float,
-        width: float,
-        height: float,
-        label: str,
-        color: str = BLUE,
-    ) -> None:
-        self.axes.add_patch(
-            FancyBboxPatch(
-                (x, y),
-                width,
-                height,
-                boxstyle="round,pad=0.35,rounding_size=1.5",
-                facecolor="none",
-                edgecolor=color,
-                linewidth=1.1,
-                linestyle=(0, (4, 3)),
-                zorder=0,
-            )
-        )
-        self.axes.text(
-            x + 1.4,
-            y + height - 2.2,
-            label,
-            fontsize=9,
-            fontweight="bold",
-            color=color,
-            va="top",
-            zorder=1,
-        )
-
-    def box(
-        self,
-        x: float,
-        y: float,
-        width: float,
-        height: float,
-        title: str,
-        body: str,
-        kind: str = "app",
-        title_size: float = 10.8,
-        body_size: float = 8.6,
-    ) -> None:
-        edge, fill = NODE_COLORS[kind]
-        self.axes.add_patch(
-            FancyBboxPatch(
-                (x, y),
-                width,
-                height,
-                boxstyle="round,pad=0.35,rounding_size=1.2",
-                facecolor=fill,
-                edgecolor=edge,
-                linewidth=1.3,
-                zorder=3,
-            )
-        )
-        self.axes.text(
-            x + 1.15,
-            y + height - 1.65,
-            title,
-            fontsize=title_size,
-            fontweight="bold",
-            color=edge,
-            va="top",
-            zorder=4,
-        )
-        wrapped = "\n".join(
-            textwrap.fill(line, width=max(13, int(width * 1.55)))
-            for line in body.splitlines()
-        )
-        self.axes.text(
-            x + 1.15,
-            y + height - 3.8,
-            wrapped,
-            fontsize=body_size,
-            color=INK,
-            va="top",
-            linespacing=1.3,
-            zorder=4,
-        )
-
-    def class_box(
-        self,
-        x: float,
-        y: float,
-        width: float,
-        height: float,
-        name: str,
-        attributes: list[str],
-        methods: list[str],
-        stereotype: str = "",
-    ) -> None:
-        header_height = 4.0
-        self.axes.add_patch(
-            FancyBboxPatch(
-                (x, y),
-                width,
-                height,
-                boxstyle="round,pad=0.25,rounding_size=0.8",
-                facecolor=WHITE,
-                edgecolor=BLUE,
-                linewidth=1.2,
-                zorder=3,
-            )
-        )
-        self.axes.add_patch(
-            FancyBboxPatch(
-                (x, y + height - header_height),
-                width,
-                header_height,
-                boxstyle="round,pad=0.25,rounding_size=0.8",
-                facecolor="#EAF2F7",
-                edgecolor=BLUE,
-                linewidth=0.8,
-                zorder=3,
-            )
-        )
-        self.axes.text(
-            x + width / 2,
-            y + height - (1.8 if stereotype else 0.8),
-            name,
-            ha="center",
-            va="top",
-            fontsize=10.4,
-            fontweight="bold",
-            color=BLUE,
-            zorder=4,
-        )
-        if stereotype:
-            self.axes.text(
-                x + width / 2,
-                y + height - 0.4,
-                f"<<{stereotype}>>",
-                ha="center",
-                va="top",
-                fontsize=7.6,
-                color=SLATE,
-                zorder=4,
-            )
-        content_top = y + height - header_height - 0.65
-        content_bottom = y + 0.6
-        if attributes and methods:
-            separator_y = content_bottom + (content_top - content_bottom) * 0.43
-            self.axes.plot(
-                [x + 0.2, x + width - 0.2],
-                [separator_y, separator_y],
-                color=GRID,
-                linewidth=0.8,
-                zorder=4,
-            )
-            attribute_y = content_top
-            method_y = separator_y - 0.45
-        else:
-            attribute_y = content_top
-            method_y = content_top
-        if attributes:
-            self.axes.text(
-                x + 0.8,
-                attribute_y,
-                "\n".join(attributes),
-                va="top",
-                fontsize=7.7,
-                color=INK,
-                linespacing=1.15,
-                zorder=4,
-            )
-        if methods:
-            self.axes.text(
-                x + 0.8,
-                method_y,
-                "\n".join(methods),
-                va="top",
-                fontsize=7.7,
-                color=INK,
-                linespacing=1.15,
-                zorder=4,
-            )
-
-    def edge(
-        self,
-        start: tuple[float, float],
-        end: tuple[float, float],
-        label: str = "",
-        kind: str = "dependency",
-        label_offset: tuple[float, float] = (0.0, 1.4),
-        curvature: float = 0.0,
-    ) -> None:
-        color = AMBER if kind == "message" else SLATE
-        directed = kind not in ("association", "composition", "aggregation")
-        arrow_style = "-|>" if directed else "-"
-        patch = FancyArrowPatch(
-            start,
-            end,
-            arrowstyle=arrow_style,
-            mutation_scale=11,
-            linewidth=1.25,
-            color=color,
-            linestyle="--" if kind in ("dependency", "message") else "-",
-            connectionstyle=f"arc3,rad={curvature}",
-            shrinkA=9 if kind in ("composition", "aggregation") else 4,
-            shrinkB=4,
-            zorder=2,
-        )
-        if kind == "inheritance":
-            patch.set_facecolor(WHITE)
-        self.axes.add_patch(patch)
-        if kind in ("composition", "aggregation"):
-            self.axes.add_patch(
-                RegularPolygon(
-                    start,
-                    numVertices=4,
-                    radius=0.8,
-                    orientation=0,
-                    facecolor=SLATE if kind == "composition" else WHITE,
-                    edgecolor=SLATE,
-                    linewidth=1.0,
-                    zorder=4,
-                )
-            )
-        if label:
-            middle_x = (start[0] + end[0]) / 2 + label_offset[0]
-            middle_y = (start[1] + end[1]) / 2 + label_offset[1]
-            self.axes.text(
-                middle_x,
-                middle_y,
-                label,
-                ha="center",
-                va="center",
-                fontsize=7.6,
-                color=INK,
-                bbox={"boxstyle": "round,pad=0.15", "fc": PAPER, "ec": "none", "alpha": 0.94},
-                zorder=5,
-            )
-
-    def save(self, output_dir: Path, preview_dir: Path | None) -> None:
-        output_dir.mkdir(parents=True, exist_ok=True)
-        svg_path = output_dir / f"{self.name}.svg"
-        self.figure.savefig(
-            svg_path,
-            format="svg",
-            bbox_inches="tight",
-            facecolor=PAPER,
-            metadata={
-                "Title": self.title,
-                "Creator": "HSA-UQ architecture atlas generator",
-                "Date": None,
-            },
-        )
-        add_svg_accessibility(svg_path, self.title, self.description)
-        if preview_dir is not None:
-            preview_dir.mkdir(parents=True, exist_ok=True)
-            self.figure.savefig(
-                preview_dir / f"{self.name}.png",
-                format="png",
-                dpi=110,
-                bbox_inches="tight",
-                facecolor=PAPER,
-            )
-        plt.close(self.figure)
-
-
-def add_svg_accessibility(path: Path, title: str, description: str) -> None:
-    namespace = "http://www.w3.org/2000/svg"
-    ET.register_namespace("", namespace)
-    tree = ET.parse(path)
-    root = tree.getroot()
-    root.set("role", "img")
-    root.set("aria-labelledby", "svg-title svg-description")
-    title_element = ET.Element(f"{{{namespace}}}title", {"id": "svg-title"})
-    title_element.text = title
-    description_element = ET.Element(
-        f"{{{namespace}}}desc", {"id": "svg-description"}
-    )
-    description_element.text = description
-    root.insert(0, title_element)
-    root.insert(1, description_element)
-    tree.write(path, encoding="utf-8", xml_declaration=True)
+# The measured layout engine lives in ``diagram_engine.py``.  Importing it
+# here keeps the historical builder function names and evidence comments while
+# guaranteeing that every generated label is measured before placement.
+from diagram_engine import (  # noqa: E402
+    AMBER,
+    BLUE,
+    Diagram,
+    GRID,
+    INK,
+    PAPER,
+    SLATE,
+    TEAL,
+    WHITE,
+    add_svg_accessibility,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -390,17 +81,17 @@ def build_system_context(output_dir: Path, preview_dir: Path | None) -> None:
     )
     diagram.box(3, 29, 17, 12, "Research engineer", "Chooses inputs, methods and weld model.", "neutral")
     diagram.group(26, 13, 51, 40, "HSA-UQ software system", BLUE)
-    diagram.box(30, 34, 20, 12, "Desktop application", "Qt 6 UI, project workflow, reports and FEA orchestration.", "app")
+    diagram.box(30, 34, 20, 12, "Desktop application", "Qt 6 UI, workflow, reports, FEA orchestration.", "app")
     diagram.box(54, 34, 19, 12, "Command-line app", "Run, validate, verify and FEA commands.", "app")
-    diagram.box(30, 18, 20, 11, "Python FEA workflow", "Produces solver-derived stresses and synthetic load history; calls fatigue CLI.", "app")
+    diagram.box(30, 18, 20, 11, "Python FEA workflow", "Solver stresses; synthetic load history.", "app")
     diagram.box(54, 18, 19, 11, "hsa_core", "C++20 assessment engine shared by GUI and CLI.", "domain")
     diagram.box(80, 35, 17, 11, "FEA toolchain", "External Gmsh mesher + CalculiX solver.", "external")
-    diagram.box(3, 8, 17, 11, "Local engineering files", "Configuration JSON, stress CSV, FEA decks and outputs.", "file")
-    diagram.box(80, 7, 17, 10, "Assessment outputs", "Results JSON/CSV, audit records and offline HTML report.", "file")
+    diagram.box(3, 8, 17, 11, "Local engineering files", "JSON config, stress CSV, decks, outputs.", "file")
+    diagram.box(80, 7, 17, 10, "Assessment outputs", "Results JSON/CSV, audit, offline HTML.", "file")
     diagram.edge((20, 36), (26, 36), "uses", "message")
     diagram.edge((50, 39), (54, 25), "", "association")
     diagram.edge((63, 34), (63, 29), "", "dependency")
-    diagram.edge((77, 32), (80, 40), "FEA tools", "message", (0, 1.3))
+    diagram.edge((77, 32), (80, 40), "FEA tools", "message", (-3.0, 1.3))
     diagram.edge((40, 34), (40, 29), "QProcess", "message", (4, 0))
     diagram.edge((20, 13), (26, 16), "input files", "message", (0, 1.3))
     diagram.edge((77, 13), (80, 12), "reports", "message", (0, 1.3))
@@ -416,17 +107,17 @@ def build_container_view(output_dir: Path, preview_dir: Path | None) -> None:
         "runtime services. Solid links are in-process dependencies; dashed arrows cross process boundaries.",
     )
     diagram.group(3, 16, 59, 38, "HSA-UQ C++ build targets", BLUE)
-    diagram.box(5, 37, 24, 12, "hsa-uq-desktop process", "Qt Widgets; MainWindow; ProjectModel; FEAPage + QProcess.", "app")
+    diagram.box(5, 37, 24, 12, "hsa-uq-desktop process", "Qt Widgets; ProjectModel; FEAPage.", "app")
     diagram.box(5, 19, 24, 12, "hsa-uq-cli process", "CLI11 commands; file-based assessment entry point.", "app")
-    diagram.box(34, 23, 26, 12, "hsa_core static library", "Domain + application + infrastructure + reporting sources.", "domain")
-    diagram.box(64, 37, 18, 12, "Python FEA process", "fea/pipeline.py; mesh, solve, postprocess; generates fatigue inputs and calls CLI.", "external")
+    diagram.box(34, 23, 26, 12, "hsa_core static library", "Domain, application, infrastructure, reporting.", "domain")
+    diagram.box(64, 37, 18, 12, "Python FEA process", "Mesh, solve, postprocess; calls fatigue CLI.", "external")
     diagram.box(84, 37, 13, 12, "Gmsh", "2D quadrilateral mesh.", "external")
     diagram.box(84, 20, 13, 12, "CalculiX", "C3D20R solution.", "external")
-    diagram.box(63, 18, 19, 13, "Local files", "JSON / CSV inputs; .inp / .frd; result and audit files.", "file")
+    diagram.box(63, 18, 19, 13, "Local files", "JSON/CSV, .inp/.frd, results and audit.", "file")
     diagram.edge((29, 40), (34, 31), "links", "dependency", (0, 1.2))
     diagram.edge((29, 25), (34, 27), "links", "dependency", (0, 1.2))
     diagram.edge((29, 43), (64, 43), "QProcess starts Python -u", "message", (0, 1.6))
-    diagram.edge((82, 43), (84, 43), "launches", "message", (0, 1.4))
+    diagram.edge((82, 43), (84, 43), "launches", "message", (0, 8.0))
     diagram.edge((82, 39), (84, 27), "launches", "message", (0, 1))
     diagram.edge((73, 37), (73, 31), "reads / writes", "message", (4, 0))
     diagram.edge((29, 21), (31, 11), "", "association")
@@ -445,9 +136,9 @@ def build_dependency_layers(output_dir: Path, preview_dir: Path | None) -> None:
     )
     diagram.group(26, 8, 67, 46, "hsa_core (single static library)", BLUE)
     diagram.box(3, 39, 20, 11, "Presentation", "Desktop UI + CLI entry points; both link hsa_core.", "app")
-    diagram.box(58, 40, 25, 10, "Application", "AssessmentService; repositories; use-case orchestration.", "app")
-    diagram.box(58, 24, 25, 10, "Infrastructure", "JSON / CSV; hashes; serialization; audit; FEA process service.", "file")
-    diagram.box(29, 24, 23, 10, "Domain", "Configuration; stress pipeline; fatigue math; robustness; mesh study.", "domain")
+    diagram.box(58, 40, 25, 10, "Application", "Use-case orchestration and repositories.", "app")
+    diagram.box(58, 24, 25, 10, "Infrastructure", "JSON/CSV, hashes, serialization, audit.", "file")
+    diagram.box(29, 24, 23, 10, "Domain", "Stress, fatigue, robustness and mesh math.", "domain")
     diagram.box(29, 11, 23, 9, "Reporting", "Offline HTML report generation.", "file")
     diagram.edge((23, 44), (58, 45), "uses", "dependency")
     diagram.edge((69, 40), (69, 34), "uses input / persistence ports", "dependency", (5, 0))
@@ -465,14 +156,14 @@ def build_domain_map(output_dir: Path, preview_dir: Path | None) -> None:
         "Source: include/hsa/pipeline.hpp and src/domain/pipeline.cpp. The plot is derived from "
         "the corrected hot-spot history; robustness reruns the pipeline at configured distances.",
     )
-    diagram.box(3, 36, 18, 11, "StressDataset", "Time samples and reference-point stress columns.", "file")
-    diagram.box(25, 36, 19, 11, "ExtrapolationStrategy", "Linear or quadratic weights at selected x/t ratios.", "domain")
-    diagram.box(48, 36, 18, 11, "ThicknessCorrection", "One factor applied to the extrapolated history.", "domain")
-    diagram.box(70, 36, 18, 11, "RainflowCounter", "Reversals / four-point counting -> CycleHistogram.", "domain")
-    diagram.box(70, 17, 18, 11, "MinerDamageCalculator", "Uses SNCurve life per bin -> DamageResult.", "domain")
-    diagram.box(48, 17, 18, 11, "SNCurve", "Primary and secondary VA branches; cut-off.", "domain")
-    diagram.box(25, 17, 19, 11, "RobustnessStudy", "Repeats the pipeline over distance samples.", "domain")
-    diagram.box(3, 17, 18, 11, "MeshStudyAnalyzer", "Compares mesh levels; gates GCI analysis.", "domain")
+    diagram.box(3, 36, 18, 12.5, "StressDataset", "Time samples; reference-point columns.", "file")
+    diagram.box(25, 36, 19, 12.5, "ExtrapolationStrategy", "Linear/quadratic weights at x/t ratios.", "domain")
+    diagram.box(48, 36, 18, 12.5, "ThicknessCorrection", "One factor on the extrapolated history.", "domain")
+    diagram.box(70, 36, 18, 12.5, "RainflowCounter", "Four-point counting -> CycleHistogram.", "domain")
+    diagram.box(70, 17, 18, 12, "MinerDamageCalculator", "S-N life per bin -> DamageResult.", "domain")
+    diagram.box(48, 17, 18, 12, "SNCurve", "Primary/secondary VA branches; cut-off.", "domain")
+    diagram.box(25, 17, 19, 12, "RobustnessStudy", "Reruns pipeline over distance samples.", "domain")
+    diagram.box(3, 17, 18, 12, "MeshStudyAnalyzer", "Compares levels; gates GCI analysis.", "domain")
     diagram.edge((21, 41), (25, 41), "samples", "association")
     diagram.edge((44, 41), (48, 41), "raw", "association")
     diagram.edge((66, 41), (70, 41), "history", "association")
@@ -481,8 +172,8 @@ def build_domain_map(output_dir: Path, preview_dir: Path | None) -> None:
     diagram.edge((44, 22), (48, 22), "reruns", "dependency")
     diagram.edge((34, 36), (34, 28), "runs N times", "dependency")
     diagram.edge((12, 17), (12, 10), "independent analysis", "dependency")
-    diagram.box(3, 6, 18, 7, "Mesh levels", "DataOrigin + solver provenance.", "file")
-    diagram.box(70, 6, 18, 7, "AssessmentResult", "PipelineResult + robustness summaries.", "app")
+    diagram.box(3, 2, 18, 12, "Mesh levels", "DataOrigin + solver\nprovenance.", "file")
+    diagram.box(70, 2, 18, 12, "AssessmentResult", "PipelineResult + robustness\nsummaries.", "app")
     diagram.edge((79, 17), (79, 13), "DamageResult", "association")
     diagram.save(output_dir, preview_dir)
 
@@ -495,14 +186,14 @@ def build_assessment_components(output_dir: Path, preview_dir: Path | None) -> N
         "Source: include/hsa/repositories.hpp, src/application/repositories.cpp, "
         "src/application/assessment_service.cpp. Report generation is a caller responsibility.",
     )
-    diagram.box(3, 39, 19, 12, "ConfigurationRepository", "loadConfigurationFile(JSON); resolve config path.", "file")
-    diagram.box(3, 20, 19, 12, "DatasetRepository", "loadCsvFile; build StressDataset; SHA-256.", "file")
-    diagram.box(28, 39, 20, 12, "executeAssessmentFile", "Loads configuration + dataset; hashes both inputs.", "app")
-    diagram.box(54, 39, 20, 12, "AssessmentService", "Validates; selects methods; runs pipeline and robustness.", "app")
-    diagram.box(79, 39, 18, 12, "AssessmentResult", "Methods, provenance, hashes, warnings and summaries.", "domain")
-    diagram.box(54, 19, 20, 12, "ProjectModel", "GUI builds in-memory configuration and calls AssessmentService.", "app")
-    diagram.box(79, 19, 18, 12, "ReportGenerator", "HTML, JSON/CSV, audit records and Plotly report.", "file")
-    diagram.box(28, 7, 20, 8, "CLI run", "executeAssessmentFile -> optional report.", "app")
+    diagram.box(3, 39, 19, 12, "ConfigurationRepository", "Load JSON; resolve config path.", "file")
+    diagram.box(3, 20, 19, 12, "DatasetRepository", "CSV -> StressDataset; SHA-256.", "file")
+    diagram.box(28, 39, 20, 12, "executeAssessmentFile", "Loads config + dataset; hashes both.", "app")
+    diagram.box(54, 39, 20, 12, "AssessmentService", "Validate; run methods + robustness.", "app")
+    diagram.box(79, 39, 18, 12, "AssessmentResult", "Methods, provenance, hashes, warnings.", "domain")
+    diagram.box(54, 19, 20, 12, "ProjectModel", "GUI draft -> AssessmentService.", "app")
+    diagram.box(79, 19, 18, 12, "ReportGenerator", "HTML, JSON/CSV, audit records.", "file")
+    diagram.box(28, 7, 20, 8, "CLI run", "Entry -> optional report.", "app")
     diagram.edge((28, 45), (22, 45), "loads config", "dependency")
     diagram.edge((28, 42), (22, 26), "loads CSV", "dependency", (0, -1))
     diagram.edge((48, 45), (54, 45), "calls", "dependency")
@@ -529,7 +220,7 @@ def build_input_validation_sequence(output_dir: Path, preview_dir: Path | None) 
         (83, "CSV parser +\nStressDataset"),
     ]
     for x, label in participants:
-        diagram.box(x, 43, 14, 9, label, "", "app", title_size=9.5)
+        diagram.box(x, 43, 14, 9, label, "", "app")
         diagram.axes.plot([x + 7, x + 7], [7, 43], color=GRID, linestyle="--", linewidth=1)
     messages = [
         (10, 30, "load config path"),
@@ -545,7 +236,7 @@ def build_input_validation_sequence(output_dir: Path, preview_dir: Path | None) 
     for start_x, end_x, label in messages:
         diagram.edge((start_x, y), (end_x, y), label, "message", (0, 1.2))
         y -= 2.4
-    diagram.box(18, 7, 57, 8, "Checks", "Schema/version and required fields; CSV headers/row shape; numeric finite values; required columns; strictly increasing sample times; then domain configuration validation.", "warning")
+    diagram.box(18, 7, 57, 8, "Checks", "Schema/version; required fields; finite values;\nstrictly increasing time; domain validation.", "warning")
     diagram.save(output_dir, preview_dir)
 
 
@@ -564,7 +255,7 @@ def build_cli_sequence(output_dir: Path, preview_dir: Path | None) -> None:
         (82, "ReportGenerator"),
     ]
     for x, label in participants:
-        diagram.box(x, 43, 15, 9, label, "", "app", title_size=9.3)
+        diagram.box(x, 43, 15, 9, label, "", "app")
         diagram.axes.plot([x + 7.5, x + 7.5], [7, 43], color=GRID, linestyle="--", linewidth=1)
     messages = [
         (10.5, 29.5, "run config.json"),
@@ -580,7 +271,7 @@ def build_cli_sequence(output_dir: Path, preview_dir: Path | None) -> None:
     for start_x, end_x, label in messages:
         diagram.edge((start_x, y), (end_x, y), label, "message", (0, 1.2))
         y -= 2.4
-    diagram.box(22, 7, 54, 8, "Report artifacts", "report.html, results.json, configuration.json, hotspot histories, cycle/damage CSVs, deterministic + volatile audit JSON, vendored Plotly license.", "file")
+    diagram.box(22, 7, 54, 8, "Report artifacts", "HTML, results/configuration JSON, histories,\ncycle/damage CSV, audit records.", "file")
     diagram.save(output_dir, preview_dir)
 
 
@@ -600,7 +291,7 @@ def build_gui_assessment_sequence(output_dir: Path, preview_dir: Path | None) ->
         (82, "Results page"),
     ]
     for x, label in participants:
-        diagram.box(x, 43, 13, 9, label, "", "app", title_size=8.9)
+        diagram.box(x, 43, 13, 9, label, "", "app")
         diagram.axes.plot([x + 6.5, x + 6.5], [7, 43], color=GRID, linestyle="--", linewidth=1)
     messages = [
         (8.5, 28.5, "click Run"),
@@ -615,7 +306,7 @@ def build_gui_assessment_sequence(output_dir: Path, preview_dir: Path | None) ->
     for start_x, end_x, label in messages:
         diagram.edge((start_x, y), (end_x, y), label, "message", (0, 1.2))
         y -= 2.7
-    diagram.box(25, 7, 62, 8, "Execution note", "GUI-triggered in-process AssessmentService work runs in ProjectModel::run; only the external refined FEA pipeline is moved to QProcess.", "warning")
+    diagram.box(25, 7, 62, 8, "Execution note", "Assessment is synchronous in ProjectModel::run;\nonly refined FEA uses QProcess.", "warning")
     diagram.save(output_dir, preview_dir)
 
 
@@ -636,7 +327,7 @@ def build_fea_sequence(output_dir: Path, preview_dir: Path | None) -> None:
         (82, "CLI / Assessment\nService"),
     ]
     for x, label in participants:
-        diagram.box(x, 43, 14, 9, label, "", "app", title_size=8.6)
+        diagram.box(x, 43, 14, 9, label, "", "app")
         diagram.axes.plot([x + 7, x + 7], [7, 43], color=GRID, linestyle="--", linewidth=1)
     messages = [
         (9, 25, "Run refined case"),
@@ -653,7 +344,7 @@ def build_fea_sequence(output_dir: Path, preview_dir: Path | None) -> None:
     for start_x, end_x, label in messages:
         diagram.edge((start_x, y), (end_x, y), label, "message", (0, 1.2))
         y -= 2.3
-    diagram.box(18, 7, 68, 7, "Process output", "Python orchestrates 2D Gmsh mesh -> 3D C3D20R deck -> CalculiX -> displacement-based stress recovery -> proportional synthetic history -> HSA-UQ fatigue assessment.", "file")
+    diagram.box(18, 5, 68, 9, "Process output", "Gmsh -> C3D20R deck -> CalculiX -> stress recovery\n-> synthetic history -> fatigue assessment.", "file")
     diagram.save(output_dir, preview_dir)
 
 
@@ -665,16 +356,16 @@ def build_data_lineage(output_dir: Path, preview_dir: Path | None) -> None:
         "The bundled dataset is synthetic. Refined FEA stress fields are solver-derived, but the "
         "570-sample fatigue load history is a synthetic proportional scaling of one static solution.",
     )
-    diagram.box(3, 42, 20, 11, "Bundled/demo route", "Synthetic CSV (601 samples) + versioned assessment JSON.", "file")
-    diagram.box(3, 22, 20, 11, "Refined FEA route", "Gmsh mesh -> CalculiX .frd -> recovered reference stresses.", "external")
-    diagram.box(29, 22, 22, 11, "Generated assessment inputs", "Proportional 570-sample fatigue CSV + generated config JSON.", "warning")
-    diagram.box(58, 32, 18, 12, "HSA-UQ core", "Validate, extrapolate, correct thickness, count cycles, assess damage.", "domain")
-    diagram.box(81, 32, 17, 12, "Evidence outputs", "JSON / CSV results, checksums, audit records, offline HTML.", "file")
+    diagram.box(3, 42, 20, 11, "Bundled/demo route", "Synthetic CSV + versioned assessment JSON.", "file")
+    diagram.box(3, 22, 20, 11, "Refined FEA route", "Gmsh -> CalculiX .frd -> reference stresses.", "external")
+    diagram.box(29, 22, 22, 11, "Generated assessment inputs", "570-sample CSV + generated config JSON.", "warning")
+    diagram.box(58, 32, 18, 12, "HSA-UQ core", "Validate, extrapolate, count, assess damage.", "domain")
+    diagram.box(81, 32, 17, 12, "Evidence outputs", "JSON/CSV, checksums, audit, HTML report.", "file")
     diagram.edge((23, 47), (58, 39), "JSON + CSV", "message", (0, 1))
     diagram.edge((23, 27), (29, 27), "", "message")
     diagram.edge((51, 28), (58, 35), "", "message")
     diagram.edge((76, 38), (81, 38), "", "dependency")
-    diagram.box(25, 7, 55, 8, "Evidence labels", "Demo route: synthetic. FEA route: CalculiX-derived static stress field plus synthetic proportional loading. Neither route is experimental fatigue-life validation.", "warning")
+    diagram.box(25, 7, 55, 8, "Evidence labels", "Demo: synthetic. FEA: solver-derived static stress\nplus synthetic loading. Neither is fatigue validation.", "warning")
     diagram.save(output_dir, preview_dir)
 
 
@@ -690,7 +381,7 @@ def build_assessment_object_model(output_dir: Path, preview_dir: Path | None) ->
         34,
         45,
         32,
-        15,
+        18,
         "AssessmentConfiguration",
         [
             "ProvenanceInfo",
@@ -929,14 +620,14 @@ def build_reporting_audit_flow(output_dir: Path, preview_dir: Path | None) -> No
         "ReportGenerator writes HTML, configuration/results JSON, history and damage CSVs; "
         "AuditLogger writes deterministic and timestamped volatile records.",
     )
-    diagram.box(3, 38, 19, 13, "AssessmentResult", "Configuration, result values, hashes and provenance.", "domain")
-    diagram.box(28, 38, 21, 13, "ReportGenerator", "Builds offline HTML and orchestrates artifact writers.", "app")
+    diagram.box(3, 38, 19, 13, "AssessmentResult", "Configuration, values, hashes, provenance.", "domain")
+    diagram.box(28, 38, 21, 13, "ReportGenerator", "Offline HTML + artifact writers.", "app")
     diagram.box(55, 38, 20, 13, "Serialization", "JSON; cycle/damage CSV; hot-spot history CSV.", "file")
-    diagram.box(55, 17, 20, 13, "AuditLogger", "Deterministic record + timestamped volatile record.", "file")
+    diagram.box(55, 17, 20, 13, "AuditLogger", "Deterministic + timestamped volatile records.", "file")
     diagram.box(80, 39, 17, 12, "HTML report", "Offline report.html + Plotly license.", "file")
     diagram.box(80, 21, 17, 11, "Analysis CSVs", "History, cycle histogram and damage per bin.", "file")
     diagram.box(80, 5, 17, 11, "Audit JSON", "audit_deterministic.json; audit_volatile.json.", "file")
-    diagram.edge((22, 44), (28, 44), "result + dataset", "association")
+    diagram.edge((22, 44), (28, 44), "result + dataset", "association", (0, -10.0))
     diagram.edge((49, 45), (55, 45), "writes", "dependency")
     diagram.edge((49, 42), (55, 24), "writes audit", "dependency", (0, -1))
     diagram.edge((38, 51), (38, 55), "", "association")
@@ -955,12 +646,12 @@ def build_result_error_contract(output_dir: Path, preview_dir: Path | None) -> N
         "Result<T> stores variant<T, Error>; callers test hasValue() / operator bool before access. "
         "The API does not silently substitute success values for invalid input.",
     )
-    diagram.box(4, 38, 21, 13, "Producer", "Parser, repository, numerical operation or service.", "app")
+    diagram.box(4, 38, 21, 13, "Producer", "Parser, repository, numerical operation.", "app")
     diagram.box(34, 38, 27, 13, "Result<T>", "variant<T, Error>; hasValue(); value(); error().", "domain")
     diagram.box(70, 38, 26, 13, "Error", "ErrorCode + message + context.", "warning")
     diagram.box(34, 17, 27, 13, "Caller", "Checks result; propagates or reports the error.", "app")
-    diagram.box(4, 17, 21, 13, "Result<void>", "Optional Error for success/failure-only operations.", "domain")
-    diagram.box(70, 17, 26, 13, "Error categories", "Schema, configuration, unsupported joint, input, numerical, internal.", "warning")
+    diagram.box(4, 17, 21, 13, "Result<void>", "Optional Error for void operations.", "domain")
+    diagram.box(70, 17, 26, 13, "Error categories", "Schema, input, numerical, internal.", "warning")
     diagram.edge((25, 44), (34, 44), "returns", "association")
     diagram.edge((61, 47), (70, 47), "failure branch", "association")
     diagram.edge((47, 38), (47, 30), "success / failure check", "dependency", (5, 0))
@@ -984,7 +675,7 @@ def build_fea_process_state(output_dir: Path, preview_dir: Path | None) -> None:
     diagram.edge((22, 36), (33, 36), "start()", "message")
     diagram.edge((53, 38), (70, 47), "finished: success", "message", (0, 1.3))
     diagram.edge((53, 33), (70, 23), "error / failed exit", "message", (0, -1))
-    diagram.box(33, 8, 35, 9, "Independent state model", "FEARun.status is a separate domain enum; it is not the QProcess state.", "file")
+    diagram.box(33, 8, 35, 9, "Independent state model", "FEARun.status is a separate domain enum.", "file")
     diagram.save(output_dir, preview_dir)
 
 

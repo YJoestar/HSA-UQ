@@ -1,0 +1,262 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1021.124063pt" height="904.6656pt" viewBox="0 0 1021.124063 904.6656" version="1.1" role="img" aria-labelledby="svg-title svg-description">
+ <title id="svg-title">Reference-distance robustness and mesh-study sensitivity</title><desc id="svg-description">Two implemented and separate sensitivity mechanisms | Deterministic sweeps are not probabilistic uncertainty</desc><title>Reference-distance robustness and mesh-study sensitivity</title>
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:title>Reference-distance robustness and mesh-study sensitivity</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>HSA-UQ architecture atlas generator</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 904.6656  L 1021.124063 904.6656  L 1021.124063 0  L 0 0  z " style="fill: #f5f7f9" />
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 28.7946 425.4912  L 990.0054 425.4912  Q 1005.0714 425.4912 1005.0714 408.2112  L 1005.0714 146.7072  Q 1005.0714 129.4272 990.0054 129.4272  L 28.7946 129.4272  Q 13.7286 129.4272 13.7286 146.7072  L 13.7286 408.2112  Q 13.7286 425.4912 28.7946 425.4912  L 28.7946 425.4912  z " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 5,3.75; stroke-dashoffset: 0; stroke: #245a7a; stroke-width: 1.25; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_3">
+    <path d="M 28.7946 782.6112  L 990.0054 782.6112  Q 1005.0714 782.6112 1005.0714 765.3312  L 1005.0714 446.2272  Q 1005.0714 428.9472 990.0054 428.9472  L 28.7946 428.9472  Q 13.7286 428.9472 13.7286 446.2272  L 13.7286 765.3312  Q 13.7286 782.6112 28.7946 782.6112  L 28.7946 782.6112  z " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 5,3.75; stroke-dashoffset: 0; stroke: #9a6700; stroke-width: 1.25; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_4">
+    <path d="M 268.344 231.3792  Q 293.454 231.3792 316.942851 231.3792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+    <path d="M 311.342851 228.5792  L 316.942851 231.3792  L 311.342851 234.1792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_5">
+    <path d="M 559.62 231.3792  Q 584.73 231.3792 608.218851 231.3792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+    <path d="M 602.618851 228.5792  L 608.218851 231.3792  L 602.618851 234.1792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_6">
+    <path d="M 860.94 231.3792  Q 835.83 231.3792 810.72 231.3792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_7">
+    <path d="M 860.94 312.0192  Q 891.072 303.3792 921.204 294.7392  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_8">
+    <path d="M 268.344 536.6592  Q 293.454 536.6592 316.942851 536.6592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+    <path d="M 311.342851 533.8592  L 316.942851 536.6592  L 311.342851 539.4592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_9">
+    <path d="M 559.62 536.6592  Q 584.73 536.6592 608.218851 536.6592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+    <path d="M 602.618851 533.8592  L 608.218851 536.6592  L 602.618851 539.4592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_10">
+    <path d="M 810.72 536.6592  Q 835.83 536.6592 859.318851 536.6592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+    <path d="M 853.718851 533.8592  L 859.318851 536.6592  L 853.718851 539.4592  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke-dasharray: 7.25,3.625; stroke-dashoffset: 0; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="patch_11">
+    <path d="M 921.204 612.6252  Q 891.072 638.0022 860.94 663.3792  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #5b6875; stroke-width: 1.45; stroke-linecap: round" />
+   </g>
+   <g id="line2d_1">
+    <path d="M 891.072 303.3792  L 905.470861 325.374492  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #d5dde5; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="line2d_2">
+    <path d="M 584.73 536.6592  L 584.73 451.4112  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #d5dde5; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="line2d_3">
+    <path d="M 835.83 536.6592  L 835.83 451.4112  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #d5dde5; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="line2d_4">
+    <path d="M 891.072 638.0022  L 911.16 661.0422  " clip-path="url(#pe0ac3347b8)" style="fill: none; stroke: #d5dde5; stroke-width: 0.9; stroke-linecap: square" />
+   </g>
+   <g id="patch_12">
+    <path d="M 55.9134 314.5872  L 259.8066 314.5872  Q 271.8594 314.5872 271.8594 300.7632  L 271.8594 177.8112  Q 271.8594 163.9872 259.8066 163.9872  L 55.9134 163.9872  Q 43.8606 163.9872 43.8606 177.8112  L 43.8606 300.7632  Q 43.8606 314.5872 55.9134 314.5872  z " clip-path="url(#pe0ac3347b8)" style="fill: #eef1f4; stroke: #5b6875; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_13">
+    <path d="M 327.1014 298.7712  L 551.0826 298.7712  Q 563.1354 298.7712 563.1354 284.9472  L 563.1354 177.8112  Q 563.1354 163.9872 551.0826 163.9872  L 327.1014 163.9872  Q 315.0486 163.9872 315.0486 177.8112  L 315.0486 284.9472  Q 315.0486 298.7712 327.1014 298.7712  z " clip-path="url(#pe0ac3347b8)" style="fill: #e7f3f1; stroke: #0f766e; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_14">
+    <path d="M 618.3774 314.5872  L 802.1826 314.5872  Q 814.2354 314.5872 814.2354 300.7632  L 814.2354 177.8112  Q 814.2354 163.9872 802.1826 163.9872  L 618.3774 163.9872  Q 606.3246 163.9872 606.3246 177.8112  L 606.3246 300.7632  Q 606.3246 314.5872 618.3774 314.5872  z " clip-path="url(#pe0ac3347b8)" style="fill: #e7f3f1; stroke: #0f766e; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_15">
+    <path d="M 869.4774 314.5872  L 972.9306 314.5872  Q 984.9834 314.5872 984.9834 300.7632  L 984.9834 177.8112  Q 984.9834 163.9872 972.9306 163.9872  L 869.4774 163.9872  Q 857.4246 163.9872 857.4246 177.8112  L 857.4246 300.7632  Q 857.4246 314.5872 869.4774 314.5872  z " clip-path="url(#pe0ac3347b8)" style="fill: #eaf2f7; stroke: #245a7a; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_16">
+    <path d="M 618.3774 425.4912  L 852.4026 425.4912  Q 864.4554 425.4912 864.4554 411.6672  L 864.4554 321.8112  Q 864.4554 307.9872 852.4026 307.9872  L 618.3774 307.9872  Q 606.3246 307.9872 606.3246 321.8112  L 606.3246 411.6672  Q 606.3246 425.4912 618.3774 425.4912  z " clip-path="url(#pe0ac3347b8)" style="fill: #eaf2f7; stroke: #245a7a; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_17">
+    <path d="M 55.9134 609.8112  L 259.8066 609.8112  Q 271.8594 609.8112 271.8594 595.9872  L 271.8594 477.3312  Q 271.8594 463.5072 259.8066 463.5072  L 55.9134 463.5072  Q 43.8606 463.5072 43.8606 477.3312  L 43.8606 595.9872  Q 43.8606 609.8112 55.9134 609.8112  z " clip-path="url(#pe0ac3347b8)" style="fill: #eef1f4; stroke: #5b6875; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_18">
+    <path d="M 327.1014 614.1072  L 551.0826 614.1072  Q 563.1354 614.1072 563.1354 600.2832  L 563.1354 477.3312  Q 563.1354 463.5072 551.0826 463.5072  L 327.1014 463.5072  Q 315.0486 463.5072 315.0486 477.3312  L 315.0486 600.2832  Q 315.0486 614.1072 327.1014 614.1072  z " clip-path="url(#pe0ac3347b8)" style="fill: #e7f3f1; stroke: #0f766e; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_19">
+    <path d="M 618.3774 609.8112  L 802.1826 609.8112  Q 814.2354 609.8112 814.2354 595.9872  L 814.2354 477.3312  Q 814.2354 463.5072 802.1826 463.5072  L 618.3774 463.5072  Q 606.3246 463.5072 606.3246 477.3312  L 606.3246 595.9872  Q 606.3246 609.8112 618.3774 609.8112  z " clip-path="url(#pe0ac3347b8)" style="fill: #e7f3f1; stroke: #0f766e; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_20">
+    <path d="M 869.4774 616.6572  L 972.9306 616.6572  Q 984.9834 616.6572 984.9834 602.8332  L 984.9834 477.3312  Q 984.9834 463.5072 972.9306 463.5072  L 869.4774 463.5072  Q 857.4246 463.5072 857.4246 477.3312  L 857.4246 602.8332  Q 857.4246 616.6572 869.4774 616.6572  z " clip-path="url(#pe0ac3347b8)" style="fill: #eaf2f7; stroke: #245a7a; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_21">
+    <path d="M 618.3774 771.0912  L 852.4026 771.0912  Q 864.4554 771.0912 864.4554 757.2672  L 864.4554 673.1712  Q 864.4554 659.3472 852.4026 659.3472  L 618.3774 659.3472  Q 606.3246 659.3472 606.3246 673.1712  L 606.3246 757.2672  Q 606.3246 771.0912 618.3774 771.0912  z " clip-path="url(#pe0ac3347b8)" style="fill: #eef1f4; stroke: #5b6875; stroke-width: 1.4; stroke-linejoin: miter" />
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #5b6875" transform="translate(62.9442 201.460927)">Assessment</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #5b6875" transform="translate(62.9442 221.635809)">Configuration</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 250.434231)">RobustnessSpec;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 271.605052)">intervals;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 291.138684)">samples_per_axis</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(334.1322 201.761044)">Robustness</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(334.1322 221.635809)">Study::run</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(334.1322 250.434231)">samples intervals;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(334.1322 270.894231)">reruns the pipeline</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(625.4082 201.761044)">Robustness</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(625.4082 221.711981)">Sample</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 250.434231)">ratios, stress range,</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 270.894231)">damage,</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 292.246692)">nominal/corner</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #245a7a" transform="translate(876.5082 201.761044)">Robustness</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #245a7a" transform="translate(876.5082 223.601044)">Result</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(876.5082 251.145052)">bounds,</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(876.5082 271.605052)">containment,</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(876.5082 291.354231)">warnings</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #245a7a" x="625.4082" y="345.761044" transform="rotate(-0 625.4082 345.761044)">AssessmentResult</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="625.4082" y="372.925794" transform="rotate(-0 625.4082 372.925794)">vector&lt;RobustnessResult&gt;</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="62.9442" y="499.315809" transform="rotate(-0 62.9442 499.315809)">MeshStudyData</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 527.655052)">levels, sizes, stresses;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 547.404231)">origin + solver</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(62.9442 566.315442)">provenance</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(334.1322 499.315809)">MeshStudy</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #0f766e" transform="translate(334.1322 521.155809)">Analyzer</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(334.1322 549.954231)">compare levels;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(334.1322 570.414231)">monotonicity;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(334.1322 590.874231)">relative changes</text>
+   </g>
+   <g id="text_15">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f766e" x="625.4082" y="499.315809" transform="rotate(-0 625.4082 499.315809)">GCIAnalysis</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 526.944231)">gated apparent order</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 548.115052)">and GCI;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 567.864231)">reason and warnings</text>
+   </g>
+   <g id="text_17">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #245a7a" transform="translate(876.5082 501.281044)">Mesh</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #245a7a" transform="translate(876.5082 521.155809)">Study</text>
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; fill: #245a7a" transform="translate(876.5082 544.961044)">Result</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(876.5082 572.964231)">comparisons,</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(876.5082 593.998216)">GCI, notes</text>
+   </g>
+   <g id="text_19">
+    <text style="font-weight: 700; font-size: 19.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="625.4082" y="695.231981" transform="rotate(-0 625.4082 695.231981)">Report input</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 722.784231)">optional MeshStudyResult;</text>
+    <text style="font-size: 15.5px; font-family: 'DejaVu Sans'; fill: #111827" transform="translate(625.4082 743.244231)">attached by ProjectModel</text>
+   </g>
+   <g id="patch_22">
+    <path d="M 860.94 220.4352  L 851.3982 231.3792  L 860.94 242.3232  L 870.4818 231.3792  z " clip-path="url(#pe0ac3347b8)" style="fill: #5b6875; stroke: #5b6875; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_23">
+    <path d="M 860.94 301.0752  L 851.3982 312.0192  L 860.94 322.9632  L 870.4818 312.0192  z " clip-path="url(#pe0ac3347b8)" style="fill: #5b6875; stroke: #5b6875; stroke-linejoin: miter" />
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 15.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #245a7a" x="30.8034" y="157.332778" transform="rotate(-0 30.8034 157.332778)">Reference-distance robustness</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 15.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #9a6700" x="30.8034" y="456.852778" transform="rotate(-0 30.8034 456.852778)">Mesh-study sensitivity (separate analysis)</text>
+   </g>
+   <g id="text_23">
+    <g id="patch_24">
+     <path d="M 276.627203 224.2572  L 310.280797 224.2572  Q 312.890797 224.2572 312.890797 221.6472  L 312.890797 204.2472  Q 312.890797 201.6372 310.280797 201.6372  L 276.627203 201.6372  Q 274.017203 201.6372 274.017203 204.2472  L 274.017203 221.6472  Q 274.017203 224.2572 276.627203 224.2572  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="293.454" y="215.499427" transform="rotate(-0 293.454 215.499427)">spec</text>
+   </g>
+   <g id="text_24">
+    <g id="patch_25">
+     <path d="M 571.883906 224.2572  L 597.576094 224.2572  Q 600.186094 224.2572 600.186094 221.6472  L 600.186094 204.2472  Q 600.186094 201.6372 597.576094 201.6372  L 571.883906 201.6372  Q 569.273906 201.6372 569.273906 204.2472  L 569.273906 221.6472  Q 569.273906 224.2572 571.883906 224.2572  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="584.73" y="218.224973" transform="rotate(-0 584.73 218.224973)">0..*</text>
+   </g>
+   <g id="text_25">
+    <g id="patch_26">
+     <path d="M 822.983906 224.2572  L 848.676094 224.2572  Q 851.286094 224.2572 851.286094 221.6472  L 851.286094 204.2472  Q 851.286094 201.6372 848.676094 201.6372  L 822.983906 201.6372  Q 820.373906 201.6372 820.373906 204.2472  L 820.373906 221.6472  Q 820.373906 224.2572 822.983906 224.2572  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="835.83" y="218.224973" transform="rotate(-0 835.83 218.224973)">0..*</text>
+   </g>
+   <g id="text_26">
+    <g id="patch_27">
+     <path d="M 863.124064 336.684492  L 947.817658 336.684492  Q 950.427658 336.684492 950.427658 334.074492  L 950.427658 316.674492  Q 950.427658 314.064492 947.817658 314.064492  L 863.124064 314.064492  Q 860.514064 314.064492 860.514064 316.674492  L 860.514064 334.074492  Q 860.514064 336.684492 863.124064 336.684492  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="905.470861" y="329.375585" transform="rotate(-0 905.470861 329.375585)">per method</text>
+   </g>
+   <g id="text_27">
+    <g id="patch_28">
+     <path d="M 274.805641 529.5372  L 312.102359 529.5372  Q 314.712359 529.5372 314.712359 526.9272  L 314.712359 509.5272  Q 314.712359 506.9172 312.102359 506.9172  L 274.805641 506.9172  Q 272.195641 506.9172 272.195641 509.5272  L 272.195641 526.9272  Q 272.195641 529.5372 274.805641 529.5372  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="293.454" y="522.228294" transform="rotate(-0 293.454 522.228294)">input</text>
+   </g>
+   <g id="text_28">
+    <g id="patch_29">
+     <path d="M 548.968242 462.7212  L 620.491758 462.7212  Q 623.101758 462.7212 623.101758 460.1112  L 623.101758 442.7112  Q 623.101758 440.1012 620.491758 440.1012  L 548.968242 440.1012  Q 546.358242 440.1012 546.358242 442.7112  L 546.358242 460.1112  Q 546.358242 462.7212 548.968242 462.7212  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="584.73" y="454.994286" transform="rotate(-0 584.73 454.994286)">computes</text>
+   </g>
+   <g id="text_29">
+    <g id="patch_30">
+     <path d="M 800.070508 462.7212  L 871.589492 462.7212  Q 874.199492 462.7212 874.199492 460.1112  L 874.199492 442.7112  Q 874.199492 440.1012 871.589492 440.1012  L 800.070508 440.1012  Q 797.460508 440.1012 797.460508 442.7112  L 797.460508 460.1112  Q 797.460508 462.7212 800.070508 462.7212  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="835.83" y="456.816981" transform="rotate(-0 835.83 456.816981)">combined</text>
+   </g>
+   <g id="text_30">
+    <g id="patch_31">
+     <path d="M 881.777109 672.3522  L 940.542891 672.3522  Q 943.152891 672.3522 943.152891 669.7422  L 943.152891 652.3422  Q 943.152891 649.7322 940.542891 649.7322  L 881.777109 649.7322  Q 879.167109 649.7322 879.167109 652.3422  L 879.167109 669.7422  Q 879.167109 672.3522 881.777109 672.3522  z " style="fill: #f5f7f9; opacity: 0.97" />
+    </g>
+    <text style="font-size: 14.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="911.16" y="665.043294" transform="rotate(-0 911.16 665.043294)">optional</text>
+   </g>
+  </g>
+  <g id="text_31">
+   <text style="font-weight: 700; font-size: 28px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="7.2" y="30.916875" transform="rotate(-0 7.2 30.916875)">Reference-distance robustness and mesh-study sensitivity</text>
+  </g>
+  <g id="text_32">
+   <text style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="65.5267" transform="rotate(-0 7.2 65.5267)"><tspan x="7.2" y="65.5267" style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">Two implemented and separate sensitivity mechanisms | Deterministic sweeps are not probabilistic</tspan><tspan x="7.2" y="85.5267" style="font-size: 16px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">uncertainty</tspan></text>
+  </g>
+  <g id="text_33">
+   <text style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #5b6875" transform="translate(7.2 876.497006)"><tspan x="0.0" y="0.0" style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #5b6875">Evidence: include/hsa/robustness.hpp, mesh_study.hpp, src/domain/robustness.cpp, mesh_study.cpp. Robustness results are stored per</tspan><tspan x="0.0" y="16.25" style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #5b6875">method; the mesh</tspan></text>
+   <text style="font-size: 13px; font-family: 'DejaVu Sans'; fill: #5b6875" transform="translate(7.2 892.927787)">study is attached to the report by ProjectModel.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe0ac3347b8">
+   <rect x="7.2" y="87.3792" width="1004.4" height="737.28" />
+  </clipPath>
+ </defs>
+</svg>

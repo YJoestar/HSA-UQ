@@ -87,7 +87,9 @@ This contribution is primarily software and methodological reproducibility, not 
 
 ### System boundary and data flow
 
-![HSA-UQ system context](docs/assets/architecture/system-context.svg)
+![HSA-UQ system context](docs/assets/architecture/01-system-context.svg)
+
+*Figure 1. System context. HSA-UQ is a desktop/CLI assessment framework; Gmsh and CalculiX are external tools. The diagram is source-grounded, not a runtime trace.*
 
 The system context separates executable targets from external tools and local
 engineering files:
@@ -101,8 +103,18 @@ engineering files:
 | Local files | Configuration, stress histories, solver decks/results, and reports |
 
 `hsa_core` is one build target, not a collection of separate runtime services.
-See the [architecture atlas](docs/architecture/INVENTORY.md) for source-linked
-context, process, data-lineage, and class diagrams.
+
+![HSA-UQ application and process boundaries](docs/assets/architecture/02-application-containers.svg)
+
+*Figure 2. Build targets and runtime processes. Only the refined FEA path crosses into external Gmsh/CalculiX processes; the standard assessment stays in-process.*
+
+See the [architecture catalog](docs/architecture/README.md) for source-linked
+context, process, data-lineage, and class diagrams. The companion
+[overview](docs/architecture/OVERVIEW.md),
+[subsystems](docs/architecture/SUBSYSTEMS.md),
+[object model](docs/architecture/OBJECT_MODEL.md), and
+[runtime flows](docs/architecture/RUNTIME_FLOWS.md) explain the evidence behind
+each view.
 
 ## UI screenshots
 
@@ -150,7 +162,9 @@ HSA-UQ makes these choices explicit, validates inputs, applies a documented calc
 
 ## Analysis workflow
 
-![HSA-UQ FE-to-fatigue and numerical assessment workflow](docs/assets/diagrams/analysis-workflow.svg)
+![HSA-UQ stress-history processing](docs/assets/architecture/05-stress-processing.svg)
+
+*Figure 3. Stress-history processing inside `runPipeline()`: sample the configured reference positions, apply the exact weighted extrapolation, then apply the thickness factor. Each stage returns `Result<T, Error>`.*
 
 The engineering workflow is deliberately bounded:
 
@@ -161,6 +175,10 @@ The engineering workflow is deliberately bounded:
 5. HSA-UQ applies rainflow counting and S-N evaluation.
 6. Thickness correction and Miner damage are calculated.
 7. Sensitivity, robustness, audit and report outputs are generated.
+
+![HSA-UQ fatigue chain](docs/assets/architecture/06-fatigue-engine.svg)
+
+*Figure 4. Fatigue chain from a corrected hot-spot history to cycle bins, S-N lives, and per-bin Miner damage. Full cycles carry weight 1.0 and residual half cycles 0.5 in the documented `thesis_four_point` convention.*
 
 ## Technical methodology
 
@@ -186,7 +204,9 @@ Reference-distance robustness results are deterministic sensitivity bounds, not 
 
 ## Software architecture
 
-![HSA-UQ application and process boundaries](docs/assets/architecture/application-containers.svg)
+![HSA-UQ compile-time dependency layers](docs/assets/architecture/03-dependency-layers.svg)
+
+*Figure 5. Compile-time organization inside the single `hsa_core` target. The domain area has no Qt dependency; desktop and CLI link the same library.*
 
 The CMake target `hsa_core` is Qt-independent and links into both applications.
 Its source areas are:
@@ -202,9 +222,15 @@ The standard GUI assessment calls `AssessmentService` in-process and
 synchronously. The separate refined FEA workflow runs in a monitored
 `QProcess`, so meshing and solving do not block the GUI event loop. Its viewer
 renders the CalculiX input mesh as a rotatable wireframe; it does not display
-stress contours. See [Architecture](docs/ARCHITECTURE.md),
+stress contours.
+
+![HSA-UQ runtime paths](docs/assets/architecture/17-runtime-sequences.svg)
+
+*Figure 6. Observed runtime paths. CLI and desktop assessments share the C++ core; the refined FEA path alone is asynchronous and crosses external process boundaries.*
+
+See [Architecture](docs/ARCHITECTURE.md),
 [Developer Guide](docs/DEVELOPER_GUIDE.md), and the
-[architecture atlas](docs/architecture/INVENTORY.md).
+[architecture catalog](docs/architecture/README.md).
 
 ## Technology stack
 
@@ -305,6 +331,10 @@ The project distinguishes:
 
 Gmsh and CalculiX integration exists as external-tool orchestration and result processing. It is not a general-purpose FEM implementation inside HSA-UQ.
 
+![HSA-UQ refined FEA integration](docs/assets/architecture/12-fea-integration-architecture.svg)
+
+*Figure 7. Refined FEA-to-fatigue integration. `FEAPage` starts Python through `QProcess`; Python drives Gmsh/CalculiX, generates the fatigue CSV/config, and invokes the CLI. The generated 570-sample history is a synthetic proportional scaling, not measured loading.*
+
 Current evidence:
 
 - Gmsh 4.15.2 and CalculiX `ccx_i8` 2.23 were used for the documented refined cases.
@@ -316,11 +346,49 @@ Current evidence:
 
 See [Refined FEA Workflow](docs/FEA_REFINED_WORKFLOW.md), [Known Limitations](docs/KNOWN_LIMITATIONS.md), and [Project Status](PROJECT_STATUS.md).
 
+## Data lifecycle
+
+![HSA-UQ data lifecycle](docs/assets/architecture/20-data-lifecycle.svg)
+
+*Figure 8. The file-based and refined-FEA routes converge on the same C++ `AssessmentService` and produce serialized results, audit records, and reports. Arrows are data handoffs, not timing.*
+
+## Scientific results and limitations
+
+The scientific figures are generated by
+[`generate_scientific_suite.py`](docs/visualization/source/generate_scientific_suite.py)
+from versioned inputs and the built CLI. Each figure labels its source and
+whether the evidence is synthetic, solver-derived, or recorded software
+performance. They are not experimental fatigue validation.
+
+| Synthetic reference histories | Extrapolated hot-spot histories |
+|---|---|
+| ![Sampled reference-point histories](docs/assets/scientific/01-hotspot-reference-distances.svg) | ![Linear and quadratic extrapolated histories](docs/assets/scientific/02-extrapolated-histories.svg) |
+| **Figure 9.** Four sampled reference-point histories from the bundled 601-sample synthetic CSV. | **Figure 10.** Linear and quadratic hot-spot histories computed with the implemented exact weights, plus their difference. Thickness correction is not applied in this view. |
+
+| Rainflow cycle bins | Non-zero Miner contributions |
+|---|---|
+| ![Rainflow cycle bins for both methods](docs/assets/scientific/03-rainflow-bins.svg) | ![Per-bin Miner damage contributions](docs/assets/scientific/04-miner-contributions.svg) |
+| **Figure 11.** CLI-derived cycle bins for the linear and quadratic demonstration assessments using `thesis_four_point`. | **Figure 12.** Per-bin Palmgren–Miner contributions. Ranges below the configured cut-off add no damage; `D >= 1` is a design criticality index, not a physical failure threshold. |
+
+| Reference-distance sensitivity | Recorded before/after performance |
+|---|---|
+| ![Deterministic reference-distance sensitivity](docs/assets/scientific/05-reference-distance-sensitivity.svg) | ![Measured before/after performance](docs/assets/scientific/10-performance-comparison.svg) |
+| **Figure 13.** Deterministic reference-distance sweeps for both methods; diamonds mark nominal settings. These are not probabilities or rigorous uncertainty bounds. | **Figure 14.** Recorded wall-clock time and throughput before/after the documented pipeline optimizations. Single software benchmark runs on the recorded machine, not FEA or fatigue evidence. |
+
+The [scientific plot catalog](docs/visualization/SCIENTIFIC_PLOTS.md) also
+documents the configured S-N curve, the two refined-FEA cases, and the
+linear/quadratic method comparison. A mesh-sensitivity figure (`09`) is
+intentionally absent because the repository contains two geometry variants, not
+a verified mesh-refinement sequence.
+
 ## Documentation
 
 | Document | Purpose |
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | Layering and dependency structure |
+| [Architecture catalog](docs/architecture/README.md) | Numbered source-grounded diagrams 01–20 |
+| [Scientific plot catalog](docs/visualization/SCIENTIFIC_PLOTS.md) | Numbered evidence-labelled figures and regeneration |
+| [Data provenance](docs/visualization/DATA_PROVENANCE.md) | Inputs, hashes, assumptions, and limitations |
 | [Mathematical Model](docs/MATHEMATICAL_MODEL.md) | Implemented equations |
 | [User Guide](docs/USER_GUIDE.md) | GUI and CLI usage |
 | [Developer Guide](docs/DEVELOPER_GUIDE.md) | Build and development |

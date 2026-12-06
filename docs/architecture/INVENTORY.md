@@ -1,6 +1,11 @@
 # Architecture Diagram Inventory
 
-The atlas is generated from
+This is the supplemental named-atlas inventory. The portfolio-facing numbered
+catalog `01`–`20`, with companion architecture notes, is
+[`README.md`](README.md). Both sets are generated from source evidence; the
+numbered family is the recommended entry point.
+
+This named atlas is generated from
 [`source/generate_architecture_atlas.py`](source/generate_architecture_atlas.py).
 Each entry links the committed SVG to the primary source evidence used to draw
 it. Diagrams describe current software structure and observed workflow paths;

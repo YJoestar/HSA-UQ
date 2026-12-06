@@ -8,12 +8,16 @@ application link that library; these source areas are not separate runtime
 services. Gmsh and CalculiX are external programs used by the Python FEA
 workflow.
 
-![HSA-UQ application and process boundaries](assets/architecture/application-containers.svg)
+![HSA-UQ application and process boundaries](assets/architecture/02-application-containers.svg)
 
-The [source-linked architecture atlas](architecture/INVENTORY.md) contains
-context, process, data-lineage, class, reporting, and test diagrams. Its
+The [source-linked architecture atlas](architecture/README.md) contains the
+numbered `01`–`20` catalog plus companion notes on the overview, subsystems,
+object model, and runtime flows. The older named atlas remains available as
+supplemental material in the [inventory](architecture/INVENTORY.md); its
 [conventions](architecture/DIAGRAM_CONVENTIONS.md) distinguish build-time
 dependencies, synchronous calls, and runtime process/data handoffs.
+
+![Compile-time dependency layers](assets/architecture/03-dependency-layers.svg)
 
 ## Build targets
 
@@ -30,6 +34,8 @@ one library.
 
 ## Assessment paths
 
+![Runtime paths](assets/architecture/17-runtime-sequences.svg)
+
 ### CLI
 
 `hsa-uq-cli run` loads and validates the configuration and CSV, runs
@@ -44,7 +50,7 @@ process monitor does not change this behavior.
 
 ### Refined FEA-to-fatigue workflow
 
-![Refined FEA-to-fatigue process sequence](assets/architecture/fea-process-sequence.svg)
+![Refined FEA-to-fatigue integration](assets/architecture/12-fea-integration-architecture.svg)
 
 From the FEA page, the desktop starts Python with `QProcess`, `-u`, and
 `PYTHONUNBUFFERED=1`. Separate stdout and stderr handlers append process output
@@ -82,4 +88,4 @@ display stress contours.
 
 See [Refined FEA Workflow](FEA_REFINED_WORKFLOW.md),
 [Known Limitations](KNOWN_LIMITATIONS.md), and the
-[architecture diagram inventory](architecture/INVENTORY.md) for details.
+[architecture diagram catalog](architecture/README.md) for details.
