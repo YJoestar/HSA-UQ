@@ -40,6 +40,7 @@
 #include <QPixmap>
 #include <QPoint>
 #include <QPushButton>
+#include <QPropertyAnimation>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QScreen>
@@ -52,6 +53,7 @@
 #include <QThread>
 #include <QUrl>
 #include <QVBoxLayout>
+#include <QSettings>
 
 #include <algorithm>
 #include <array>
@@ -353,6 +355,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     updateThemeChrome();
     rebuildNavIcons();
     navigateTo(static_cast<int>(PageIndex::Overview));
+
+    QSettings settings;
+    reducedMotion_ = settings.value(QStringLiteral("ui/reducedMotion"), false).toBool();
+
+    sidebarAnimation_ = new QPropertyAnimation(sidebar_, QByteArray("fixedWidth"), this);
+    sidebarAnimation_->setEasingCurve(QEasingCurve::OutCubic);
+    sidebarAnimation_->setDuration(reducedMotion_ ? 0 : 200);
+
     statusBar()->showMessage(
         QStringLiteral("HSA-UQ %1 ready. Load the synthetic demonstration or open a project.")
             .arg(QString::fromLatin1(kApplicationVersion)));
@@ -432,6 +442,9 @@ void MainWindow::createPages() {
     addPage(settings, QStringLiteral("Settings / About"));
     addPage(fea, QStringLiteral("FEA Integration"));
     addPage(demo, QStringLiteral("Classroom Demo"));
+
+    connect(settings, &SettingsPage::reducedMotionChanged, this,
+            &MainWindow::setReducedMotion);
 
     for (auto* page : pages_) {
         connect(page, &PageWidget::navigateRequested, this,
@@ -581,14 +594,42 @@ void MainWindow::toggleSidebar() {
     applySidebarCollapsed();
 }
 
+void MainWindow::setReducedMotion(bool enabled) {
+    reducedMotion_ = enabled;
+    QSettings settings;
+    settings.setValue(QStringLiteral("ui/reducedMotion"), enabled);
+    if (sidebarAnimation_ != nullptr) {
+        sidebarAnimation_->setDuration(enabled ? 0 : 200);
+    }
+}
+
 void MainWindow::applySidebarCollapsed() {
     if (sidebar_ == nullptr) return;
-    sidebar_->setFixedWidth(sidebarCollapsed_ ? metrics().sidebarCollapsedWidth
-                                              : metrics().sidebarWidth);
-    sidebar_->setProperty("collapsed", sidebarCollapsed_);
-    sidebar_->style()->unpolish(sidebar_);
-    sidebar_->style()->polish(sidebar_);
-    sidebar_->update();
+
+    const int targetWidth = sidebarCollapsed_ ? metrics().sidebarCollapsedWidth
+                                              : metrics().sidebarWidth;
+
+    if (sidebarAnimation_ != nullptr && sidebarAnimation_->state() == QAbstractAnimation::Running) {
+        sidebarAnimation_->stop();
+    }
+
+    if (reducedMotion_ || sidebarAnimation_ == nullptr) {
+        sidebar_->setFixedWidth(targetWidth);
+        sidebar_->setProperty("collapsed", sidebarCollapsed_);
+        sidebar_->style()->unpolish(sidebar_);
+        sidebar_->style()->polish(sidebar_);
+        sidebar_->update();
+    } else {
+        sidebarAnimation_->setStartValue(sidebar_->width());
+        sidebarAnimation_->setEndValue(targetWidth);
+        connect(sidebarAnimation_, &QPropertyAnimation::finished, this, [this]() {
+            sidebar_->setProperty("collapsed", sidebarCollapsed_);
+            sidebar_->style()->unpolish(sidebar_);
+            sidebar_->style()->polish(sidebar_);
+            sidebar_->update();
+        }, Qt::UniqueConnection);
+        sidebarAnimation_->start();
+    }
 
     if (brandText_ != nullptr) brandText_->setVisible(!sidebarCollapsed_);
     for (auto* label : navGroupLabels_) label->setVisible(!sidebarCollapsed_);

@@ -2447,6 +2447,58 @@ MeshStudyPage::MeshStudyPage(ProjectModel* model, QWidget* parent)
     results->body()->addWidget(provenance_);
     root->addWidget(results);
 
+    // Documented 12-run welded-specimen mesh-study matrix (thesis Chapter 6)
+    auto* matrixPanel = new SectionPanel(
+        QStringLiteral("Documented welded-specimen study matrix"),
+        QStringLiteral("Thesis Chapter 6: 12-run fractional-factorial mesh study on the "
+                       "fillet-welded plate specimen. Reference configuration only."));
+    matrixPanel->body()->addWidget(makeNote(
+        QStringLiteral("Mesh levels: Coarse = 2 mm, Medium = 1 mm, Refined = 0.5 mm "
+                       "(characteristic element size). Weld leg = 8 mm, plate thickness = 10 mm.")));
+    auto* matrixTable = new QTableWidget;
+    setupTable(matrixTable,
+               {QStringLiteral("Run"), QStringLiteral("Mesh"), QStringLiteral("Weld"),
+                QStringLiteral("Method"), QStringLiteral("Reference")});
+    const QStringList matrixRows = {
+        QStringLiteral("1"), QStringLiteral("Coarse"), QStringLiteral("With fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("2"), QStringLiteral("Coarse"), QStringLiteral("Without fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("3"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("4"), QStringLiteral("Medium"), QStringLiteral("Without fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("5"), QStringLiteral("Refined"), QStringLiteral("With fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("6"), QStringLiteral("Refined"), QStringLiteral("Without fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Nominal"),
+        QStringLiteral("7"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Quadratic"), QStringLiteral("Nominal"),
+        QStringLiteral("8"), QStringLiteral("Medium"), QStringLiteral("Without fillet"),
+        QStringLiteral("Quadratic"), QStringLiteral("Nominal"),
+        QStringLiteral("9"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Lower"),
+        QStringLiteral("10"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Linear"), QStringLiteral("Upper"),
+        QStringLiteral("11"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Quadratic"), QStringLiteral("Lower"),
+        QStringLiteral("12"), QStringLiteral("Medium"), QStringLiteral("With fillet"),
+        QStringLiteral("Quadratic"), QStringLiteral("Upper"),
+    };
+    for (int r = 0; r < 12; ++r) {
+        matrixTable->insertRow(r);
+        for (int c = 0; c < 5; ++c) {
+            matrixTable->setItem(r, c, new QTableWidgetItem(matrixRows.at(r * 5 + c)));
+        }
+    }
+    matrixTable->horizontalHeader()->setStretchLastSection(true);
+    matrixTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    matrixTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    matrixTable->setMinimumHeight(260);
+    fitTableRows(matrixTable);
+    matrixPanel->body()->addWidget(matrixTable);
+    root->addWidget(matrixPanel);
+
     plot_ = new PlotWidget(this);
     plot_->setEmptyMessage(QStringLiteral("Load or enter mesh levels, then analyze."));
     root->addWidget(plot_, 1);
@@ -2892,7 +2944,10 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
     languageSelector_->addItems({tr("English"), tr("French")});
     appearanceForm->addRow(QStringLiteral("Theme"), themeSelector_);
     appearanceForm->addRow(QStringLiteral("Language"), languageSelector_);
+    reducedMotionToggle_ = new QCheckBox(
+        tr("Reduce motion (disable non-essential animations)"));
     appearance->body()->addLayout(appearanceForm);
+    appearance->body()->addWidget(reducedMotionToggle_);
     root->addWidget(appearance);
 
     auto* paths = new SectionPanel(
@@ -2987,6 +3042,15 @@ SettingsPage::SettingsPage(ProjectModel* model, QWidget* parent)
                 const QSignalBlocker blocker(themeSelector_);
                 themeSelector_->setCurrentIndex(mode == ThemeMode::Dark ? 1 : 0);
             });
+
+    QSettings settings;
+    const bool reduced = settings.value(QStringLiteral("ui/reducedMotion"), false).toBool();
+    if (reducedMotionToggle_ != nullptr) {
+        reducedMotionToggle_->setChecked(reduced);
+        connect(reducedMotionToggle_, &QCheckBox::toggled, this,
+                [this](bool enabled) { emit reducedMotionChanged(enabled); });
+    }
+
     connect(model_, &ProjectModel::projectReset, this, [this] { refresh(); });
 
     refresh();
@@ -3894,6 +3958,14 @@ FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
     controls->addWidget(weldModel_);
     controls->addWidget(runButton_);
     controls->addWidget(viewMeshButton_);
+    auto* loadExampleBtn = new QPushButton(
+        QCoreApplication::translate("MainWindow", "Load Example Welded Specimen"), this);
+    loadExampleBtn->setToolTip(
+        QCoreApplication::translate("MainWindow",
+                                    "Generate and load the parametric welded-plate specimen "
+                                    "geometry into the 3D viewer"));
+    connect(loadExampleBtn, &QPushButton::clicked, this, &FEAPage::loadExampleWeldedSpecimen);
+    controls->addWidget(loadExampleBtn);
     controls->addStretch(1);
     layout->addLayout(controls);
 
@@ -4122,6 +4194,93 @@ void FEAPage::openMeshViewer() {
     MeshViewerDialog dialog(path, this);
     dialog.exec();
     viewMeshButton_->setEnabled(QFileInfo::exists(lastMeshPath_));
+}
+
+void FEAPage::loadExampleWeldedSpecimen() {
+    const QString geoPath = QStringLiteral(
+        "D:/HCU CQ/examples/models/welded-plate-specimen/geometry/welded_plate.geo");
+    if (!QFileInfo::exists(geoPath)) {
+        QMessageBox::warning(
+            this, QCoreApplication::translate("MainWindow", "Example not found"),
+            QCoreApplication::translate("MainWindow",
+                                        "The welded specimen geometry file was not found at %1.")
+                .arg(geoPath));
+        return;
+    }
+
+    // Determine output .inp path based on weld model selection
+    const bool withFillet =
+        weldModel_->itemData(weldModel_->currentIndex()).toString()
+        == QStringLiteral("with_fillet");
+    const QString inpPath = QStringLiteral(
+        "D:/HCU CQ/examples/models/welded-plate-specimen/geometry/"
+        "welded_plate_%1.inp").arg(withFillet ? QStringLiteral("with_fillet")
+                                              : QStringLiteral("without_fillet"));
+
+    // Run Gmsh to generate the mesh (.inp and .msh)
+    const QString gmshExe = QStringLiteral("D:/msys/ucrt64/bin/gmsh.exe");
+    if (!QFileInfo::exists(gmshExe)) {
+        QMessageBox::warning(
+            this, QCoreApplication::translate("MainWindow", "Gmsh not found"),
+            QCoreApplication::translate("MainWindow",
+                                        "Gmsh executable was not found at %1.")
+                .arg(gmshExe));
+        return;
+    }
+
+    if (log_ != nullptr) {
+        QTextCursor cursor = log_->textCursor();
+        cursor.movePosition(QTextCursor::End);
+        cursor.insertBlock();
+        cursor.insertText(
+            QCoreApplication::translate("MainWindow", "Generating welded specimen mesh with Gmsh...\n"));
+        log_->setTextCursor(cursor);
+        log_->ensureCursorVisible();
+    }
+
+    QProcess gmsh;
+    gmsh.setProcessChannelMode(QProcess::SeparateChannels);
+    QStringList args;
+    args << geoPath << "-3" << "-o" << inpPath << "-v" << "0";
+    gmsh.start(gmshExe, args);
+    if (!gmsh.waitForStarted()) {
+        QMessageBox::warning(
+            this, QCoreApplication::translate("MainWindow", "Gmsh failed"),
+            QCoreApplication::translate("MainWindow", "Could not start Gmsh."));
+        return;
+    }
+    if (!gmsh.waitForFinished(60000)) {
+        gmsh.kill();
+        QMessageBox::warning(
+            this, QCoreApplication::translate("MainWindow", "Gmsh timeout"),
+            QCoreApplication::translate("MainWindow",
+                                        "Gmsh mesh generation exceeded the time limit."));
+        return;
+    }
+
+    if (!QFileInfo::exists(inpPath)) {
+        QMessageBox::warning(
+            this, QCoreApplication::translate("MainWindow", "Mesh generation failed"),
+            QCoreApplication::translate("MainWindow",
+                                        "Gmsh did not produce the expected .inp file."));
+        return;
+    }
+
+    if (log_ != nullptr) {
+        QTextCursor cursor = log_->textCursor();
+        cursor.movePosition(QTextCursor::End);
+        cursor.insertText(
+            QCoreApplication::translate("MainWindow",
+                                        "Welded specimen mesh generated: %1\n").arg(inpPath));
+        log_->setTextCursor(cursor);
+        log_->ensureCursorVisible();
+    }
+
+    lastMeshPath_ = inpPath;
+    viewMeshButton_->setEnabled(true);
+
+    MeshViewerDialog dialog(inpPath, this);
+    dialog.exec();
 }
 
 } // namespace hsa::gui

@@ -3,6 +3,7 @@
 #include "gui/theme/ThemeTokens.hpp"
 
 #include <QMainWindow>
+#include <QPropertyAnimation>
 #include <QVector>
 
 class QAction;
@@ -60,6 +61,9 @@ private:
     void updateThemeChrome();
     void applySidebarCollapsed();
 
+    [[nodiscard]] bool reducedMotion() const { return reducedMotion_; }
+    void setReducedMotion(bool enabled);
+
     ProjectModel* model_{nullptr};
     QStackedWidget* stack_{nullptr};
     QWidget* content_{nullptr};
@@ -76,7 +80,9 @@ private:
     QLabel* themeStatus_{nullptr};
     QPushButton* themeButton_{nullptr};
     QAction* themeAction_{nullptr};
+    QPropertyAnimation* sidebarAnimation_{nullptr};
     bool sidebarCollapsed_{false};
+    bool reducedMotion_{false};
 };
 
 } // namespace hsa::gui

@@ -75,6 +75,21 @@ bool isSupportedHex(const FEAElement& elem) {
            (elem.type == 0 && elem.connectivity.size() >= 8);
 }
 
+bool isSupportedElement(const FEAElement& elem) {
+    return elem.connectivity.size() >= 4;
+}
+
+// Element edge definitions for common element types
+// Tetrahedron C3D4: 6 edges
+constexpr int kTetEdges[6][2] = {
+    {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3}
+};
+
+// Triangular face definitions for tetrahedron (4 faces)
+constexpr int kTetFaces[4][3] = {
+    {0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}
+};
+
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -553,6 +568,96 @@ void FeaViewport::buildSurfaceTriangles() {
         }
     }
 
+    // === Tetrahedral element surface rendering ===
+    // Extract boundary faces from C3D4 tets and render as triangles
+    {
+        struct TetFaceKey {
+            int nodes[3];
+            bool operator==(const TetFaceKey& o) const {
+                for (int i = 0; i < 3; ++i)
+                    if (nodes[i] != o.nodes[i]) return false;
+                return true;
+            }
+        };
+        struct TetFaceKeyHash {
+            std::size_t operator()(const TetFaceKey& k) const noexcept {
+                std::size_t h = 0;
+                for (int i = 0; i < 3; ++i)
+                    h ^= std::hash<int>{}(k.nodes[i]) + 0x9e3779b9 + (h << 6) + (h >> 2);
+                return h;
+            }
+        };
+
+        std::unordered_map<TetFaceKey, int, TetFaceKeyHash> tetFaceCount;
+        for (const auto& [elemId, elem] : resultData_.elements) {
+            if (!isSupportedElement(elem)) continue;
+            const auto& conn = elem.connectivity;
+            if (conn.size() < 4 || (elem.type == 4 && conn.size() >= 20)) continue;
+            if (conn.size() >= 8) continue; // hex, not tet
+
+            // C3D4 tetrahedron: 4 triangular faces
+            for (int f = 0; f < 4; ++f) {
+                TetFaceKey key;
+                for (int c = 0; c < 3; ++c)
+                    key.nodes[c] = conn[kTetFaces[f][c]];
+                // Sort for canonical key
+                for (int i = 0; i < 2; ++i)
+                    for (int j = i + 1; j < 3; ++j)
+                        if (key.nodes[i] > key.nodes[j]) std::swap(key.nodes[i], key.nodes[j]);
+                tetFaceCount[key]++;
+            }
+        }
+
+        bool deformed = (mode_ == Mode::Deformed);
+        for (const auto& [elemId, elem] : resultData_.elements) {
+            if (!isSupportedElement(elem)) continue;
+            const auto& conn = elem.connectivity;
+            if (conn.size() < 4 || (elem.type == 4 && conn.size() >= 20)) continue;
+            if (conn.size() >= 8) continue; // hex, not tet
+
+            for (int f = 0; f < 4; ++f) {
+                TetFaceKey key;
+                for (int c = 0; c < 3; ++c)
+                    key.nodes[c] = conn[kTetFaces[f][c]];
+                for (int i = 0; i < 2; ++i)
+                    for (int j = i + 1; j < 3; ++j)
+                        if (key.nodes[i] > key.nodes[j]) std::swap(key.nodes[i], key.nodes[j]);
+
+                if (tetFaceCount[key] != 1) continue;
+
+                int cornerIds[3];
+                QVector3D cornerPos[3];
+                bool allFound = true;
+                for (int c = 0; c < 3; ++c) {
+                    cornerIds[c] = conn[kTetFaces[f][c]];
+                    auto nit = resultData_.nodes.find(cornerIds[c]);
+                    if (nit == resultData_.nodes.end()) { allFound = false; break; }
+                    cornerPos[c] = QVector3D(nit->second.x, nit->second.y, nit->second.z);
+                }
+                if (!allFound) continue;
+
+                QVector3D defPos[3];
+                for (int c = 0; c < 3; ++c) {
+                    defPos[c] = cornerPos[c];
+                    if (deformed) {
+                        auto dit = resultData_.displacements.find(cornerIds[c]);
+                        if (dit != resultData_.displacements.end()) {
+                            defPos[c].setX(defPos[c].x() + dit->second.ux * deformationScale_);
+                            defPos[c].setY(defPos[c].y() + dit->second.uy * deformationScale_);
+                            defPos[c].setZ(defPos[c].z() + dit->second.uz * deformationScale_);
+                        }
+                    }
+                }
+
+                // One triangle per tet face
+                for (int cv = 0; cv < 3; ++cv) {
+                    int vidx = addVertex(cornerIds[cv], defPos[cv]);
+                    indices_.push_back(static_cast<unsigned int>(vidx));
+                }
+            }
+        }
+    }
+
     // Compute normals
     std::vector<QVector3D> normals(vertices_.size(), QVector3D(0, 0, 0));
     for (size_t i = 0; i + 2 < indices_.size(); i += 3) {
@@ -576,13 +681,33 @@ void FeaViewport::buildElementEdges() {
 
     std::set<std::pair<int, int>> uniqueEdges;
     for (const auto& [elemId, elem] : resultData_.elements) {
-        if (!isSupportedHex(elem)) continue;
+        if (!isSupportedElement(elem)) continue;
         const auto& conn = elem.connectivity;
-        for (int e = 0; e < 12; ++e) {
-            int a = conn[kHexEdges[e][0]];
-            int b = conn[kHexEdges[e][1]];
-            if (a > b) std::swap(a, b);
-            uniqueEdges.insert({a, b});
+
+        if (elem.type == 4 && conn.size() >= 20) {
+            // C3D20R: quadratic hexahedron - 12 edges on the corner nodes
+            for (int e = 0; e < 12; ++e) {
+                int a = conn[kHexEdges[e][0]];
+                int b = conn[kHexEdges[e][1]];
+                if (a > b) std::swap(a, b);
+                uniqueEdges.insert({a, b});
+            }
+        } else if (conn.size() >= 8) {
+            // C3D8: linear hexahedron - 12 edges
+            for (int e = 0; e < 12; ++e) {
+                int a = conn[kHexEdges[e][0]];
+                int b = conn[kHexEdges[e][1]];
+                if (a > b) std::swap(a, b);
+                uniqueEdges.insert({a, b});
+            }
+        } else if (conn.size() >= 4) {
+            // C3D4: linear tetrahedron - 6 edges
+            for (int e = 0; e < 6; ++e) {
+                int a = conn[kTetEdges[e][0]];
+                int b = conn[kTetEdges[e][1]];
+                if (a > b) std::swap(a, b);
+                uniqueEdges.insert({a, b});
+            }
         }
     }
 

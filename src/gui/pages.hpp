@@ -282,6 +282,9 @@ public:
     explicit SettingsPage(ProjectModel* model, QWidget* parent = nullptr);
     void refresh() override;
 
+signals:
+    void reducedMotionChanged(bool enabled);
+
 private:
     void browseReportDirectory();
     void saveReportDirectory();
@@ -291,6 +294,7 @@ private:
     QLabel* plotlyStatus_{nullptr};
     QComboBox* themeSelector_{nullptr};
     QComboBox* languageSelector_{nullptr};
+    QCheckBox* reducedMotionToggle_{nullptr};
 };
 
 class DemoResultsPage final : public PageWidget {
@@ -334,6 +338,7 @@ private:
     void updateSolverStatus();
     void runRefinedWorkflow();
     void openMeshViewer();
+    void loadExampleWeldedSpecimen();
 
     QLabel* solverStatus_{nullptr};
     QLabel* solverVersion_{nullptr};
