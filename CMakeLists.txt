@@ -93,6 +93,7 @@ if(HSA_UQ_BUILD_GUI)
         src/gui/main.cpp
         src/gui/main_window.cpp
         src/gui/pages.cpp
+        src/gui/mesh_viewer.cpp
         src/gui/widgets.cpp
         src/gui/project_model.cpp
         src/gui/plot_widget.cpp
@@ -154,6 +155,8 @@ if(HSA_UQ_BUILD_GUI)
     endif()
     target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg)
     target_include_directories(hsa-uq-desktop PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
+    target_compile_definitions(hsa-uq-desktop PRIVATE
+        HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
     if(WIN32)
         target_compile_definitions(hsa-uq-desktop PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
     endif()

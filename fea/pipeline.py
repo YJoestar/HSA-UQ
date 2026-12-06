@@ -13,6 +13,7 @@ import subprocess
 import os
 import sys
 import hashlib
+from datetime import datetime, timezone
 
 GMSH_EXE = r"D:\msys\ucrt64\bin\gmsh.exe"
 CCX_EXE = r"D:\msys\ucrt64\bin\ccx_i8.exe"
@@ -378,8 +379,9 @@ def main(argv=None):
     weld_tag = "fillet" if with_fillet else "nofillet"
 
     repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     default_workdir = os.path.join(
-        repo_root, "fea", "experiments", f"run_{mesh_size}_{weld_tag}"
+        repo_root, "fea", "experiments", f"run_{mesh_size}_{weld_tag}_{run_id}"
     )
     workdir = os.path.abspath(args.out) if args.out else default_workdir
     os.makedirs(workdir, exist_ok=True)

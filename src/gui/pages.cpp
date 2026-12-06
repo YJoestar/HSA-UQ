@@ -1,5 +1,6 @@
 #include "gui/pages.hpp"
 
+#include "gui/mesh_viewer.hpp"
 #include "gui/plot_widget.hpp"
 #include "gui/theme.hpp"
 #include "gui/theme/ThemeManager.hpp"
@@ -29,6 +30,8 @@
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPlainTextEdit>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QSizePolicy>
@@ -40,6 +43,7 @@
 #include <QTabWidget>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QTextCursor>
 #include <QTime>
 #include <QUrl>
 #include <QVBoxLayout>
@@ -49,10 +53,53 @@
 #include <cmath>
 #include <limits>
 
+#ifndef HSA_UQ_SOURCE_DIR
+#define HSA_UQ_SOURCE_DIR "."
+#endif
+
 namespace hsa::gui {
 namespace {
 
 constexpr double kRatios[4] = {0.4, 0.9, 1.0, 1.4};
+
+QString sourceRoot() {
+    return QString::fromUtf8(HSA_UQ_SOURCE_DIR);
+}
+
+QString firstExistingFile(const QStringList& candidates) {
+    for (const QString& candidate : candidates) {
+        const QFileInfo info(candidate);
+        if (info.isFile()) return info.absoluteFilePath();
+    }
+    return {};
+}
+
+QString pythonExecutable() {
+    const QString root = sourceRoot();
+    const QString configured = firstExistingFile(
+        {QDir(root).filePath(QStringLiteral(".venv-py311/Scripts/python.exe")),
+         QDir(root).filePath(QStringLiteral(".venv/Scripts/python.exe")),
+         QDir(root).filePath(QStringLiteral("CQ/.venv/Scripts/python.exe"))});
+    if (!configured.isEmpty()) return configured;
+    QString path = QStandardPaths::findExecutable(QStringLiteral("python"));
+    if (path.isEmpty()) path = QStandardPaths::findExecutable(QStringLiteral("python3"));
+    return path;
+}
+
+QString assessmentCliExecutable() {
+    const QString root = sourceRoot();
+    QString path = firstExistingFile(
+        {QDir(root).filePath(QStringLiteral("build/release/bin/hsa-uq-cli.exe")),
+         QDir(root).filePath(QStringLiteral("build/debug/bin/hsa-uq-cli.exe")),
+         QDir(QCoreApplication::applicationDirPath())
+             .filePath(QStringLiteral("hsa-uq-cli.exe"))});
+    if (!path.isEmpty()) return path;
+    return QStandardPaths::findExecutable(QStringLiteral("hsa-uq-cli"));
+}
+
+QString feaPipelinePath() {
+    return QDir(sourceRoot()).filePath(QStringLiteral("fea/pipeline.py"));
+}
 
 QString methodName(const std::string& id) {
     if (id == "linear_iiw") return QStringLiteral("IIW linear");
@@ -3688,8 +3735,8 @@ FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
 
     auto* subtitle = new QLabel(
         QCoreApplication::translate("MainWindow",
-                                    "CalculiX solver orchestration and twelve-run "
-                                    "sensitivity study."),
+                                    "Locally refined CalculiX analysis, live solver output, "
+                                    "and fatigue assessment."),
         this);
     subtitle->setObjectName(QStringLiteral("pageSubtitle"));
     layout->addWidget(subtitle);
@@ -3708,6 +3755,9 @@ FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
     auto* mesherLabel = new QLabel(
         QCoreApplication::translate("MainWindow", "Gmsh mesher:"), this);
     mesherStatus_ = new QLabel(this);
+    auto* runtimeLabel = new QLabel(
+        QCoreApplication::translate("MainWindow", "Workflow runtime:"), this);
+    workflowRuntime_ = new QLabel(this);
 
     statusLayout->addWidget(solverLabel, 0, 0);
     statusLayout->addWidget(solverStatus_, 0, 1);
@@ -3718,44 +3768,124 @@ FEAPage::FEAPage(ProjectModel* model, QWidget* parent)
     statusLayout->addWidget(solverVersion_, 1, 1);
     statusLayout->addWidget(mesherLabel, 2, 0);
     statusLayout->addWidget(mesherStatus_, 2, 1);
+    statusLayout->addWidget(runtimeLabel, 3, 0);
+    statusLayout->addWidget(workflowRuntime_, 3, 1);
     layout->addWidget(statusGroup);
 
-    // Run controls
     auto* controls = new QHBoxLayout;
+    weldModel_ = new QComboBox(this);
+    weldModel_->addItem(
+        QCoreApplication::translate("MainWindow", "With weld fillet"),
+        QStringLiteral("with_fillet"));
+    weldModel_->addItem(
+        QCoreApplication::translate("MainWindow", "Without weld fillet"),
+        QStringLiteral("without_fillet"));
     runButton_ = new QPushButton(
-        QCoreApplication::translate("MainWindow", "Run Twelve-Run Experiment"),
+        QCoreApplication::translate("MainWindow", "Run Refined FEA + Fatigue"),
         this);
     runButton_->setProperty("primary", true);
-    connect(runButton_, &QPushButton::clicked, this, &FEAPage::runTwelveRun);
+    viewMeshButton_ = new QPushButton(
+        QCoreApplication::translate("MainWindow", "View 3D mesh..."), this);
+    viewMeshButton_->setEnabled(false);
+    connect(runButton_, &QPushButton::clicked, this, &FEAPage::runRefinedWorkflow);
+    connect(viewMeshButton_, &QPushButton::clicked, this, &FEAPage::openMeshViewer);
+    controls->addWidget(new QLabel(
+        QCoreApplication::translate("MainWindow", "Weld model:"), this));
+    controls->addWidget(weldModel_);
     controls->addWidget(runButton_);
+    controls->addWidget(viewMeshButton_);
     controls->addStretch(1);
     layout->addLayout(controls);
 
-    // Run summary
     runSummary_ = new QLabel(this);
     runSummary_->setObjectName(QStringLiteral("sectionTitle"));
     layout->addWidget(runSummary_);
 
-    // Runs table
-    runsTable_ = new QTableWidget(0, 6, this);
-    QStringList headers;
-    headers << QCoreApplication::translate("MainWindow", "Run")
-            << QCoreApplication::translate("MainWindow", "Mesh")
-            << QCoreApplication::translate("MainWindow", "Weld")
-            << QCoreApplication::translate("MainWindow", "Method")
-            << QCoreApplication::translate("MainWindow", "Distance")
-            << QCoreApplication::translate("MainWindow", "Status");
-    runsTable_->setHorizontalHeaderLabels(headers);
-    runsTable_->horizontalHeader()->setStretchLastSection(true);
-    runsTable_->setAlternatingRowColors(true);
-    runsTable_->setSelectionBehavior(QAbstractItemView::SelectRows);
-    layout->addWidget(runsTable_, 1);
+    workflowProgress_ = new QProgressBar(this);
+    workflowProgress_->setRange(0, 1);
+    workflowProgress_->setValue(0);
+    workflowProgress_->setFormat(QCoreApplication::translate("MainWindow", "Idle"));
+    layout->addWidget(workflowProgress_);
 
-    // Log
     log_ = new QPlainTextEdit(this);
     log_->setReadOnly(true);
-    log_->setMaximumBlockCount(1000);
+    log_->setMaximumBlockCount(2000);
     layout->addWidget(log_, 1);
+
+    workflowProcess_ = new QProcess(this);
+    workflowProcess_->setProcessChannelMode(QProcess::SeparateChannels);
+    connect(workflowProcess_, &QProcess::readyReadStandardOutput, this, [this] {
+        const QString output =
+            QString::fromLocal8Bit(workflowProcess_->readAllStandardOutput());
+        if (!output.isEmpty()) {
+            QTextCursor cursor = log_->textCursor();
+            cursor.movePosition(QTextCursor::End);
+            if (!processOutputStarted_) {
+                cursor.insertBlock();
+                processOutputStarted_ = true;
+            }
+            cursor.insertText(output);
+            log_->setTextCursor(cursor);
+            log_->ensureCursorVisible();
+        }
+    });
+    connect(workflowProcess_, &QProcess::readyReadStandardError, this, [this] {
+        const QString output =
+            QString::fromLocal8Bit(workflowProcess_->readAllStandardError());
+        if (!output.isEmpty()) {
+            QTextCursor cursor = log_->textCursor();
+            cursor.movePosition(QTextCursor::End);
+            if (!processOutputStarted_) {
+                cursor.insertBlock();
+                processOutputStarted_ = true;
+            }
+            cursor.insertText(output);
+            log_->setTextCursor(cursor);
+            log_->ensureCursorVisible();
+        }
+    });
+    connect(workflowProcess_,
+            qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this,
+            [this](int exitCode, QProcess::ExitStatus exitStatus) {
+                const bool succeeded =
+                    exitStatus == QProcess::NormalExit && exitCode == 0;
+                workflowProgress_->setRange(0, 1);
+                workflowProgress_->setValue(succeeded ? 1 : 0);
+                workflowProgress_->setFormat(
+                    succeeded
+                        ? QCoreApplication::translate("MainWindow", "Complete")
+                        : QCoreApplication::translate("MainWindow", "Failed"));
+                runSummary_->setText(
+                    succeeded
+                        ? QCoreApplication::translate(
+                              "MainWindow",
+                              "Refined mesh solved; fatigue AssessmentService completed.")
+                        : QCoreApplication::translate(
+                              "MainWindow",
+                              "Workflow failed with exit code %1.")
+                              .arg(exitCode));
+                if (!succeeded) {
+                    log_->appendPlainText(
+                        QCoreApplication::translate("MainWindow", "Workflow failed."));
+                }
+                viewMeshButton_->setEnabled(QFileInfo::exists(lastMeshPath_));
+                updateSolverStatus();
+            });
+    connect(workflowProcess_, &QProcess::errorOccurred, this,
+            [this](QProcess::ProcessError error) {
+                const QString message = workflowProcess_->errorString();
+                log_->appendPlainText(
+                    QCoreApplication::translate("MainWindow", "Process error: %1")
+                        .arg(message));
+                if (error == QProcess::FailedToStart) {
+                    workflowProgress_->setRange(0, 1);
+                    workflowProgress_->setValue(0);
+                    workflowProgress_->setFormat(
+                        QCoreApplication::translate("MainWindow", "Failed to start"));
+                    runSummary_->setText(message);
+                    updateSolverStatus();
+                }
+            });
 
     updateSolverStatus();
 }
@@ -3768,6 +3898,9 @@ void FEAPage::updateSolverStatus() {
     FEAExecutionService svc;
     const bool solver = svc.solverAvailable();
     const bool mesher = svc.mesherAvailable();
+    const bool python = !pythonExecutable().isEmpty();
+    const bool cli = !assessmentCliExecutable().isEmpty();
+    const bool pipeline = QFileInfo::exists(feaPipelinePath());
 
     solverStatus_->setText(
         solver
@@ -3781,41 +3914,31 @@ void FEAPage::updateSolverStatus() {
             : QCoreApplication::translate("MainWindow", "Not found"));
     mesherStatus_->setProperty("ok", mesher);
 
-    runButton_->setEnabled(solver);
+    QStringList missingTools;
+    if (!python) missingTools << QStringLiteral("Python");
+    if (!cli) missingTools << QStringLiteral("HSA-UQ CLI");
+    if (!pipeline) missingTools << QStringLiteral("FEA pipeline");
+    workflowRuntime_->setText(
+        missingTools.isEmpty()
+            ? QCoreApplication::translate("MainWindow", "Python + CLI ready")
+            : QCoreApplication::translate("MainWindow", "Missing: %1")
+                  .arg(missingTools.join(QStringLiteral(", "))));
+    workflowRuntime_->setProperty("ok", missingTools.isEmpty());
 
-    // Repolish to apply ok/not-ok colors
+    const bool processIdle =
+        workflowProcess_ == nullptr || workflowProcess_->state() == QProcess::NotRunning;
+    runButton_->setEnabled(solver && mesher && python && cli && pipeline && processIdle);
+    viewMeshButton_->setEnabled(QFileInfo::exists(lastMeshPath_));
+
     solverStatus_->style()->unpolish(solverStatus_);
     solverStatus_->style()->polish(solverStatus_);
     mesherStatus_->style()->unpolish(mesherStatus_);
     mesherStatus_->style()->polish(mesherStatus_);
-
-    // Populate runs table from the twelve-run definitions
-    auto runs = svc.twelveRunDefinitions({});
-    runsTable_->setRowCount(static_cast<int>(runs.size()));
-    for (int i = 0; i < static_cast<int>(runs.size()); ++i) {
-        const auto& r = runs[i];
-        auto meshText = QStringLiteral("coarse");
-        if (r.mesh == FEMeshDensity::Medium) meshText = QStringLiteral("medium");
-        if (r.mesh == FEMeshDensity::Refined) meshText = QStringLiteral("refined");
-
-        runsTable_->setItem(i, 0,
-                            new QTableWidgetItem(QString::number(r.run_number)));
-        runsTable_->setItem(i, 1, new QTableWidgetItem(meshText));
-        runsTable_->setItem(i, 2,
-                            new QTableWidgetItem(
-                                r.with_fillet ? QStringLiteral("With fillet")
-                                              : QStringLiteral("Without fillet")));
-        runsTable_->setItem(i, 3,
-                            new QTableWidgetItem(QString::fromStdString(r.method)));
-        runsTable_->setItem(i, 4,
-                            new QTableWidgetItem(QString::fromStdString(r.distance)));
-        runsTable_->setItem(i, 5,
-                            new QTableWidgetItem(
-                                QCoreApplication::translate("MainWindow", "Pending")));
-    }
+    workflowRuntime_->style()->unpolish(workflowRuntime_);
+    workflowRuntime_->style()->polish(workflowRuntime_);
 }
 
-void FEAPage::runTwelveRun() {
+void FEAPage::runRefinedWorkflow() {
     FEAExecutionService svc;
     if (!svc.solverAvailable()) {
         log_->appendPlainText(
@@ -3823,36 +3946,82 @@ void FEAPage::runTwelveRun() {
                                                       "available."));
         return;
     }
+    if (workflowProcess_->state() != QProcess::NotRunning) return;
 
-    log_->appendPlainText(
-        QCoreApplication::translate("MainWindow", "Starting twelve-run "
-                                                  "experiment..."));
-    runButton_->setEnabled(false);
-
-    auto result = svc.runTwelveRunExperiment({});
-    if (!result) {
+    const QString python = pythonExecutable();
+    const QString cli = assessmentCliExecutable();
+    if (python.isEmpty() || cli.isEmpty()) {
         log_->appendPlainText(
-            QCoreApplication::translate("MainWindow",
-                                        "Experiment failed: %1")
-                .arg(QString::fromStdString(result.error().message)));
-        runButton_->setEnabled(true);
+            QCoreApplication::translate(
+                "MainWindow", "Python or HSA-UQ CLI is unavailable; configure the workflow "
+                              "runtime before starting."));
         return;
     }
 
-    const auto& study = result.value();
-    runSummary_->setText(
-        QCoreApplication::translate("MainWindow",
-                                    "Completed: %1 / %2 runs")
-            .arg(study.completedCount())
-            .arg(study.runs.size()));
-    log_->appendPlainText(
-        QCoreApplication::translate("MainWindow",
-                                    "Experiment complete: %1 / %2 runs.")
-            .arg(study.completedCount())
-            .arg(study.runs.size()));
+    const QString weld = weldModel_->currentData().toString();
+    const QString runId =
+        QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd_HHmmss_zzz"));
+    const QString appData = QStandardPaths::writableLocation(
+        QStandardPaths::AppDataLocation);
+    if (appData.isEmpty()) {
+        log_->appendPlainText(
+            QCoreApplication::translate("MainWindow", "Application data directory is unavailable."));
+        return;
+    }
+    const QString outputRoot = QDir(appData).filePath(QStringLiteral("fea"));
+    const QString outputDirectory =
+        QDir(outputRoot).filePath(QStringLiteral("refined_%1_%2").arg(weld, runId));
+    if (!QDir().mkpath(outputDirectory)) {
+        log_->appendPlainText(
+            QCoreApplication::translate("MainWindow", "Could not create output directory: %1")
+                .arg(outputDirectory));
+        return;
+    }
 
+    const QString script = feaPipelinePath();
+    workflowProcess_->setWorkingDirectory(sourceRoot());
+    workflowProcess_->setProgram(python);
+    workflowProcess_->setArguments(
+        {QStringLiteral("-u"), script, QStringLiteral("refined"), weld,
+         QStringLiteral("--out"), outputDirectory, QStringLiteral("--cli"), cli});
+    QProcessEnvironment environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(QStringLiteral("PYTHONUNBUFFERED"), QStringLiteral("1"));
+    workflowProcess_->setProcessEnvironment(environment);
+
+    lastMeshPath_ = QDir(outputDirectory).filePath(QStringLiteral("model.inp"));
+    workflowProgress_->setRange(0, 0);
+    workflowProgress_->setFormat(
+        QCoreApplication::translate("MainWindow", "Meshing / solving / assessment..."));
+    runSummary_->setText(
+        QCoreApplication::translate("MainWindow", "Output: %1").arg(outputDirectory));
+    log_->appendPlainText(
+        QCoreApplication::translate("MainWindow", "Starting refined %1 workflow...")
+            .arg(weld == QStringLiteral("with_fillet")
+                     ? QCoreApplication::translate("MainWindow", "fillet")
+                     : QCoreApplication::translate("MainWindow", "no-fillet")));
+    log_->appendPlainText(
+        QCoreApplication::translate("MainWindow", "Output directory: %1")
+            .arg(outputDirectory));
+    processOutputStarted_ = false;
+    workflowProcess_->start();
     updateSolverStatus();
-    runButton_->setEnabled(true);
+}
+
+void FEAPage::openMeshViewer() {
+    QString path = QFileInfo::exists(lastMeshPath_) ? lastMeshPath_ : QString();
+    if (path.isEmpty()) {
+        path = QFileDialog::getOpenFileName(
+            this, QCoreApplication::translate("MainWindow", "Open CalculiX mesh"),
+            QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation),
+            QCoreApplication::translate("MainWindow",
+                                        "CalculiX input decks (*.inp);;All files (*)"));
+    }
+    if (path.isEmpty()) return;
+
+    lastMeshPath_ = path;
+    MeshViewerDialog dialog(path, this);
+    dialog.exec();
+    viewMeshButton_->setEnabled(QFileInfo::exists(lastMeshPath_));
 }
 
 } // namespace hsa::gui

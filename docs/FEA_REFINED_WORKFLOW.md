@@ -7,7 +7,18 @@ elements in the far field. Coarse and medium mesh settings are unchanged.
 `python fea/pipeline.py refined with_fillet` (or `without_fillet`) now runs
 meshing, CalculiX, stress post-processing, CSV/config generation, and the CLI
 `AssessmentService` in one checked workflow. `--out` selects an isolated output
-directory; `--cli` selects the HSA-UQ CLI executable.
+directory; otherwise a timestamped experiment directory is created. `--cli`
+selects the HSA-UQ CLI executable.
+
+## Desktop Workflow
+
+On the FEA Integration page, choose the weld representation and select **Run
+Refined FEA + Fatigue**. A Qt `QProcess` starts the Python workflow without
+blocking the GUI and streams mesher, solver, post-processing, and assessment
+output into the log. Each run is stored in the user's HSA-UQ application-data
+directory. Once complete, **View 3D mesh** opens the generated CalculiX input
+deck in the built-in, rotatable Qt wireframe viewer; this path does not depend
+on VTK.
 
 The geometry is extruded as a recombined hexahedral mesh. The C3D27-to-C3D20R
 converter maps edge nodes from their geometric corner pairs and omits unused

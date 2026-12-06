@@ -21,6 +21,7 @@
 #include "hsa/fea_execution_service.hpp"
 
 class QCheckBox;
+class QProcess;
 
 namespace hsa::gui {
 
@@ -330,15 +331,22 @@ public:
 
 private:
     void updateSolverStatus();
-    void runTwelveRun();
+    void runRefinedWorkflow();
+    void openMeshViewer();
 
     QLabel* solverStatus_{nullptr};
     QLabel* solverVersion_{nullptr};
     QLabel* mesherStatus_{nullptr};
+    QLabel* workflowRuntime_{nullptr};
     QLabel* runSummary_{nullptr};
     QPlainTextEdit* log_{nullptr};
     QPushButton* runButton_{nullptr};
-    QTableWidget* runsTable_{nullptr};
+    QPushButton* viewMeshButton_{nullptr};
+    QComboBox* weldModel_{nullptr};
+    QProgressBar* workflowProgress_{nullptr};
+    QProcess* workflowProcess_{nullptr};
+    bool processOutputStarted_{false};
+    QString lastMeshPath_;
 };
 
 } // namespace hsa::gui
