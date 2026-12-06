@@ -54,14 +54,14 @@
     <path d="M 791.4928 303.3788  L 789.2928 307.7788  L 787.0928 303.3788  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
    </g>
    <g id="patch_9">
-    <path d="M 319.543552 395.799502  Q 328.608692 415.846529 337.673832 435.893557  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 318.941958 396.013521  Q 328.607486 431.638105 338.273014 467.262688  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
    </g>
    <g id="patch_10">
-    <path d="M 343.319665 439.5375  Q 558.94867 439.5375 774.577676 439.5375  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 343.319665 471.1275  Q 558.94867 471.1275 774.577676 471.1275  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
    </g>
    <g id="patch_11">
-    <path d="M 778.5792 435.537655  Q 778.5792 427.688959 778.5792 421.237805  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
-    <path d="M 776.3792 425.637805  L 778.5792 421.237805  L 780.7792 425.637805  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 778.5792 467.129101  Q 778.5792 443.485641 778.5792 421.239723  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 776.3792 425.639723  L 778.5792 421.239723  L 780.7792 425.639723  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
    </g>
    <g id="patch_12">
     <path d="M 69.87456 268.556625  L 308.78784 268.556625  Q 321.64416 268.556625 321.64416 259.079625  L 321.64416 177.735375  Q 321.64416 168.258375 308.78784 168.258375  L 69.87456 168.258375  Q 57.01824 168.258375 57.01824 177.735375  L 57.01824 259.079625  Q 57.01824 268.556625 69.87456 268.556625  z " clip-path="url(#pbfc7572889)" style="fill: #eaf2f7; stroke: #245a7a; stroke-width: 1.3; stroke-linejoin: miter" />
@@ -172,9 +172,9 @@
    </g>
    <g id="text_22">
     <g id="patch_25">
-     <path d="M 532.624119 454.744547  L 585.276681 454.744547  Q 586.416681 454.744547 586.416681 453.604547  L 586.416681 446.003953  Q 586.416681 444.863953 585.276681 444.863953  L 532.624119 444.863953  Q 531.484119 444.863953 531.484119 446.003953  L 531.484119 453.604547  Q 531.484119 454.744547 532.624119 454.744547  z " style="fill: #f4f6f8; opacity: 0.94" />
+     <path d="M 532.624119 486.334547  L 585.276681 486.334547  Q 586.416681 486.334547 586.416681 485.194547  L 586.416681 477.593953  Q 586.416681 476.453953 585.276681 476.453953  L 532.624119 476.453953  Q 531.484119 476.453953 531.484119 477.593953  L 531.484119 485.194547  Q 531.484119 486.334547 532.624119 486.334547  z " style="fill: #f4f6f8; opacity: 0.94" />
     </g>
-    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="558.9504" y="451.778766" transform="rotate(-0 558.9504 451.778766)">writes reports</text>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="558.9504" y="483.368766" transform="rotate(-0 558.9504 483.368766)">writes reports</text>
    </g>
   </g>
   <g id="text_23">

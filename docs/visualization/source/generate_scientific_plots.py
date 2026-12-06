@@ -260,10 +260,21 @@ def plot_reference_history(
         ("sigma_1p4t_mpa", "1.4t", SLATE),
     ):
         ax.plot(time, data[key], label=label, color=color, linewidth=1.5)
-    ax.set_title("Synthetic demonstration: sampled reference-point histories", loc="left")
+    ax.set_title(
+        "Synthetic demonstration: sampled reference-point histories",
+        loc="left",
+        pad=32,
+    )
     ax.set_xlabel("Time (s)")
     ax.set_ylabel("Stress (MPa)")
-    ax.legend(title="Reference position", frameon=True, ncol=4, loc="upper right")
+    ax.legend(
+        title="Reference position",
+        frameon=False,
+        ncol=4,
+        loc="lower right",
+        bbox_to_anchor=(1.0, 1.01),
+        borderaxespad=0.0,
+    )
     add_provenance(
         fig,
         "Source: datasets/synthetic/demo_stress_history.csv (601 samples). "
@@ -308,9 +319,15 @@ def plot_extrapolation(
     ax.plot(time, linear, color=BLUE, linewidth=1.7, label="Linear IIW")
     ax.plot(time, quadratic, color=TEAL, linewidth=1.7, label="Quadratic")
     ax.axhline(0.0, color=SLATE, linewidth=0.8)
-    ax.set_title("Extrapolated hot-spot stress histories", loc="left")
+    ax.set_title("Extrapolated hot-spot stress histories", loc="left", pad=30)
     ax.set_ylabel("Extrapolated stress (MPa)")
-    ax.legend(frameon=True, loc="upper right")
+    ax.legend(
+        frameon=False,
+        ncol=2,
+        loc="lower right",
+        bbox_to_anchor=(1.0, 1.01),
+        borderaxespad=0.0,
+    )
     difference_ax.plot(
         time,
         [quad - lin for quad, lin in zip(quadratic, linear)],
@@ -346,9 +363,10 @@ def plot_assessment(
     per_bin = method["damage"]["per_bin"]
 
     fig, (cycles_ax, damage_ax) = plt.subplots(
-        1, 2, figsize=(13, 6.4), constrained_layout=True
+        1, 2, figsize=(13, 6.4)
     )
     fig.set_facecolor(PALE)
+    fig.subplots_adjust(top=0.77, bottom=0.19, left=0.065, right=0.985, wspace=0.34)
     for ax in (cycles_ax, damage_ax):
         style_axes(ax)
 
@@ -383,20 +401,47 @@ def plot_assessment(
     hot_spot = method["hot_spot"]
     damage = method["damage"]
     fig.suptitle(
-        f"Demo assessment  |  Δσ = {hot_spot['range_corrected_mpa']:.3f} MPa"
-        f"  |  Σn = {damage['total_cycles']:.1f}"
-        f"  |  D = {damage['total_damage']:.3e}",
+        "Synthetic demonstration fatigue assessment",
         x=0.01,
         ha="left",
         fontsize=14,
         color=INK,
         fontweight="bold",
     )
+    fig.text(
+        0.02,
+        0.89,
+        f"Hot-spot range  {hot_spot['range_corrected_mpa']:.3f} MPa",
+        ha="left",
+        va="center",
+        fontsize=10,
+        color=BLUE,
+        fontweight="bold",
+    )
+    fig.text(
+        0.39,
+        0.89,
+        f"Total cycles  {damage['total_cycles']:.1f}",
+        ha="left",
+        va="center",
+        fontsize=10,
+        color=TEAL,
+        fontweight="bold",
+    )
+    fig.text(
+        0.69,
+        0.89,
+        f"Miner damage  {damage['total_damage']:.3e}",
+        ha="left",
+        va="center",
+        fontsize=10,
+        color=AMBER,
+        fontweight="bold",
+    )
     add_provenance(
         fig,
         "Source: CLI AssessmentService output for examples/demo/assessment.json and "
         "datasets/synthetic/demo_stress_history.csv. thesis_four_point; synthetic only.",
-        top=0.85,
     )
     finalize_figure(
         fig,
@@ -558,7 +603,8 @@ def plot_refined_fea_cases(
     )
     fig.set_facecolor(PALE)
     labels = [
-        f"{case['label']}\n{case['elements']:,} C3D20R elements\n"
+        f"{case['label'].replace('Refined, ', '')}\n"
+        f"{case['elements']:,} C3D20R elements\n"
         f"{case['rainflow_cycles']:.1f} cycles"
         for case in cases
     ]
@@ -566,7 +612,8 @@ def plot_refined_fea_cases(
 
     for ax in (stress_ax, damage_ax):
         style_axes(ax)
-        ax.set_xticks(positions, labels, rotation=8, ha="right")
+        ax.set_xticks(positions, labels)
+        ax.tick_params(axis="x", labelsize=8, pad=7)
 
     stress_ax.bar(
         positions,
@@ -617,7 +664,7 @@ def plot_refined_fea_cases(
         "Gmsh → CalculiX ccx_i8 → generated 570-sample CSV → CLI AssessmentService. "
         "Synthetic proportional scaling of one static FEA solution; not measured loading "
         "or experimental validation. These are geometry variants, not a mesh-convergence study.",
-        top=0.85,
+        top=0.84,
     )
     finalize_figure(
         fig,

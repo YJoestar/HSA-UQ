@@ -78,16 +78,13 @@
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 153.990594)">SNParameters + ThicknessSpec</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 162.845594)">RobustnessSpec</text>
    </g>
-   <g id="line2d_2">
-    <path d="M 373.60512 164.763731  L 712.15488 164.763731  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_3">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="380.03328" y="174.869825" transform="rotate(-0 380.03328 174.869825)">validateConfiguration(columns)</text>
    </g>
    <g id="text_4">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="542.88" y="256.320375" transform="rotate(-0 542.88 256.320375)">AssessmentResult</text>
    </g>
-   <g id="line2d_3">
+   <g id="line2d_2">
     <path d="M 373.60512 340.720031  L 712.15488 340.720031  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_5">
@@ -97,9 +94,6 @@
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 311.833516)">input SHA-256 + sample_count</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 320.795594)">warnings + build metadata</text>
    </g>
-   <g id="line2d_4">
-    <path d="M 373.60512 340.720031  L 712.15488 340.720031  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_6">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 350.826125)">primary()</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 359.681125)">comparison()</text>
@@ -107,43 +101,28 @@
    <g id="text_7">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="178.6176" y="264.217875" transform="rotate(-0 178.6176 264.217875)">MethodAssessment</text>
    </g>
-   <g id="line2d_5">
-    <path d="M 41.48352 330.611231  L 315.75168 330.611231  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_8">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 293.273094)">method: string</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 302.128094)">pipeline: PipelineResult</text>
    </g>
-   <g id="line2d_6">
-    <path d="M 41.48352 330.611231  L 315.75168 330.611231  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_9">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="178.6176" y="422.167875" transform="rotate(-0 178.6176 422.167875)">PipelineResult</text>
-   </g>
-   <g id="line2d_7">
-    <path d="M 41.48352 484.059656  L 315.75168 484.059656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_10">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 451.223094)">hot-spot histories + weights</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 460.078094)">CycleHistogram</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 468.933094)">DamageResult</text>
    </g>
-   <g id="line2d_8">
-    <path d="M 41.48352 484.059656  L 315.75168 484.059656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_11">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="907.1424" y="264.217875" transform="rotate(-0 907.1424 264.217875)">RobustnessResult</text>
    </g>
-   <g id="line2d_9">
+   <g id="line2d_3">
     <path d="M 770.00832 330.611231  L 1044.27648 330.611231  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_12">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(776.43648 293.273094)">intervals + sample summaries</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(776.43648 302.128094)">stress / damage bounds</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(776.43648 310.983094)">containment flags + warnings</text>
-   </g>
-   <g id="line2d_10">
-    <path d="M 770.00832 330.611231  L 1044.27648 330.611231  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_13">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="776.43648" y="341.006075" transform="rotate(-0 776.43648 341.006075)">run(...)</text>

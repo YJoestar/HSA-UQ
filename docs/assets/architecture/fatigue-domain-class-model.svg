@@ -97,28 +97,19 @@
    <g id="text_2">
     <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #607080" x="521.4528" y="100.981312" transform="rotate(-0 521.4528 100.981312)">&lt;&lt;abstract&gt;&gt;</text>
    </g>
-   <g id="line2d_1">
-    <path d="M 373.60512 177.162806  L 669.30048 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_3">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 135.616055)">id() + nominalRatios()</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 144.178094)">computeWeights(ratios)</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 153.033094)">extrapolate(points)</text>
    </g>
-   <g id="line2d_2">
-    <path d="M 373.60512 177.162806  L 669.30048 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_4">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="167.904" y="311.602875" transform="rotate(-0 167.904 311.602875)">LinearExtrapolation</text>
    </g>
-   <g id="line2d_3">
+   <g id="line2d_1">
     <path d="M 41.48352 373.494656  L 294.32448 373.494656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_5">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="47.91168" y="341.011211" transform="rotate(-0 47.91168 341.011211)">nominal ratios: 0.4, 1.0</text>
-   </g>
-   <g id="line2d_4">
-    <path d="M 41.48352 373.494656  L 294.32448 373.494656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_6">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="47.91168" y="383.60075" transform="rotate(-0 47.91168 383.60075)">computeWeights(...)</text>
@@ -126,14 +117,11 @@
    <g id="text_7">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="521.4528" y="311.602875" transform="rotate(-0 521.4528 311.602875)">QuadraticExtrapolation</text>
    </g>
-   <g id="line2d_5">
+   <g id="line2d_2">
     <path d="M 373.60512 373.494656  L 669.30048 373.494656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_8">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="380.03328" y="341.011211" transform="rotate(-0 380.03328 341.011211)">nominal ratios: 0.4, 0.9, 1.4</text>
-   </g>
-   <g id="line2d_6">
-    <path d="M 373.60512 373.494656  L 669.30048 373.494656  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_9">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="380.03328" y="383.60075" transform="rotate(-0 380.03328 383.60075)">computeWeights(...)</text>
@@ -141,15 +129,12 @@
    <g id="text_10">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="167.904" y="106.267062" transform="rotate(-0 167.904 106.267062)">StressDataset</text>
    </g>
-   <g id="line2d_7">
+   <g id="line2d_3">
     <path d="M 41.48352 177.162806  L 294.32448 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_11">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 136.069031)">time + stress columns</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(47.91168 144.178094)">provenance label</text>
-   </g>
-   <g id="line2d_8">
-    <path d="M 41.48352 177.162806  L 294.32448 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_12">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="47.91168" y="187.2689" transform="rotate(-0 47.91168 187.2689)">sampleAtRatio(ratio)</text>
@@ -157,14 +142,11 @@
    <g id="text_13">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="891.072" y="106.267875" transform="rotate(-0 891.072 106.267875)">RainflowCounter</text>
    </g>
-   <g id="line2d_9">
+   <g id="line2d_4">
     <path d="M 737.86752 177.162806  L 1044.27648 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_14">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="744.29568" y="136.069031" transform="rotate(-0 744.29568 136.069031)">RainflowConvention</text>
-   </g>
-   <g id="line2d_10">
-    <path d="M 737.86752 177.162806  L 1044.27648 177.162806  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_15">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(744.29568 187.2689)">countSamples(...)</text>
@@ -173,28 +155,19 @@
    <g id="text_16">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="891.072" y="303.705375" transform="rotate(-0 891.072 303.705375)">CycleHistogram</text>
    </g>
-   <g id="line2d_11">
-    <path d="M 737.86752 365.597156  L 1044.27648 365.597156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_17">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(744.29568 332.760594)">bins + cycle records</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(744.29568 341.615594)">total cycles + reversals</text>
    </g>
-   <g id="line2d_12">
-    <path d="M 737.86752 365.597156  L 1044.27648 365.597156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
-   </g>
    <g id="text_18">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="521.4528" y="445.859562" transform="rotate(-0 521.4528 445.859562)">SNCurve</text>
    </g>
-   <g id="line2d_13">
+   <g id="line2d_5">
     <path d="M 373.60512 507.752156  L 669.30048 507.752156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_19">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 475.200734)">SNParameters; C1, C2</text>
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(380.03328 484.213945)">knee / cut-off stresses</text>
-   </g>
-   <g id="line2d_14">
-    <path d="M 373.60512 507.752156  L 669.30048 507.752156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_20">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="380.03328" y="517.85825" transform="rotate(-0 380.03328 517.85825)">evaluate(range) -&gt; SNLife</text>
@@ -202,14 +175,11 @@
    <g id="text_21">
     <text style="font-weight: 700; font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #245a7a" x="891.072" y="445.860375" transform="rotate(-0 891.072 445.860375)">MinerDamageCalculator</text>
    </g>
-   <g id="line2d_15">
+   <g id="line2d_6">
     <path d="M 737.86752 507.752156  L 1044.27648 507.752156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_22">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="744.29568" y="474.915594" transform="rotate(-0 744.29568 474.915594)">no persistent state</text>
-   </g>
-   <g id="line2d_16">
-    <path d="M 737.86752 507.752156  L 1044.27648 507.752156  " clip-path="url(#pbfc7572889)" style="fill: none; stroke: #d9e1e8; stroke-width: 0.8; stroke-linecap: square" />
    </g>
    <g id="text_23">
     <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(744.29568 517.85825)">compute(histogram, curve)</text>

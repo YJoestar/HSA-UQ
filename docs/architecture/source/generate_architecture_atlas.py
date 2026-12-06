@@ -231,43 +231,42 @@ class Diagram:
             )
         content_top = y + height - header_height - 0.65
         content_bottom = y + 0.6
-        separator_y = content_bottom + (content_top - content_bottom) * 0.43
-        self.axes.plot(
-            [x + 0.2, x + width - 0.2],
-            [separator_y, separator_y],
-            color=GRID,
-            linewidth=0.8,
-            zorder=4,
-        )
-        attribute_text = "\n".join(attributes)
-        method_text = "\n".join(methods)
-        self.axes.text(
-            x + 0.8,
-            content_top,
-            attribute_text,
-            va="top",
-            fontsize=7.7,
-            color=INK,
-            linespacing=1.15,
-            zorder=4,
-        )
-        self.axes.plot(
-            [x + 0.2, x + width - 0.2],
-            [separator_y, separator_y],
-            color=GRID,
-            linewidth=0.8,
-            zorder=4,
-        )
-        self.axes.text(
-            x + 0.8,
-            separator_y - 0.45,
-            method_text,
-            va="top",
-            fontsize=7.7,
-            color=INK,
-            linespacing=1.15,
-            zorder=4,
-        )
+        if attributes and methods:
+            separator_y = content_bottom + (content_top - content_bottom) * 0.43
+            self.axes.plot(
+                [x + 0.2, x + width - 0.2],
+                [separator_y, separator_y],
+                color=GRID,
+                linewidth=0.8,
+                zorder=4,
+            )
+            attribute_y = content_top
+            method_y = separator_y - 0.45
+        else:
+            attribute_y = content_top
+            method_y = content_top
+        if attributes:
+            self.axes.text(
+                x + 0.8,
+                attribute_y,
+                "\n".join(attributes),
+                va="top",
+                fontsize=7.7,
+                color=INK,
+                linespacing=1.15,
+                zorder=4,
+            )
+        if methods:
+            self.axes.text(
+                x + 0.8,
+                method_y,
+                "\n".join(methods),
+                va="top",
+                fontsize=7.7,
+                color=INK,
+                linespacing=1.15,
+                zorder=4,
+            )
 
     def edge(
         self,
@@ -398,8 +397,7 @@ def build_system_context(output_dir: Path, preview_dir: Path | None) -> None:
     diagram.box(80, 35, 17, 11, "FEA toolchain", "External Gmsh mesher + CalculiX solver.", "external")
     diagram.box(3, 8, 17, 11, "Local engineering files", "Configuration JSON, stress CSV, FEA decks and outputs.", "file")
     diagram.box(80, 7, 17, 10, "Assessment outputs", "Results JSON/CSV, audit records and offline HTML report.", "file")
-    diagram.edge((20, 36), (30, 39), "uses", "message", (0, 1.2))
-    diagram.edge((20, 31), (54, 36), "uses", "message", (0, -1.3))
+    diagram.edge((20, 36), (26, 36), "uses", "message")
     diagram.edge((50, 39), (54, 25), "", "association")
     diagram.edge((63, 34), (63, 29), "", "dependency")
     diagram.edge((77, 32), (80, 40), "FEA tools", "message", (0, 1.3))
@@ -431,9 +429,9 @@ def build_container_view(output_dir: Path, preview_dir: Path | None) -> None:
     diagram.edge((82, 43), (84, 43), "launches", "message", (0, 1.4))
     diagram.edge((82, 39), (84, 27), "launches", "message", (0, 1))
     diagram.edge((73, 37), (73, 31), "reads / writes", "message", (4, 0))
-    diagram.edge((29, 21), (31, 15), "", "association")
-    diagram.edge((31, 15), (72, 15), "writes reports", "association", (0, -1.3))
-    diagram.edge((72, 15), (72, 18), "", "message")
+    diagram.edge((29, 21), (31, 11), "", "association")
+    diagram.edge((31, 11), (72, 11), "writes reports", "association", (0, -1.3))
+    diagram.edge((72, 11), (72, 18), "", "message")
     diagram.save(output_dir, preview_dir)
 
 
@@ -476,8 +474,8 @@ def build_domain_map(output_dir: Path, preview_dir: Path | None) -> None:
     diagram.box(25, 17, 19, 11, "RobustnessStudy", "Repeats the pipeline over distance samples.", "domain")
     diagram.box(3, 17, 18, 11, "MeshStudyAnalyzer", "Compares mesh levels; gates GCI analysis.", "domain")
     diagram.edge((21, 41), (25, 41), "samples", "association")
-    diagram.edge((44, 41), (48, 41), "uncorrected history", "association")
-    diagram.edge((66, 41), (70, 41), "corrected history", "association")
+    diagram.edge((44, 41), (48, 41), "raw", "association")
+    diagram.edge((66, 41), (70, 41), "history", "association")
     diagram.edge((79, 36), (79, 28), "CycleHistogram", "association")
     diagram.edge((66, 22), (70, 22), "S-N life", "association")
     diagram.edge((44, 22), (48, 22), "reruns", "dependency")
@@ -510,7 +508,7 @@ def build_assessment_components(output_dir: Path, preview_dir: Path | None) -> N
     diagram.edge((48, 45), (54, 45), "calls", "dependency")
     diagram.edge((74, 45), (79, 45), "returns", "association")
     diagram.edge((54, 31), (54, 39), "calls service", "dependency", (5, 0))
-    diagram.edge((74, 26), (79, 26), "explicit user action", "message")
+    diagram.edge((74, 26), (79, 26), "request", "message")
     diagram.edge((88, 39), (88, 31), "result + dataset", "association", (5, 0))
     diagram.edge((38, 15), (38, 39), "entry point", "dependency", (-4, 0))
     diagram.save(output_dir, preview_dir)
@@ -915,9 +913,8 @@ def build_fea_ui_model(output_dir: Path, preview_dir: Path | None) -> None:
     )
     diagram.edge((31, 53), (25, 53), "", "inheritance")
     diagram.edge((43, 40), (43, 47), "", "inheritance")
-    diagram.edge((56, 32), (64, 52), "owns QProcess", "composition", (0, 1.5))
+    diagram.edge((56, 32), (64, 52), "", "composition")
     diagram.edge((77, 47), (77, 39), "starts process", "message", (5, 0))
-    diagram.edge((64, 49), (56, 36), "streams output / finish", "message", (0, 1.3))
     diagram.edge((31, 32), (27, 32), "opens .inp", "dependency", (0, 1.3))
     diagram.edge((15, 25), (15, 17), "contains", "composition", (4, 0))
     diagram.edge((56, 26), (64, 16), "checks availability", "dependency", (0, 1.3))
