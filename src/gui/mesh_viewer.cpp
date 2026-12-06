@@ -161,8 +161,114 @@ bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
         if (error) *error = QString("Cannot open: %1").arg(file.errorString());
         return false;
     }
-    if (error) *error = ".inp loading is limited; use .frd for full results";
-    return false;
+
+    FEAResultData data;
+    enum class Section { None, Nodes, Elements };
+    Section section = Section::None;
+    int elementType = 0;
+    int currentElementId = -1;
+    std::vector<int> currentConnectivity;
+
+    auto flushElement = [&]() {
+        int expectedNodes = (elementType == 4) ? 20 : 8;
+        if (currentElementId >= 0 &&
+            static_cast<int>(currentConnectivity.size()) >= expectedNodes) {
+            FEAElement elem;
+            elem.id = currentElementId;
+            elem.type = elementType;
+            elem.connectivity.assign(currentConnectivity.begin(),
+                                     currentConnectivity.begin() + expectedNodes);
+            data.elements[currentElementId] = std::move(elem);
+        }
+        currentElementId = -1;
+        currentConnectivity.clear();
+    };
+
+    QTextStream in(&file);
+    while (!in.atEnd()) {
+        QString qline = in.readLine().trimmed();
+        if (qline.isEmpty() || qline.startsWith("**")) continue;
+
+        if (qline.startsWith("*NODE", Qt::CaseInsensitive)) {
+            flushElement();
+            section = Section::Nodes;
+            continue;
+        }
+        if (qline.startsWith("*ELEMENT", Qt::CaseInsensitive)) {
+            flushElement();
+            section = Section::Elements;
+            elementType =
+                (qline.contains("C3D20R", Qt::CaseInsensitive) ||
+                 qline.contains("C3D20", Qt::CaseInsensitive)) ? 4 : 0;
+            continue;
+        }
+        if (qline.startsWith("*")) {
+            flushElement();
+            section = Section::None;
+            continue;
+        }
+
+        switch (section) {
+        case Section::Nodes: {
+            auto parts = qline.split(',', Qt::SkipEmptyParts);
+            if (parts.size() >= 4) {
+                bool ok = false;
+                int id = parts[0].trimmed().toInt(&ok);
+                if (!ok) break;
+                double x = parts[1].trimmed().toDouble(&ok);
+                if (!ok) break;
+                double y = parts[2].trimmed().toDouble(&ok);
+                if (!ok) break;
+                double z = parts[3].trimmed().toDouble(&ok);
+                if (!ok) break;
+                FEANode n;
+                n.id = id;
+                n.x = x;
+                n.y = y;
+                n.z = z;
+                data.nodes[id] = n;
+            }
+            break;
+        }
+        case Section::Elements: {
+            auto parts = qline.split(',', Qt::SkipEmptyParts);
+            if (parts.isEmpty()) break;
+            bool ok = false;
+            int firstNum = parts[0].trimmed().toInt(&ok);
+            if (!ok) break;
+
+            if (currentElementId < 0) {
+                currentElementId = firstNum;
+                for (int i = 1; i < parts.size(); ++i) {
+                    int node = parts[i].trimmed().toInt(&ok);
+                    if (ok) currentConnectivity.push_back(node);
+                }
+            } else {
+                for (const auto& part : parts) {
+                    int node = part.trimmed().toInt(&ok);
+                    if (ok) currentConnectivity.push_back(node);
+                }
+            }
+
+            int expectedNodes = (elementType == 4) ? 20 : 8;
+            if (static_cast<int>(currentConnectivity.size()) >= expectedNodes) {
+                flushElement();
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+    flushElement();
+
+    if (data.nodes.empty()) {
+        if (error) *error = "No nodes found in .inp file";
+        return false;
+    }
+
+    applyResultData(std::move(data));
+    return true;
 }
 
 void FeaViewport::setMode(Mode m) {
