@@ -20,6 +20,8 @@
 #include <QMessageBox>
 #include <QFile>
 #include <QTextStream>
+#include <QSurfaceFormat>
+#include <QDebug>
 #include <QFutureWatcher>
 #include <QtConcurrent/QtConcurrent>
 
@@ -68,6 +70,11 @@ constexpr int kHexEdges[12][2] = {
     {0, 4}, {1, 5}, {2, 6}, {3, 7},  // vertical
 };
 
+bool isSupportedHex(const FEAElement& elem) {
+    return (elem.type == 4 && elem.connectivity.size() >= 20) ||
+           (elem.type == 0 && elem.connectivity.size() >= 8);
+}
+
 } // namespace
 
 // ---------------------------------------------------------------------------
@@ -79,6 +86,12 @@ FeaViewport::FeaViewport(QWidget* parent)
     setMinimumSize(720, 440);
     setMouseTracking(true);
     setFocusPolicy(Qt::StrongFocus);
+
+    QSurfaceFormat format;
+    format.setVersion(3, 3);
+    format.setProfile(QSurfaceFormat::CoreProfile);
+    format.setDepthBufferSize(24);
+    setFormat(format);
 
     cameraPosition_ = QVector3D(1.0, 1.0, 1.0);
     cameraTarget_ = QVector3D(0, 0, 0);
@@ -140,6 +153,7 @@ void FeaViewport::applyResultData(FEAResultData data) {
         bboxMax_.setZ(std::max(bboxMax_.z(), static_cast<float>(node.z)));
     }
     bboxCenter_ = (bboxMin_ + bboxMax_) * 0.5;
+    cameraTarget_ = bboxCenter_;
     bboxDiagonal_ = (bboxMax_ - bboxMin_).length();
     if (bboxDiagonal_ < 1e-9) bboxDiagonal_ = 1.0;
 
@@ -373,8 +387,7 @@ void FeaViewport::buildSurfaceTriangles() {
     faceCount.reserve(resultData_.elementCount() * 6);
 
     for (const auto& [elemId, elem] : resultData_.elements) {
-        if (elem.type != 4) continue;
-        if (elem.connectivity.size() < 20) continue;
+        if (!isSupportedHex(elem)) continue;
         const auto& conn = elem.connectivity;
 
         for (int f = 0; f < 6; ++f) {
@@ -456,12 +469,20 @@ void FeaViewport::buildSurfaceTriangles() {
         auto it = nodeToVertex_.find(nodeId);
         if (it != nodeToVertex_.end()) return it->second;
 
+        bool neutralMode = (mode_ == Mode::Geometry || mode_ == Mode::Mesh ||
+                            mode_ == Mode::Surface);
         double scalar = 0.5;
-        getScalar(nodeId, scalar);
+        bool hasData = !neutralMode && getScalar(nodeId, scalar);
         double t = 0.5;
-        if (vmax > vmin) t = (scalar - vmin) / (vmax - vmin);
+        if (hasData && vmax > vmin) t = (scalar - vmin) / (vmax - vmin);
         t = std::clamp(t, 0.0, 1.0);
-        QColor c = stressToColorJet(t);
+
+        QColor c;
+        if (neutralMode || !hasData) {
+            c = QColor(192, 192, 192); // neutral gray for geometry-only or no-data
+        } else {
+            c = stressToColorJet(t);
+        }
 
         Vertex v;
         v.position = pos;
@@ -481,8 +502,7 @@ void FeaViewport::buildSurfaceTriangles() {
     };
 
     for (const auto& [elemId, elem] : resultData_.elements) {
-        if (elem.type != 4) continue;
-        if (elem.connectivity.size() < 20) continue;
+        if (!isSupportedHex(elem)) continue;
         const auto& conn = elem.connectivity;
 
         bool deformed = (mode_ == Mode::Deformed);
@@ -556,8 +576,7 @@ void FeaViewport::buildElementEdges() {
 
     std::set<std::pair<int, int>> uniqueEdges;
     for (const auto& [elemId, elem] : resultData_.elements) {
-        if (elem.type != 4) continue;
-        if (elem.connectivity.size() < 20) continue;
+        if (!isSupportedHex(elem)) continue;
         const auto& conn = elem.connectivity;
         for (int e = 0; e < 12; ++e) {
             int a = conn[kHexEdges[e][0]];
@@ -577,16 +596,29 @@ void FeaViewport::buildElementEdges() {
 }
 
 void FeaViewport::rebuildBuffers() {
+    if (!vao_.isCreated() || !vbo_.isCreated() || !ebo_.isCreated()) return;
+
     vao_.bind();
     vbo_.bind();
     vbo_.allocate(vertices_.data(), vertices_.size() * sizeof(Vertex));
+    glEnableVertexAttribArray(0);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          reinterpret_cast<const void*>(offsetof(Vertex, position)));
+    glEnableVertexAttribArray(1);
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          reinterpret_cast<const void*>(offsetof(Vertex, normal)));
+    glEnableVertexAttribArray(2);
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex),
+                          reinterpret_cast<const void*>(offsetof(Vertex, color)));
     vbo_.release();
 
+    std::vector<unsigned int> allIndices = indices_;
+    allIndices.insert(allIndices.end(), edgeIndices_.begin(), edgeIndices_.end());
     ebo_.bind();
-    ebo_.allocate(indices_.data(), indices_.size() * sizeof(unsigned int));
-    ebo_.release();
+    ebo_.allocate(allIndices.data(), allIndices.size() * sizeof(unsigned int));
 
     vao_.release();
+    ebo_.release();
 }
 
 void FeaViewport::updateScalarColors() {
@@ -676,10 +708,14 @@ void FeaViewport::drawInfoOverlay(QPainter* painter) {
 void FeaViewport::initializeGL() {
     initializeOpenGLFunctions();
 
+    if (!vao_.create() || !vbo_.create() || !ebo_.create()) {
+        glError_ = QStringLiteral("Could not create OpenGL mesh buffers.");
+        qWarning() << glError_;
+        return;
+    }
+
     glClearColor(0.07f, 0.09f, 0.12f, 1.0f);
     glEnable(GL_DEPTH_TEST);
-    glEnable(GL_CULL_FACE);
-    glFrontFace(GL_CCW);
 
     const char* vertexSrc = R"(
         #version 330 core
@@ -717,12 +753,20 @@ void FeaViewport::initializeGL() {
     )";
 
     program_ = new QOpenGLShaderProgram();
-    program_->addShaderFromSourceCode(QOpenGLShader::Vertex, vertexSrc);
-    program_->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentSrc);
+    if (!program_->addShaderFromSourceCode(QOpenGLShader::Vertex, vertexSrc) ||
+        !program_->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentSrc)) {
+        glError_ = program_->log();
+        qWarning() << "3D mesh viewer shader compilation failed:" << glError_;
+        return;
+    }
     program_->bindAttributeLocation("a_position", 0);
     program_->bindAttributeLocation("a_normal", 1);
     program_->bindAttributeLocation("a_color", 2);
-    program_->link();
+    if (!program_->link()) {
+        glError_ = program_->log();
+        qWarning() << "3D mesh viewer shader link failed:" << glError_;
+        return;
+    }
 
     // Upload vertex data to GPU now that an OpenGL context is available.
     // applyResultData() may have been called before initializeGL() (e.g.
@@ -740,9 +784,19 @@ void FeaViewport::resizeGL(int w, int h) {
 }
 
 void FeaViewport::paintGL() {
-    if (!program_ || !hasResults_ || vertices_.empty()) return;
-
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    if (!glError_.isEmpty() || !hasResults_ || vertices_.empty()) {
+        QPainter painter(this);
+        painter.setPen(Qt::white);
+        painter.drawText(rect(), Qt::AlignCenter,
+                         !glError_.isEmpty()
+                             ? glError_
+                             : (!hasResults_
+                                    ? QStringLiteral("No mesh data loaded.")
+                                    : QStringLiteral("No supported 3D elements found.")));
+        return;
+    }
 
     program_->bind();
     program_->setUniformValue("u_projection", projection_);
@@ -762,11 +816,10 @@ void FeaViewport::paintGL() {
     if (wireframe_) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 
     if (showEdges_ && !edgeIndices_.empty()) {
-        glDisable(GL_CULL_FACE);
         glLineWidth(0.5f);
         glDrawElements(GL_LINES, static_cast<GLsizei>(edgeIndices_.size()),
-                       GL_UNSIGNED_INT, nullptr);
-        glEnable(GL_CULL_FACE);
+                       GL_UNSIGNED_INT,
+                       reinterpret_cast<const void*>(indices_.size() * sizeof(unsigned int)));
     }
 
     vao_.release();
@@ -781,6 +834,12 @@ void FeaViewport::mousePressEvent(QMouseEvent* event) {
     lastMousePos_ = event->pos();
     if (event->button() == Qt::LeftButton) leftButtonDown_ = true;
     if (event->button() == Qt::RightButton) rightButtonDown_ = true;
+    event->accept();
+}
+
+void FeaViewport::mouseReleaseEvent(QMouseEvent* event) {
+    if (event->button() == Qt::LeftButton) leftButtonDown_ = false;
+    if (event->button() == Qt::RightButton) rightButtonDown_ = false;
     event->accept();
 }
 

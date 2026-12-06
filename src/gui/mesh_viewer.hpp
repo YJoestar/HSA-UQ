@@ -108,6 +108,7 @@ protected:
     void paintGL() override;
 
     void mousePressEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void wheelEvent(QWheelEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
@@ -125,6 +126,7 @@ private:
     QOpenGLVertexArrayObject vao_;
     QOpenGLBuffer vbo_{QOpenGLBuffer::VertexBuffer};
     QOpenGLBuffer ebo_{QOpenGLBuffer::IndexBuffer};
+    QString glError_;
 
     QMatrix4x4 projection_;
     QMatrix4x4 view_;
