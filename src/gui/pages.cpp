@@ -1035,12 +1035,24 @@ ConfigurationPage::ConfigurationPage(ProjectModel* model, QWidget* parent)
     convention_ = new QComboBox;
     convention_->addItem(QStringLiteral("Variable amplitude (VA)"), QStringLiteral("VA"));
     convention_->addItem(QStringLiteral("Constant amplitude (CA)"), QStringLiteral("CA"));
-    addFormRow(snForm, QStringLiteral("Fatigue class FAT"), fatigueClass_);
-    addFormRow(snForm, QStringLiteral("Primary slope m1"), m1_);
-    addFormRow(snForm, QStringLiteral("Secondary slope m2"), m2_);
-    addFormRow(snForm, QStringLiteral("Reference cycles N_C"), nC_);
-    addFormRow(snForm, QStringLiteral("Knee cycles N_knee"), nKnee_);
-    addFormRow(snForm, QStringLiteral("Cut-off cycles N_cut"), nCut_);
+    addFormRow(snForm, QStringLiteral("Fatigue class FAT"), fatigueClass_,
+               QStringLiteral("IIW fatigue class for the welded detail category. "
+                              "Defines the S-N curve position."));
+    addFormRow(snForm, QStringLiteral("Primary slope m1"), m1_,
+               QStringLiteral("Primary S-N slope (constant-amplitude branch). "
+                              "IIW default: 3.0."));
+    addFormRow(snForm, QStringLiteral("Secondary slope m2"), m2_,
+               QStringLiteral("Secondary S-N slope (variable-amplitude branch). "
+                              "IIW default: 5.0."));
+    addFormRow(snForm, QStringLiteral("Reference cycles N_C"), nC_,
+               QStringLiteral("Reference cycle count at the knee point. "
+                              "IIW default: 5,000,000."));
+    addFormRow(snForm, QStringLiteral("Knee cycles N_knee"), nKnee_,
+               QStringLiteral("Knee point where slope transitions from m1 to m2. "
+                              "IIW default: 5,000,000 cycles."));
+    addFormRow(snForm, QStringLiteral("Cut-off cycles N_cut"), nCut_,
+               QStringLiteral("Cut-off cycle count below which damage is not accumulated. "
+                              "IIW default: 100,000,000 cycles."));
     addFormRow(snForm, QStringLiteral("Fatigue convention"), convention_,
                QStringLiteral("CA applies the primary branch with the constant-amplitude "
                               "fatigue limit; VA uses the secondary branch down to the "
@@ -1383,6 +1395,9 @@ RunAssessmentPage::RunAssessmentPage(ProjectModel* model, QWidget* parent)
     header->actions()->addWidget(runButton_);
     root->addWidget(header);
 
+    toastHost_ = makeToastHost(this);
+    root->addWidget(toastHost_);
+
     readiness_ = makeNote(QStringLiteral("Import a dataset before running the assessment."));
     root->addWidget(readiness_);
 
@@ -1536,12 +1551,16 @@ void RunAssessmentPage::runAssessment() {
                      QStringLiteral("noteWarn"));
         runButton_->setEnabled(true);
         runProgress_->setVisible(false);
+        showToast(this, QStringLiteral("Assessment failed: %1").arg(error),
+                  QStringLiteral("error"), 6000);
         return;
     }
     appendLog(QStringLiteral("Assessment completed successfully."));
     runButton_->setEnabled(true);
     runProgress_->setVisible(false);
     refresh();
+    showToast(this, QStringLiteral("Assessment completed successfully."),
+              QStringLiteral("ok"), 4000);
     emit navigateRequested(static_cast<int>(PageIndex::Results));
 }
 
@@ -1550,9 +1569,13 @@ void RunAssessmentPage::generateReport() {
     if (!model_->generateReport(reportDirectory_->text(), &error)) {
         setNoteStyle(reportStatus_, error, QStringLiteral("noteWarn"));
         appendLog(QStringLiteral("Report generation failed: ") + error);
+        showToast(this, QStringLiteral("Report generation failed: %1").arg(error),
+                  QStringLiteral("error"), 6000);
         return;
     }
     appendLog(QStringLiteral("Report written: ") + model_->lastReportHtml());
+    showToast(this, QStringLiteral("Report written: %1").arg(QFileInfo(model_->lastReportHtml()).fileName()),
+              QStringLiteral("ok"), 4000);
     refresh();
 }
 

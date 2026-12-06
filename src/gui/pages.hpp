@@ -183,6 +183,7 @@ private:
     QPushButton* openReportButton_{nullptr};
     QLabel* reportStatus_{nullptr};
     QProgressBar* runProgress_{nullptr};
+    QWidget* toastHost_{nullptr};
 };
 
 class ResultsPage final : public PageWidget {

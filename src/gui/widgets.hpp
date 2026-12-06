@@ -65,6 +65,14 @@ private:
 [[nodiscard]] QLabel* makeNote(const QString& text,
                                const QString& kind = QStringLiteral("note"));
 
+[[nodiscard]] QWidget* makeToastHost(QWidget* parent = nullptr);
+
+void showToast(QWidget* host, const QString& message, const QString& kind = QStringLiteral("info"),
+               int durationMs = 4000);
+
+[[nodiscard]] QLabel* makeHelpTooltip(const QString& title, const QString& body,
+                                      QWidget* parent = nullptr);
+
 void setupTable(QTableWidget* table, const QStringList& headers);
 void appendTableRow(QTableWidget* table, const QStringList& values,
                     const QString& tooltip = {});

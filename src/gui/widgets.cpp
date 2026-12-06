@@ -6,9 +6,11 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QPoint>
 #include <QSizePolicy>
 #include <QStyle>
 #include <QTableWidget>
+#include <QTimer>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -257,6 +259,114 @@ void addFormRow(QFormLayout* form, const QString& label, QWidget* field,
         layout->addWidget(note);
     }
     form->addRow(label, wrapper);
+}
+
+// ---------------------------------------------------------------------------
+// Toast notification host
+// ---------------------------------------------------------------------------
+
+class ToastHost : public QWidget {
+public:
+    explicit ToastHost(QWidget* parent = nullptr);
+
+    void showToast(const QString& message, const QString& kind, int durationMs);
+    void dismissCurrent();
+
+private:
+    QVBoxLayout* stack_{nullptr};
+    QTimer* dismissTimer_{nullptr};
+    QLabel* currentToast_{nullptr};
+};
+
+#include <QTimer>
+
+ToastHost::ToastHost(QWidget* parent) : QWidget(parent) {
+    setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowStaysOnTopHint);
+    setAttribute(Qt::WA_TranslucentBackground);
+    setAttribute(Qt::WA_ShowWithoutActivating);
+    stack_ = new QVBoxLayout(this);
+    stack_->setContentsMargins(16, 16, 16, 16);
+    stack_->setSpacing(10);
+    stack_->setAlignment(Qt::AlignRight | Qt::AlignTop);
+    dismissTimer_ = new QTimer(this);
+    dismissTimer_->setSingleShot(true);
+    connect(dismissTimer_, &QTimer::timeout, this, &ToastHost::dismissCurrent);
+    hide();
+}
+
+void ToastHost::showToast(const QString& message, const QString& kind, int durationMs) {
+    if (currentToast_ != nullptr) {
+        stack_->removeWidget(currentToast_);
+        currentToast_->deleteLater();
+        currentToast_ = nullptr;
+    }
+
+    auto* toast = new QLabel(message, this);
+    toast->setWordWrap(true);
+    toast->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    toast->setObjectName(QStringLiteral("toast"));
+    toast->setProperty("toastKind", kind);
+    toast->setMinimumWidth(300);
+    toast->setMaximumWidth(420);
+    toast->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    toast->setContentsMargins(14, 10, 14, 10);
+
+    currentToast_ = toast;
+    stack_->addWidget(toast);
+    show();
+
+    if (parentWidget() != nullptr) {
+        const QRect parentRect = parentWidget()->geometry();
+        const QPoint global = parentWidget()->mapToGlobal(QPoint(0, 0));
+        move(global.x() + parentRect.width() - width() - 24,
+             global.y() + 24);
+    }
+
+    dismissTimer_->start(durationMs);
+}
+
+void ToastHost::dismissCurrent() {
+    if (currentToast_ != nullptr) {
+        stack_->removeWidget(currentToast_);
+        currentToast_->deleteLater();
+        currentToast_ = nullptr;
+    }
+    if (stack_->count() == 0) hide();
+}
+
+[[nodiscard]] QWidget* makeToastHost(QWidget* parent) {
+    return new ToastHost(parent);
+}
+
+void showToast(QWidget* host, const QString& message, const QString& kind, int durationMs) {
+    QWidget* toastHost = host->findChild<QWidget*>(QStringLiteral("toastHost"));
+    if (toastHost == nullptr) {
+        toastHost = new ToastHost(host);
+        toastHost->setObjectName(QStringLiteral("toastHost"));
+        toastHost->setParent(host);
+        toastHost->hide();
+    }
+    static_cast<ToastHost*>(toastHost)->showToast(message, kind, durationMs);
+}
+
+// ---------------------------------------------------------------------------
+// Help tooltip (engineering terminology)
+// ---------------------------------------------------------------------------
+
+[[nodiscard]] QLabel* makeHelpTooltip(const QString& title, const QString& body,
+                                      QWidget* parent) {
+    auto* label = new QLabel(QStringLiteral("<b>%1</b>").arg(title), parent);
+    label->setWordWrap(true);
+    label->setTextFormat(Qt::RichText);
+    label->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::LinksAccessibleByMouse);
+    label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    label->setObjectName(QStringLiteral("helpTooltip"));
+    label->setMinimumWidth(260);
+    label->setMaximumWidth(420);
+    label->setCursor(Qt::PointingHandCursor);
+    label->setToolTip(body);
+    label->setStatusTip(body);
+    return label;
 }
 
 } // namespace hsa::gui

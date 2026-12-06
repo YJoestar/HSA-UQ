@@ -987,6 +987,42 @@ QDialogButtonBox QPushButton {
 }
 
 /* -----------------------------------------------------------------------
+   Toast notifications
+   ----------------------------------------------------------------------- */
+QLabel#toast {
+    background: $surface;
+    color: $text;
+    border: 1px solid $borderStrong;
+    border-radius: 6px;
+    font-size: $secondaryPtpt;
+    font-weight: 500;
+}
+QLabel#toast[toastKind="info"] {
+    border-left: 3px solid $info;
+}
+QLabel#toast[toastKind="ok"] {
+    border-left: 3px solid $success;
+}
+QLabel#toast[toastKind="warn"] {
+    border-left: 3px solid $warning;
+}
+QLabel#toast[toastKind="error"] {
+    border-left: 3px solid $error;
+}
+
+/* -----------------------------------------------------------------------
+   Help tooltip
+   ----------------------------------------------------------------------- */
+QLabel#helpTooltip {
+    background: $tooltipBg;
+    color: $tooltipText;
+    border: 1px solid $border;
+    border-radius: 6px;
+    font-size: $secondaryPtpt;
+    padding: 8px 10px;
+}
+
+/* -----------------------------------------------------------------------
    Status bar
    ----------------------------------------------------------------------- */
 QStatusBar {
