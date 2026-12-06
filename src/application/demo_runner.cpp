@@ -889,7 +889,18 @@ Result<DemoResult> ClassroomDemoRunner::run(const DemoOptions& options) {
             }
 
             if (!chosenFrd.empty()) {
-                auto parseResult = feaSvc.parseFrdFull(chosenFrd);
+                constexpr auto kMaxFrdSizeBytes = 10ull * 1024ull * 1024ull;
+                std::error_code sizeEc;
+                const auto frdSize = std::filesystem::file_size(chosenFrd, sizeEc);
+                if (sizeEc || frdSize > kMaxFrdSizeBytes) {
+                    feaStudy["status"] = "skipped";
+                    feaStudy["note"] = sizeEc
+                        ? ("Cannot stat FRD file: " + sizeEc.message())
+                        : ("FRD file too large for demo preview (" +
+                           std::to_string(frdSize) + " bytes, limit " +
+                           std::to_string(kMaxFrdSizeBytes) + " bytes)");
+                } else {
+                    auto parseResult = feaSvc.parseFrdFull(chosenFrd);
                 if (parseResult) {
                     const auto& data = parseResult.value();
                     feaStudy["status"] = "completed";
@@ -911,6 +922,7 @@ Result<DemoResult> ClassroomDemoRunner::run(const DemoOptions& options) {
                 } else {
                     feaStudy["status"] = "parse_failed";
                     feaStudy["error"] = parseResult.error().message;
+                }
                 }
             }
         }
