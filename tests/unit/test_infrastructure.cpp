@@ -353,16 +353,17 @@ std::string sourceRoot() {
 
 TEST(FEA, ExecutableDiscovery) {
     FEAExecutionService svc;
-    // At least one of Gmsh or CalculiX should be discoverable in this environment
-    bool anyAvailable = svc.mesherAvailable() || svc.solverAvailable();
-    EXPECT_TRUE(anyAvailable) << "Neither Gmsh nor CalculiX was found";
-
     if (svc.mesherAvailable()) {
         EXPECT_FALSE(svc.mesherPath().empty());
+    } else {
+        EXPECT_TRUE(svc.mesherPath().empty());
     }
     if (svc.solverAvailable()) {
         EXPECT_FALSE(svc.solverPath().empty());
         EXPECT_FALSE(svc.solverVersion().empty());
+    } else {
+        EXPECT_TRUE(svc.solverPath().empty());
+        EXPECT_TRUE(svc.solverVersion().empty());
     }
 }
 

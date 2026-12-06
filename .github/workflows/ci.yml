@@ -29,6 +29,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-svg
             mingw-w64-ucrt-x86_64-gtest
             mingw-w64-ucrt-x86_64-cli11
+            mingw-w64-ucrt-x86_64-gmsh
             git
 
       - name: Configure (Release)
