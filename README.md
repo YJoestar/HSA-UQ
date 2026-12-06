@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="resources/branding/logo-light.svg" alt="HSA-UQ logo" width="420">
+<img src="docs/assets/illustrations/project-hero.svg" alt="HSA-UQ hero: welded structure with stress converging at the weld toe" width="700">
 
 **Numerical sensitivity and uncertainty quantification for welded-structure hot-spot fatigue assessment**
 
@@ -11,38 +11,36 @@
 [![Qt 6](https://img.shields.io/badge/Qt-6-0F766E?logo=qt&logoColor=white)](CMakeLists.txt)
 [![License: MIT](https://img.shields.io/badge/License-MIT-526174.svg)](LICENSE)
 
-[Overview](#overview) · [Quick start](#quick-start) · [Method](#scientific-method) · [Architecture](#architecture) · [Documentation](#documentation) · [Status](#evidence-and-status)
+[Overview](#overview) · [Quick start](#quick-start) · [Scientific method](#scientific-method) · [Architecture](#architecture) · [Implemented capabilities](#implemented-capabilities) · [Evidence and status](#evidence-and-status) · [Documentation](#documentation)
 
 </div>
 
 > [!IMPORTANT]
-> HSA-UQ is a **numerical post-processing and assessment framework**, not a general-purpose finite-element solver. Gmsh and CalculiX are external tools used by the refined FEA workflow.
+> **HSA-UQ is a numerical post-processing and assessment framework, not a general-purpose finite-element solver.** Gmsh and CalculiX are external tools used by the refined FEA workflow. Synthetic demonstration data exercises software behavior — it is not experimental fatigue evidence.
 
 ---
 
 ## Overview
 
-HSA-UQ implements a traceable C++20 pipeline for welded-structure fatigue assessment:
-
-1. Import and validate stress histories and configuration.
-2. Extrapolate structural hot-spot stress using IIW linear or quadratic coefficients.
-3. Count cycles with the documented `thesis_four_point` rainflow convention.
-4. Evaluate configured IIW FAT S-N branches.
-5. Apply thickness correction and Palmgren–Miner accumulation.
-6. Perform deterministic sensitivity studies.
-7. Export JSON/CSV audit data and a self-contained offline HTML report.
+HSA-UQ implements a traceable C++20 pipeline for welded-structure fatigue assessment. It takes exported stress histories, applies documented numerical methods, and produces auditable fatigue assessment results.
 
 <div align="center">
-  <img src="docs/assets/readme/assessment-pipeline.svg" alt="HSA-UQ assessment pipeline" width="100%">
+<img src="docs/assets/readme/assessment-pipeline.svg" alt="HSA-UQ assessment pipeline: seven stages from validation to reporting" width="900">
 </div>
 
-The desktop application and CLI share the same Qt-independent `hsa_core` library. Standard assessments run in process; the refined FEA path orchestrates Gmsh and CalculiX externally.
+*The desktop application and CLI share the same Qt-independent `hsa_core` library. Standard assessments run in process; the refined FEA path orchestrates Gmsh and CalculiX externally.*
 
-<div align="center">
-  <img src="docs/assets/readme/desktop-preview.svg" alt="Stylized HSA-UQ desktop interface preview" width="100%">
-</div>
+The pipeline performs seven documented stages:
 
-*Illustrative interface preview generated as SVG. It is not an experimental fatigue result.*
+| Stage | Operation | Output |
+|---|---|---|
+| **1 · Validate** | Check schema and CSV; record SHA-256 of both files | Validated input |
+| **2 · Extrapolate** | IIW linear or quadratic weights at every time sample | Hot-spot stress history |
+| **3 · Rainflow** | `thesis_four_point` cycle counting (full = 1.0, residual = 0.5) | Cycle histogram |
+| **4 · Evaluate S-N** | Configured IIW FAT curve branches | Fatigue lives per bin |
+| **5 · Thickness** | `(tref/t)^nt` correction when `t > tref` | Corrected stress history |
+| **6 · Accumulate** | Palmgren–Miner `D = Σ n_k/N_k` per bin | Damage result |
+| **7 · Report** | JSON/CSV audit data + offline HTML report | Reproducible artifacts |
 
 ---
 
@@ -90,7 +88,7 @@ cmake --preset core-only
 cmake --build build/core --config Release --parallel
 ```
 
-Bundled demo outputs are **synthetic** and exist to exercise software behavior. They are not experimental fatigue evidence.
+> Bundled demo outputs are **synthetic** and exist to exercise software behavior. They are not experimental fatigue evidence.
 
 ---
 
@@ -98,11 +96,11 @@ Bundled demo outputs are **synthetic** and exist to exercise software behavior. 
 
 ### Hot-spot extrapolation
 
-<div align="center">
-  <img src="docs/assets/illustrations/welded-joint-concept.svg" alt="IIW type-a welded joint reference distances" width="760">
-</div>
+The weld-toe stress is recovered from reference positions normalized by plate thickness $t$. The implemented formulas retain exact rational coefficients — no rounding for computation.
 
-The weld-toe stress is recovered from reference positions normalized by plate thickness $t$. The implemented formulas retain exact rational coefficients.
+<div align="center">
+<img src="docs/assets/illustrations/welded-joint-concept.svg" alt="IIW type-a welded joint showing reference distances 0.4t, 0.9t, 1.0t, 1.4t relative to plate thickness t and the weld toe" width="700">
+</div>
 
 **General weighted form**
 
@@ -117,11 +115,17 @@ $$
 | Linear IIW type-a | $0.4t$, $1.0t$ | $5/3$, $-2/3$ |
 | Quadratic IIW type-a | $0.4t$, $0.9t$, $1.4t$ | $63/25$, $-56/25$, $18/25$ |
 
+The extrapolated history is evaluated at every stress sample, then rainflow counting runs on the corrected history — not per reference point.
+
 ### Rainflow and fatigue
 
 The `thesis_four_point` convention uses plateau compression, four-point comparisons, pair removal, and residual handling. Full cycles receive weight $1.0$ and residual half cycles receive weight $0.5$.
 
 The configured S-N curve includes a primary slope $m_1$, secondary variable-amplitude slope $m_2$, knee stress $\Delta\sigma_D$, and cut-off stress $\Delta\sigma_L$. Ranges below the cut-off add no damage.
+
+<div align="center">
+<img src="docs/assets/scientific/06-configured-sn-curve.svg" alt="Configured variable-amplitude IIW FAT-class S-N curve showing primary and secondary branches, knee stress, and cut-off stress" width="700">
+</div>
 
 **Palmgren–Miner**
 
@@ -132,10 +136,6 @@ n_k=c_k w_k
 $$
 
 A result $D \ge 1$ is reported as a conventional design criticality index. It is not a universal physical failure threshold. Reference-distance robustness outputs are deterministic sensitivity results, not probabilistic uncertainty bounds.
-
-<div align="center">
-  <img src="docs/assets/scientific/06-configured-sn-curve.svg" alt="Configured variable-amplitude S-N curve" width="760">
-</div>
 
 ---
 
@@ -160,11 +160,11 @@ A result $D \ge 1$ is reported as a conventional design criticality index. It is
 
 ## Architecture
 
-<div align="center">
-  <img src="docs/assets/architecture/01-system-context.svg" alt="HSA-UQ system context" width="920">
-</div>
-
 `hsa_core` is a static C++20 library containing domain, application, infrastructure, and reporting code. It has no Qt dependency and is linked by both executables.
+
+<div align="center">
+<img src="docs/assets/architecture/01-system-context.svg" alt="HSA-UQ system context: desktop and CLI share the hsa_core library; Gmsh and CalculiX are external tools" width="900">
+</div>
 
 | Source area | Responsibility |
 |---|---|
@@ -178,7 +178,7 @@ A result $D \ge 1$ is reported as a conventional design criticality index. It is
 The normal desktop assessment is synchronous and in process. The refined FEA workflow uses `QProcess` asynchronously and crosses into external Gmsh/CalculiX processes.
 
 <div align="center">
-  <img src="docs/assets/architecture/17-runtime-sequences.svg" alt="CLI and desktop runtime paths" width="920">
+<img src="docs/assets/architecture/17-runtime-sequences.svg" alt="Observed runtime paths: CLI and desktop share the C++ core in-process; refined FEA is asynchronous via QProcess" width="900">
 </div>
 
 See the [architecture catalog](docs/architecture/README.md) for source-linked diagrams and data flow.
@@ -204,6 +204,12 @@ Current local verification status:
 - A refined Gmsh/CalculiX workflow has been exercised with two geometry variants.
 - The two variants are **not** a mesh-convergence study.
 - Generated refined histories include documented synthetic scaling and are not measured loading.
+
+<div align="center">
+<img src="docs/assets/scientific/02-extrapolated-histories.svg" alt="Extrapolated hot-spot stress histories: linear and quadratic IIW extrapolation plus their difference" width="900">
+</div>
+
+*Synthetic demonstration data; not solver-derived experimental evidence.*
 
 Full details are maintained in [PROJECT_STATUS.md](PROJECT_STATUS.md), [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md), and [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
 
@@ -239,12 +245,6 @@ They include:
 - SHA-256 input/configuration checksums
 - Deterministic and volatile audit records
 
-<div align="center">
-  <img src="docs/assets/scientific/02-extrapolated-histories.svg" alt="Extrapolated hot-spot histories" width="920">
-</div>
-
-*Synthetic demonstration data; not solver-derived experimental evidence.*
-
 ---
 
 ## Documentation
@@ -266,12 +266,12 @@ They include:
 
 ### French academic dossier
 
-- [Étude des besoins](docs/projet/01-etude-des-besoins.md)
-- [Analyse fonctionnelle](docs/projet/02-analyse-fonctionnelle.md)
-- [Conception orientée objet](docs/projet/03-conception-orientee-objet.md)
-- [Implémentation en C++](docs/projet/04-implementation-cpp.md)
-- [Tests et validation](docs/projet/05-tests-et-validation.md)
-- [Documentation et présentation](docs/projet/06-documentation-et-presentation.md)
+- [Étape 1 — Étude des besoins](docs/projet/01-etude-des-besoins.md)
+- [Étape 2 — Analyse fonctionnelle](docs/projet/02-analyse-fonctionnelle.md)
+- [Étape 3 — Conception orientée objet](docs/projet/03-conception-orientee-objet.md)
+- [Étape 4 — Implémentation en C++](docs/projet/04-implementation-cpp.md)
+- [Étape 5 — Tests et validation](docs/projet/05-tests-et-validation.md)
+- [Étape 6 — Documentation et présentation](docs/projet/06-documentation-et-presentation.md)
 - [Guide de démonstration](docs/projet/guide-demonstration.md)
 
 ---

@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300" role="img" aria-labelledby="title desc">
   <title id="title">HSA-UQ software architecture</title>
   <desc id="desc">Qt and CLI presentation depend on application and infrastructure layers; all engineering mathematics live in the domain core.</desc>
+  <rect x="0" y="0" width="980" height="300" fill="#FFFFFF"/>
   <rect width="980" height="300" fill="#f7fafc"/>
   <g font-family="Segoe UI, Arial" text-anchor="middle">
     <text x="490" y="30" fill="#0f293f" font-size="20" font-weight="700">Layered C++20 architecture</text>

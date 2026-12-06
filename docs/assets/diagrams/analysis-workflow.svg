@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="220" viewBox="0 0 980 220" role="img" aria-labelledby="title desc">
   <title id="title">HSA-UQ analysis workflow</title>
   <desc id="desc">External Gmsh and CalculiX feed stress data into HSA-UQ for extrapolation, rainflow, fatigue, robustness and reporting.</desc>
+  <rect x="0" y="0" width="980" height="220" fill="#FFFFFF"/>
   <rect width="980" height="220" fill="#f7fafc"/>
   <g font-family="Segoe UI, Arial" text-anchor="middle">
     <g fill="#0f3d5c" stroke="#0f293f" stroke-width="2">

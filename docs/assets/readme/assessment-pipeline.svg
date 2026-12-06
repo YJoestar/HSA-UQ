@@ -14,6 +14,7 @@
       <path d="M0,0 L10,5 L0,10 z" fill="#245A7A"/>
     </marker>
   </defs>
+  <rect x="0" y="0" width="1200" height="360" fill="#FFFFFF"/>
   <rect width="1200" height="360" rx="18" fill="#F7F9FB"/>
   <text x="40" y="48" class="eyebrow">DOCUMENTED NUMERICAL WORKFLOW</text>
   <text x="40" y="82" class="title">From stress history to auditable fatigue assessment</text>

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:ns4="http://www.w3.org/1999/xlink" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="762.116188pt" height="487.40616pt" viewBox="0 0 762.116188 487.40616" version="1.1" role="img" aria-labelledby="svg-title svg-description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:ns4="http://www.w3.org/1999/xlink" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1143pt" height="731pt" viewBox="0 0 1143 731" version="1.1" role="img" aria-labelledby="svg-title svg-description">
  <title id="svg-title">Reference-distance sensitivity</title><desc id="svg-description">Sampled deterministic hot-spot range and Miner damage pairs for the bundled synthetic demonstration.</desc><title>Reference-distance sensitivity</title>
  <metadata>
   <rdf:RDF>
@@ -18,6 +18,9 @@
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
  </defs>
+  <rect x="0" y="0" width="1143pt" height="731pt" fill="#FFFFFF"/>
+  <g transform="scale(1.5 1.5)">
+  <rect x="0" y="0" width="502.465442" height="371.164575" fill="#FFFFFF"/>
  <g id="figure_1">
   <g id="patch_1">
    <path d="M -0 487.40616  L 762.116188 487.40616  L 762.116188 -0  L -0 -0  z " style="fill: #f5f7f9" />
@@ -40,7 +43,7 @@
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="120.285954" y="410.359731" transform="rotate(-0 120.285954 410.359731)">191.5</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="120.285954" y="410.359731" transform="rotate(-0 120.285954 410.359731)">191.5</text>
      </g>
     </g>
     <g id="xtick_2">
@@ -53,7 +56,7 @@
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="223.883512" y="410.359731" transform="rotate(-0 223.883512 410.359731)">192.0</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="223.883512" y="410.359731" transform="rotate(-0 223.883512 410.359731)">192.0</text>
      </g>
     </g>
     <g id="xtick_3">
@@ -66,7 +69,7 @@
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="327.481071" y="410.359731" transform="rotate(-0 327.481071 410.359731)">192.5</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="327.481071" y="410.359731" transform="rotate(-0 327.481071 410.359731)">192.5</text>
      </g>
     </g>
     <g id="xtick_4">
@@ -79,7 +82,7 @@
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="431.07863" y="410.359731" transform="rotate(-0 431.07863 410.359731)">193.0</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="431.07863" y="410.359731" transform="rotate(-0 431.07863 410.359731)">193.0</text>
      </g>
     </g>
     <g id="xtick_5">
@@ -92,11 +95,11 @@
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="534.676188" y="410.359731" transform="rotate(-0 534.676188 410.359731)">193.5</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="534.676188" y="410.359731" transform="rotate(-0 534.676188 410.359731)">193.5</text>
      </g>
     </g>
     <g id="text_6">
-     <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="321.480687" y="426.74059" transform="rotate(-0 321.480687 426.74059)">Corrected hot-spot stress range (MPa)</text>
+     <text style="font-size: 25.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="321.480687" y="426.74059" transform="rotate(-0 321.480687 426.74059)">Corrected hot-spot stress range (MPa)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -113,7 +116,7 @@
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="348.996272" transform="rotate(-0 63.247967 348.996272)">3.68</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="348.996272" transform="rotate(-0 63.247967 348.996272)">3.68</text>
      </g>
     </g>
     <g id="ytick_2">
@@ -126,7 +129,7 @@
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="283.78799" transform="rotate(-0 63.247967 283.78799)">3.70</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="283.78799" transform="rotate(-0 63.247967 283.78799)">3.70</text>
      </g>
     </g>
     <g id="ytick_3">
@@ -139,7 +142,7 @@
       </g>
      </g>
      <g id="text_9">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="218.579707" transform="rotate(-0 63.247967 218.579707)">3.72</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="218.579707" transform="rotate(-0 63.247967 218.579707)">3.72</text>
      </g>
     </g>
     <g id="ytick_4">
@@ -152,7 +155,7 @@
       </g>
      </g>
      <g id="text_10">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="153.371425" transform="rotate(-0 63.247967 153.371425)">3.74</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="153.371425" transform="rotate(-0 63.247967 153.371425)">3.74</text>
      </g>
     </g>
     <g id="ytick_5">
@@ -165,11 +168,11 @@
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="88.163143" transform="rotate(-0 63.247967 88.163143)">3.76</text>
+      <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #111827" x="63.247967" y="88.163143" transform="rotate(-0 63.247967 88.163143)">3.76</text>
      </g>
     </g>
     <g id="text_12">
-     <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="29.526287" y="208.660256" transform="rotate(-90 29.526287 208.660256)">Miner damage (×10⁻⁵)</text>
+     <text style="font-size: 25.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="29.526287" y="208.660256" transform="rotate(-90 29.526287 208.660256)">Miner damage (×10⁻⁵)</text>
     </g>
    </g>
    <g id="PathCollection_1">
@@ -209,7 +212,7 @@
     </g>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="70.247967" y="17.077969" transform="rotate(-0 70.247967 17.077969)">Reference-distance sensitivity (sampled deterministic sweep)</text>
+    <text style="font-weight: 700; font-size: 26.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="70.247967" y="17.077969" transform="rotate(-0 70.247967 17.077969)">Reference-distance sensitivity (sampled deterministic sweep)</text>
    </g>
    <g id="legend_1">
     <g id="PathCollection_3">
@@ -218,7 +221,7 @@
      </g>
     </g>
     <g id="text_14">
-     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="616.138063" y="36.996094" transform="rotate(-0 616.138063 36.996094)"><tspan x="616.138063" y="36.996094" style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827">Deterministic</tspan><tspan x="616.138063" y="51.996094" style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827">samples</tspan></text>
+     <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="616.138063" y="36.996094" transform="rotate(-0 616.138063 36.996094)"><tspan x="616.138063" y="36.996094" style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827">Deterministic</tspan><tspan x="616.138063" y="51.996094" style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827">samples</tspan></text>
     </g>
     <g id="PathCollection_4">
      <g>
@@ -226,15 +229,15 @@
      </g>
     </g>
     <g id="text_15">
-     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="616.138063" y="54.997031" transform="rotate(-0 616.138063 54.997031)">Nominal setting</text>
+     <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="616.138063" y="54.997031" transform="rotate(-0 616.138063 54.997031)">Nominal setting</text>
     </g>
    </g>
   </g>
   <g id="text_16">
-   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="464.558699" transform="rotate(-0 7.2 464.558699)"><tspan x="7.2" y="464.558699" style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">Source: AssessmentService robustness output for the synthetic demo. Points are deterministic samples, not</tspan><tspan x="7.2" y="477.683699" style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">probabilities, confidence</tspan></text>
+   <text style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="464.558699" transform="rotate(-0 7.2 464.558699)"><tspan x="7.2" y="464.558699" style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">Source: AssessmentService robustness output for the synthetic demo. Points are deterministic samples, not</tspan><tspan x="7.2" y="477.683699" style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875">probabilities, confidence</tspan></text>
   </g>
   <g id="text_17">
-   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="477.683699" transform="rotate(-0 7.2 477.683699)">intervals, or rigorous uncertainty bounds.</text>
+   <text style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="477.683699" transform="rotate(-0 7.2 477.683699)">intervals, or rigorous uncertainty bounds.</text>
   </g>
  </g>
  <defs>
@@ -242,4 +245,5 @@
    <rect x="70.247967" y="23.077969" width="502.465442" height="371.164575" />
   </clipPath>
  </defs>
+  </g>
 </svg>

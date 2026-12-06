@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:ns4="http://www.w3.org/1999/xlink" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="762.115085pt" height="487.40616pt" viewBox="0 0 762.115085 487.40616" version="1.1" role="img" aria-labelledby="svg-title svg-description">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:ns4="http://www.w3.org/1999/xlink" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1143pt" height="731pt" viewBox="0 0 1143 731" version="1.1" role="img" aria-labelledby="svg-title svg-description">
  <title id="svg-title">Configured variable-amplitude S-N curve</title><desc id="svg-description">Configured variable-amplitude fatigue curve showing the primary and secondary branches, knee stress, and cut-off stress.</desc><title>Configured variable-amplitude S-N curve</title>
  <metadata>
   <rdf:RDF>
@@ -18,6 +18,9 @@
  <defs>
   <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
  </defs>
+  <rect x="0" y="0" width="1143pt" height="731pt" fill="#FFFFFF"/>
+  <g transform="scale(1.5 1.5)">
+  <rect x="0" y="0" width="513.385761" height="369.001762" fill="#FFFFFF"/>
  <g id="figure_1">
   <g id="patch_1">
    <path d="M -0 487.40616  L 762.115085 487.40616  L 762.115085 -0  L -0 -0  z " style="fill: #f5f7f9" />
@@ -43,9 +46,9 @@
 
       <g style="fill: #111827" transform="translate(440.859577 410.359731)">
        <text>
-        <tspan x="0" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
-        <tspan x="7.634766" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
-        <tspan x="15.384375" y="-5.765625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #111827">2</tspan>
+        <tspan x="0" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
+        <tspan x="7.634766" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
+        <tspan x="15.384375" y="-5.765625" style="font-size: 16.8px; font-family: 'DejaVu Sans'; fill: #111827">2</tspan>
        </text>
       </g>
      </g>
@@ -63,11 +66,11 @@
 
       <g transform="translate(83.009804 408.639731)">
        <text>
-        <tspan x="0" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">2</tspan>
-        <tspan x="9.972656" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">×</tspan>
-        <tspan x="22.365234" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">1</tspan>
-        <tspan x="30" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">0</tspan>
-        <tspan x="37.749609" y="-5.875" style="font-size: 8.4px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="0" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">2</tspan>
+        <tspan x="9.972656" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">×</tspan>
+        <tspan x="22.365234" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="30" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">0</tspan>
+        <tspan x="37.749609" y="-5.875" style="font-size: 16.8px; font-family: 'DejaVu Sans'">1</tspan>
        </text>
       </g>
      </g>
@@ -82,11 +85,11 @@
 
       <g transform="translate(170.351232 408.639731)">
        <text>
-        <tspan x="0" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">3</tspan>
-        <tspan x="9.972656" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">×</tspan>
-        <tspan x="22.365234" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">1</tspan>
-        <tspan x="30" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">0</tspan>
-        <tspan x="37.749609" y="-5.875" style="font-size: 8.4px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="0" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">3</tspan>
+        <tspan x="9.972656" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">×</tspan>
+        <tspan x="22.365234" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="30" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">0</tspan>
+        <tspan x="37.749609" y="-5.875" style="font-size: 16.8px; font-family: 'DejaVu Sans'">1</tspan>
        </text>
       </g>
      </g>
@@ -101,11 +104,11 @@
 
       <g transform="translate(232.320962 408.639731)">
        <text>
-        <tspan x="0" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">4</tspan>
-        <tspan x="9.972656" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">×</tspan>
-        <tspan x="22.365234" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">1</tspan>
-        <tspan x="30" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">0</tspan>
-        <tspan x="37.749609" y="-5.875" style="font-size: 8.4px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="0" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">4</tspan>
+        <tspan x="9.972656" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">×</tspan>
+        <tspan x="22.365234" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="30" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">0</tspan>
+        <tspan x="37.749609" y="-5.875" style="font-size: 16.8px; font-family: 'DejaVu Sans'">1</tspan>
        </text>
       </g>
      </g>
@@ -127,11 +130,11 @@
 
       <g transform="translate(319.66239 408.639731)">
        <text>
-        <tspan x="0" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">6</tspan>
-        <tspan x="9.972656" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">×</tspan>
-        <tspan x="22.365234" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">1</tspan>
-        <tspan x="30" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'">0</tspan>
-        <tspan x="37.749609" y="-5.875" style="font-size: 8.4px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="0" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">6</tspan>
+        <tspan x="9.972656" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">×</tspan>
+        <tspan x="22.365234" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">1</tspan>
+        <tspan x="30" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'">0</tspan>
+        <tspan x="37.749609" y="-5.875" style="font-size: 16.8px; font-family: 'DejaVu Sans'">1</tspan>
        </text>
       </g>
      </g>
@@ -158,7 +161,7 @@
      </g>
     </g>
     <g id="text_6">
-     <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="321.342097" y="426.74059" transform="rotate(-0 321.342097 426.74059)">Stress range Δσ (MPa, log scale)</text>
+     <text style="font-size: 25.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="321.342097" y="426.74059" transform="rotate(-0 321.342097 426.74059)">Stress range Δσ (MPa, log scale)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -178,9 +181,9 @@
 
       <g style="fill: #111827" transform="translate(36.529217 311.74601)">
        <text>
-        <tspan x="0" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
-        <tspan x="7.634766" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
-        <tspan x="15.384375" y="-5.765625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #111827">6</tspan>
+        <tspan x="0" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
+        <tspan x="7.634766" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
+        <tspan x="15.384375" y="-5.765625" style="font-size: 16.8px; font-family: 'DejaVu Sans'; fill: #111827">6</tspan>
        </text>
       </g>
      </g>
@@ -198,9 +201,9 @@
 
       <g style="fill: #111827" transform="translate(36.529217 188.685422)">
        <text>
-        <tspan x="0" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
-        <tspan x="7.634766" y="-0.919" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
-        <tspan x="15.384375" y="-5.875" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #111827">7</tspan>
+        <tspan x="0" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
+        <tspan x="7.634766" y="-0.919" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
+        <tspan x="15.384375" y="-5.875" style="font-size: 16.8px; font-family: 'DejaVu Sans'; fill: #111827">7</tspan>
        </text>
       </g>
      </g>
@@ -218,9 +221,9 @@
 
       <g style="fill: #111827" transform="translate(36.529217 65.744835)">
        <text>
-        <tspan x="0" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
-        <tspan x="7.634766" y="-0.809625" style="font-size: 12px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
-        <tspan x="15.384375" y="-5.765625" style="font-size: 8.4px; font-family: 'DejaVu Sans'; fill: #111827">8</tspan>
+        <tspan x="0" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">1</tspan>
+        <tspan x="7.634766" y="-0.809625" style="font-size: 24.0px; font-family: 'DejaVu Sans'; fill: #111827">0</tspan>
+        <tspan x="15.384375" y="-5.765625" style="font-size: 16.8px; font-family: 'DejaVu Sans'; fill: #111827">8</tspan>
        </text>
       </g>
      </g>
@@ -404,7 +407,7 @@
      </g>
     </g>
     <g id="text_10">
-     <text style="font-size: 12.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="29.526287" y="207.57885" transform="rotate(-90 29.526287 207.57885)">Cycles to failure N (log scale)</text>
+     <text style="font-size: 25.0px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #111827" x="29.526287" y="207.57885" transform="rotate(-90 29.526287 207.57885)">Cycles to failure N (log scale)</text>
     </g>
    </g>
    <g id="patch_3">
@@ -439,38 +442,38 @@
     <path d="M 321.095937 183.521928  L 316.079695 182.38733  L 319.997118 179.055095  " style="fill: none; stroke: #5b6875; stroke-width: 0.9; stroke-linecap: round" />
    </g>
    <g id="text_11">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="323.160561" y="168.105422" transform="rotate(-0 323.160561 168.105422)">Knee ΔσD = 52.6 MPa</text>
+    <text style="font-size: 23.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="323.160561" y="168.105422" transform="rotate(-0 323.160561 168.105422)">Knee ΔσD = 52.6 MPa</text>
    </g>
    <g id="patch_9">
     <path d="M 257.61952 70.887571  Q 236.761246 65.73609 216.879851 60.825874  " style="fill: none; stroke: #9a6700; stroke-width: 0.9; stroke-linecap: round" />
     <path d="M 220.794193 64.161728  L 216.879851 60.825874  L 221.897139 59.695913  " style="fill: none; stroke: #9a6700; stroke-width: 0.9; stroke-linecap: round" />
    </g>
    <g id="text_12">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="223.960375" y="82.104835" transform="rotate(-0 223.960375 82.104835)">Cut-off ΔσL = 33.2 MPa</text>
+    <text style="font-size: 23.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="223.960375" y="82.104835" transform="rotate(-0 223.960375 82.104835)">Cut-off ΔσL = 33.2 MPa</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="64.649217" y="17.077969" transform="rotate(-0 64.649217 17.077969)">Configured variable-amplitude IIW FAT-class S-N curve</text>
+    <text style="font-weight: 700; font-size: 26.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="64.649217" y="17.077969" transform="rotate(-0 64.649217 17.077969)">Configured variable-amplitude IIW FAT-class S-N curve</text>
    </g>
    <g id="legend_1">
     <g id="line2d_46">
      <path d="M 587.968835 32.796094  L 599.968835 32.796094  L 611.968835 32.796094  " style="fill: none; stroke: #245a7a; stroke-width: 2; stroke-linecap: square" />
     </g>
     <g id="text_14">
-     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="621.568835" y="36.996094" transform="rotate(-0 621.568835 36.996094)">Primary branch</text>
+     <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="621.568835" y="36.996094" transform="rotate(-0 621.568835 36.996094)">Primary branch</text>
     </g>
     <g id="line2d_47">
      <path d="M 587.968835 50.797031  L 599.968835 50.797031  L 611.968835 50.797031  " style="fill: none; stroke: #0f766e; stroke-width: 2; stroke-linecap: square" />
     </g>
     <g id="text_15">
-     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="621.568835" y="54.997031" transform="rotate(-0 621.568835 54.997031)">Secondary VA branch</text>
+     <text style="font-size: 24.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #111827" x="621.568835" y="54.997031" transform="rotate(-0 621.568835 54.997031)">Secondary VA branch</text>
     </g>
    </g>
   </g>
   <g id="text_16">
-   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="464.558699" transform="rotate(-0 7.2 464.558699)">Source parameters: examples/demo/assessment.json (FAT=90 MPa, m1=3, m2=5, NC=2000000, Nknee=10000000, Ncut=100000000).</text>
+   <text style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="464.558699" transform="rotate(-0 7.2 464.558699)">Source parameters: examples/demo/assessment.json (FAT=90 MPa, m1=3, m2=5, NC=2000000, Nknee=10000000, Ncut=100000000).</text>
   </g>
   <g id="text_17">
-   <text style="font-size: 10.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="477.683699" transform="rotate(-0 7.2 477.683699)">Curve equations follow src/domain/sn_curve.cpp. Below ΔσL, VA damage is not accumulated.</text>
+   <text style="font-size: 21.0px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #5b6875" x="7.2" y="477.683699" transform="rotate(-0 7.2 477.683699)">Curve equations follow src/domain/sn_curve.cpp. Below ΔσL, VA damage is not accumulated.</text>
   </g>
  </g>
  <defs>
@@ -478,4 +481,5 @@
    <rect x="64.649217" y="23.077969" width="513.385761" height="369.001762" />
   </clipPath>
  </defs>
+  </g>
 </svg>

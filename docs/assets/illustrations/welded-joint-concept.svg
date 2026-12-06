@@ -8,9 +8,9 @@
     <style>
       * { stroke-linejoin: round; stroke-linecap: round; }
       .ink { fill: #111827; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'sans-serif'; }
-      .title { font-size: 17px; font-weight: 700; }
-      .label { font-size: 12.5px; }
-      .small { font-size: 11px; fill: #5B6875; }
+      .title { font-size: 23.8px; font-weight: 700; }
+      .label { font-size: 17.5px; }
+      .small { font-size: 15.4px; fill: #5B6875; }
       .weld { fill: #E7F3F1; stroke: #0F766E; stroke-width: 1.6; }
       .plate { fill: #FFFFFF; stroke: #111827; stroke-width: 1.4; }
       .ref { stroke: #9A6700; stroke-width: 1.5; fill: none; }

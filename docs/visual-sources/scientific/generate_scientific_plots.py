@@ -1,22 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate HSA-UQ scientific figures with a web-safe font stack.
+"""Regenerate HSA-UQ scientific figures with large, readable fonts.
 
-All numeric values come from versioned repository sources:
-  * datasets/synthetic/demo_stress_history.csv        (SHA-256 verified)
-  * examples/demo/assessment.json                     (SHA-256 verified)
-  * CLI results.json (built from the demo)            (deterministic)
-  * docs/visualization/source/refined_fea_assessment.json (recorded snapshot)
-  * docs/engineering/PERFORMANCE_RESULTS.md           (recorded benchmark)
+Strategy: Explicitly set font sizes on every Matplotlib element (titles, labels,
+ticks, legends) to bypass rcParams inconsistencies. SVG canvas is sized so that
+when embedded at GitHub column width (~700px), text displays at 14-20px.
 
 This is documentation tooling only - not compiled into the C++ application.
-
-Run from the repository root:
-
-    python docs/visual-sources/scientific/generate_scientific_plots.py \
-        --cli build/release/bin/hsa-uq-cli.exe
-
-Font: generic sans-serif (web-safe; resolves to Arial/Helvetica on most
-systems). Text remains selectable in SVG output (svg.fonttype = "none").
 """
 
 from __future__ import annotations
@@ -40,7 +29,7 @@ OUT = ROOT / "docs" / "assets" / "scientific"
 CONFIG = ROOT / "examples" / "demo" / "assessment.json"
 
 # ---------------------------------------------------------------------------
-# Design tokens (web-safe palette, mirrors docs/ui/DESIGN_TOKENS.md)
+# Design tokens (web-safe palette)
 # ---------------------------------------------------------------------------
 INK = "#111827"
 SLATE = "#5B6875"
@@ -49,30 +38,16 @@ TEAL = "#0F766E"
 AMBER = "#9A6700"
 PAPER = "#F5F7F9"
 GRID = "#D5DDE5"
+WHITE = "#FFFFFF"
 
-plt.rcParams.update(
-    {
-        "font.family": "sans-serif",
-        "font.sans-serif": ["Segoe UI", "Noto Sans", "Arial", "Liberation Sans", "DejaVu Sans"],
-        "font.size": 12,
-        "axes.titlesize": 14,
-        "axes.labelsize": 12.5,
-        "xtick.labelsize": 11,
-        "ytick.labelsize": 11,
-        "legend.fontsize": 11,
-        "figure.titlesize": 17,
-        "axes.titleweight": "bold",
-        "axes.labelcolor": INK,
-        "text.color": INK,
-        "axes.edgecolor": SLATE,
-        "axes.linewidth": 1.0,
-        "svg.fonttype": "none",
-        "figure.facecolor": PAPER,
-        "axes.facecolor": "white",
-        "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.18,
-    }
-)
+# Font sizes (pt): canvas ~1200px wide, displayed at ~700px (58% scale).
+# 24pt font → ~14px displayed. 30pt title → ~17px displayed.
+FS_TITLE = 28
+FS_LABEL = 22
+FS_TICK = 17
+FS_LEGEND = 17
+FS_ANNOT = 15
+FS_PROV = 13
 
 
 def provenance(fig, text: str, top: float = 0.02) -> None:
@@ -80,7 +55,7 @@ def provenance(fig, text: str, top: float = 0.02) -> None:
         0.005,
         top,
         text,
-        fontsize=9.5,
+        fontsize=FS_PROV,
         color=SLATE,
         wrap=True,
     )
@@ -109,7 +84,6 @@ def load_history() -> dict:
 
 
 def load_results(cli: Path | None) -> dict:
-    """Run the CLI demonstration assessment and return results.json."""
     with tempfile.TemporaryDirectory(prefix="hsa-uq-viz-") as temp_dir:
         output_dir = Path(temp_dir) / "assessment"
         completed = subprocess.run(
@@ -125,16 +99,15 @@ def load_results(cli: Path | None) -> dict:
                 f"stdout:\n{completed.stdout}\n"
                 f"stderr:\n{completed.stderr}"
             )
-        results_path = output_dir / "results.json"
-        return json.load(open(results_path, encoding="utf-8"))
+        return json.load(open(output_dir / "results.json", encoding="utf-8"))
 
 
 def load_configuration() -> dict:
-    return json.load(open(ROOT / "examples" / "demo" / "assessment.json"))
+    return json.load(open(CONFIG, encoding="utf-8"))
 
 
 def load_refined_fea() -> dict:
-    return json.load(open(ROOT / "docs" / "visualization" / "source" / "refined_fea_assessment.json"))
+    return json.load(open(ROOT / "docs" / "visualization" / "source" / "refined_fea_assessment.json", encoding="utf-8"))
 
 
 def load_performance() -> list:
@@ -160,12 +133,28 @@ def load_performance() -> list:
     return rows
 
 
+def style_axes(ax, xlabel="", ylabel="", title=""):
+    """Apply consistent large fonts to an Axes."""
+    if title:
+        ax.set_title(title, loc="left", fontsize=FS_TITLE, fontweight="bold", color=INK)
+    if xlabel:
+        ax.set_xlabel(xlabel, fontsize=FS_LABEL, color=INK)
+    if ylabel:
+        ax.set_ylabel(ylabel, fontsize=FS_LABEL, color=INK)
+    ax.tick_params(axis="x", labelsize=FS_TICK, colors=INK)
+    ax.tick_params(axis="y", labelsize=FS_TICK, colors=INK)
+    ax.grid(color=GRID, linewidth=1.0, alpha=0.7)
+    for spine in ax.spines.values():
+        spine.set_color(SLATE)
+
+
 # ---------------------------------------------------------------------------
-# Figure 01: reference-point histories
+# Figures
 # ---------------------------------------------------------------------------
 def plot_reference_histories(data):
-    fig, ax = plt.subplots(figsize=(12, 6.2))
+    fig, ax = plt.subplots(figsize=(14, 7))
     fig.patch.set_facecolor(PAPER)
+    ax.set_facecolor("white")
     time = data["time_s"]
     series = (
         ("sigma_0p4t_mpa", "0.4t", BLUE),
@@ -174,21 +163,21 @@ def plot_reference_histories(data):
         ("sigma_1p4t_mpa", "1.4t", "#6B5CA5"),
     )
     for key, label, color in series:
-        ax.plot(time, data[key], label=label, color=color, linewidth=1.6)
-    ax.set_title("Synthetic demonstration: sampled reference-point histories", loc="left")
-    ax.set_xlabel("Time (s)")
-    ax.set_ylabel("Stress (MPa)")
-    ax.grid(color=GRID, linewidth=0.6, alpha=0.7)
-    ax.legend(title="Reference position", ncol=4, loc="upper right", frameon=True)
-    provenance(fig, "Source: datasets/synthetic/demo_stress_history.csv (601 samples, SHA-256 "
-                    "2cbb9a33...). Analytical synthetic field; not FEA output or experimental evidence.", top=0.015)
+        ax.plot(time, data[key], label=label, color=color, linewidth=2.6)
+    style_axes(
+        ax,
+        xlabel="Time (s)",
+        ylabel="Stress (MPa)",
+        title="Sampled reference-point histories (synthetic demonstration)",
+    )
+    ax.legend(title="Reference position", ncol=4, loc="upper right", frameon=True,
+              fontsize=FS_LEGEND, title_fontsize=FS_LEGEND)
+    provenance(fig, "Source: datasets/synthetic/demo_stress_history.csv (601 samples). "
+                    "Analytical synthetic field; not FEA output or experimental evidence.", top=0.015)
     save(fig, "01-hotspot-reference-distances", "Synthetic reference-point stress histories",
          "Four reference-point stress histories used to demonstrate linear and quadratic hot-spot extrapolation.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 02: extrapolated histories
-# ---------------------------------------------------------------------------
 def plot_extrapolated_histories(data):
     time = data["time_s"]
     linear = [(5.0 / 3.0) * n - (2.0 / 3.0) * far
@@ -197,59 +186,55 @@ def plot_extrapolated_histories(data):
                  for n, mid, far in zip(data["sigma_0p4t_mpa"],
                                         data["sigma_0p9t_mpa"],
                                         data["sigma_1p4t_mpa"])]
-    fig, (ax, d_ax) = plt.subplots(2, 1, figsize=(12, 7.2), sharex=True)
+    fig, (ax, d_ax) = plt.subplots(2, 1, figsize=(14, 9), sharex=True)
     fig.patch.set_facecolor(PAPER)
-    ax.plot(time, linear, color=BLUE, linewidth=1.7, label="Linear IIW (0.4t, 1.0t)")
-    ax.plot(time, quadratic, color=TEAL, linewidth=1.7, label="Quadratic (0.4t, 0.9t, 1.4t)")
-    ax.axhline(0, color=SLATE, linewidth=0.8)
-    ax.set_title("Extrapolated hot-spot stress histories", loc="left")
-    ax.set_ylabel("Extrapolated stress (MPa)")
-    ax.grid(color=GRID, linewidth=0.6, alpha=0.7)
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
-    d_ax.plot(time, [q - l for q, l in zip(quadratic, linear)], color=AMBER, linewidth=1.3)
-    d_ax.axhline(0, color=SLATE, linewidth=0.8)
-    d_ax.set_title("Quadratic minus linear", loc="left", fontsize=11)
-    d_ax.set_xlabel("Time (s)")
-    d_ax.set_ylabel("Difference (MPa)")
-    d_ax.grid(color=GRID, linewidth=0.6, alpha=0.7)
+    ax.set_facecolor("white")
+    d_ax.set_facecolor("white")
+    ax.plot(time, linear, color=BLUE, linewidth=2.6, label="Linear IIW (0.4t, 1.0t)")
+    ax.plot(time, quadratic, color=TEAL, linewidth=2.6, label="Quadratic (0.4t, 0.9t, 1.4t)")
+    ax.axhline(0, color=SLATE, linewidth=1.2)
+    style_axes(ax, ylabel="Extrapolated stress (MPa)",
+               title="Extrapolated hot-spot stress histories")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0),
+              fontsize=FS_LEGEND)
+    d_ax.plot(time, [q - l for q, l in zip(quadratic, linear)], color=AMBER, linewidth=2.2)
+    d_ax.axhline(0, color=SLATE, linewidth=1.2)
+    style_axes(d_ax, xlabel="Time (s)", ylabel="Difference (MPa)",
+               title="Quadratic minus linear")
     provenance(fig, "Computed from the bundled synthetic CSV with the implemented exact weights "
-                    "5/3, -2/3 and 63/25, -56/25, 18/25. Thickness correction is not applied here.", top=0.015)
+                    "5/3, −2/3 and 63/25, −56/25, 18/25. Thickness correction is not applied here.", top=0.015)
     save(fig, "02-extrapolated-histories", "Extrapolated hot-spot stress histories",
          "Linear and quadratic hot-spot histories computed with the implemented exact weights, plus their difference.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 03: rainflow bins
-# ---------------------------------------------------------------------------
 def plot_rainflow_bins(results):
     methods = results["methods"]
-    fig, axes = plt.subplots(1, 2, figsize=(13, 6.0), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7), sharey=True)
     fig.patch.set_facecolor(PAPER)
+    for ax in axes:
+        ax.set_facecolor("white")
     for ax, m, color, label in zip(axes, methods, (BLUE, TEAL), ("Linear IIW", "Quadratic")):
         bins = m["rainflow"]["bins"]
         xs = [b["range_mpa"] for b in bins]
         ys = [b["cycles"] for b in bins]
-        ax.scatter(xs, ys, color=color, s=34, alpha=0.85, edgecolors="white", linewidths=0.4)
+        ax.scatter(xs, ys, color=color, s=80, alpha=0.85, edgecolors="white", linewidths=0.8)
         ax.set_xscale("log")
-        ax.set_title(label, loc="left", fontsize=13)
-        ax.set_xlabel("Stress range \u0394\u03c3 (MPa, log scale)")
-        ax.grid(color=GRID, linewidth=0.6, alpha=0.7, which="both")
-    axes[0].set_ylabel("Cycle count (full = 1.0, half = 0.5)")
+        style_axes(ax, xlabel="Stress range Δσ (MPa, log scale)", title=label)
+    axes[0].set_ylabel("Cycle count (full = 1.0, half = 0.5)", fontsize=FS_LABEL)
     fig.suptitle("Rainflow cycle bins from the synthetic demonstration", x=0.01, ha="left",
-                 fontsize=17, color=INK, fontweight="bold")
+                 fontsize=FS_TITLE, color=INK, fontweight="bold")
     provenance(fig, "Source: CLI AssessmentService output for examples/demo/assessment.json; "
-                    "convention thesis_four_point. Deterministic synthetic demonstration, not measured loading.", top=0.84)
+                    "convention thesis_four_point. Deterministic synthetic demonstration, not measured loading.", top=0.90)
     save(fig, "03-rainflow-bins", "Rainflow cycle bins by extrapolation method",
          "Cycle counts versus stress range for the linear and quadratic demonstration assessments using the thesis_four_point convention.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 04: Miner contributions
-# ---------------------------------------------------------------------------
 def plot_miner_contributions(results):
     methods = results["methods"]
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 6.8))
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7.5), sharey=True)
     fig.patch.set_facecolor(PAPER)
+    for ax in axes:
+        ax.set_facecolor("white")
     for ax, m, color, label in zip(axes, methods, (BLUE, TEAL), ("Linear IIW", "Quadratic")):
         contrib = [b for b in m["damage"]["per_bin"] if b.get("contribution", 0) > 0]
         contrib.sort(key=lambda b: b["range_mpa"])
@@ -257,50 +242,42 @@ def plot_miner_contributions(results):
         vals = [b["contribution"] for b in contrib]
         ax.barh(ys, vals, color=color, height=0.72)
         ax.set_xscale("log")
-        ax.set_title(label, loc="left", fontsize=13)
-        ax.set_xlabel("Damage contribution n/N (log scale)")
-        ax.grid(color=GRID, linewidth=0.6, alpha=0.7, which="both")
-        ax.tick_params(axis="y", labelsize=10)
-    axes[0].set_ylabel("Cycle bin (stress range)")
-    fig.suptitle("Non-zero Palmgren\u2013Miner damage contributions", x=0.01, ha="left",
-                 fontsize=17, color=INK, fontweight="bold")
+        style_axes(ax, xlabel="Damage contribution n/N (log scale)", title=label)
+        ax.tick_params(axis="y", labelsize=13)
+    axes[0].set_ylabel("Cycle bin (stress range)", fontsize=FS_LABEL)
+    fig.suptitle("Non-zero Palmgren–Miner damage contributions", x=0.01, ha="left",
+                 fontsize=FS_TITLE, color=INK, fontweight="bold")
     provenance(fig, "Source: CLI AssessmentService per-bin damage for the synthetic demo. "
-                    "D = \u03a3 n_k/N_k with variable-amplitude branches; ranges below the configured cut-off add no damage. "
-                    "D \u2265 1 is a design criticality index, not a physical failure threshold.", top=0.85)
+                    "D = Σ n_k/N_k with variable-amplitude branches; ranges below the configured cut-off add no damage. "
+                    "D ≥ 1 is a design criticality index, not a physical failure threshold.", top=0.90)
     save(fig, "04-miner-contributions", "Per-bin Miner damage contributions",
          "Non-zero damage contributions for every contributing stress-range bin in the linear and quadratic demonstration assessments.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 05: reference-distance sensitivity
-# ---------------------------------------------------------------------------
 def plot_sensitivity(results):
     robustness = results["robustness"]
-    fig, ax = plt.subplots(figsize=(11, 6.4))
+    fig, ax = plt.subplots(figsize=(14, 7.5))
     fig.patch.set_facecolor(PAPER)
+    ax.set_facecolor("white")
     for study, color, label in zip(robustness[:2], (BLUE, TEAL), ("Linear IIW study", "Quadratic study")):
         samples = study.get("samples", [])
         xs = [s["hot_spot_range_mpa"] for s in samples]
         ys = [s["damage"] * 1e5 for s in samples]
-        ax.scatter(xs, ys, color=color, alpha=0.72, s=38, label=f"{label} ({len(samples)} samples)")
+        ax.scatter(xs, ys, color=color, alpha=0.72, s=85, label=f"{label} ({len(samples)} samples)")
         nominal = [s for s in samples if s.get("nominal")]
         if nominal:
             ax.scatter([nominal[0]["hot_spot_range_mpa"]], [nominal[0]["damage"] * 1e5],
-                       color=color, edgecolors=INK, linewidths=0.9, s=115, marker="D", zorder=3)
-    ax.set_title("Reference-distance sensitivity (deterministic sampled sweeps)", loc="left")
-    ax.set_xlabel("Corrected hot-spot stress range (MPa)")
-    ax.set_ylabel("Miner damage (\u00d710⁻⁵)")
-    ax.grid(color=GRID, linewidth=0.6, alpha=0.7)
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+                       color=color, edgecolors=INK, linewidths=1.5, s=180, marker="D", zorder=3)
+    style_axes(ax, xlabel="Corrected hot-spot stress range (MPa)",
+               ylabel="Miner damage (×10⁻⁵)",
+               title="Reference-distance sensitivity (deterministic sampled sweeps)")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=FS_LEGEND)
     provenance(fig, "Source: AssessmentService robustness output for the synthetic demo. Diamonds mark nominal settings. "
                     "Points are deterministic sensitivity samples, not probabilities, confidence intervals, or rigorous uncertainty bounds.", top=0.015)
     save(fig, "05-reference-distance-sensitivity", "Reference-distance sensitivity",
          "Deterministic hot-spot range and Miner damage pairs from the linear and quadratic reference-distance sweeps, with nominal settings marked.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 06: S-N curve
-# ---------------------------------------------------------------------------
 def plot_sn_curve(configuration):
     params = configuration["s_n"]
     fat = float(params["fatigue_class_mpa"])
@@ -324,80 +301,74 @@ def plot_sn_curve(configuration):
     primary_life = [c1 * s ** (-m1) for s in primary]
     secondary_life = [c2 * s ** (-m2) for s in secondary]
 
-    fig, ax = plt.subplots(figsize=(10.5, 6.4))
+    fig, ax = plt.subplots(figsize=(12, 7.5))
     fig.patch.set_facecolor(PAPER)
-    ax.plot(primary, primary_life, color=BLUE, linewidth=2.0, label="Primary branch (m\u2081)")
-    ax.plot(secondary, secondary_life, color=TEAL, linewidth=2.0, label="Secondary VA branch (m\u2082)")
-    ax.axvline(sigma_d, color=SLATE, linestyle="--", linewidth=1.0)
-    ax.axvline(sigma_l, color=AMBER, linestyle=":", linewidth=1.4)
+    ax.set_facecolor("white")
+    ax.plot(primary, primary_life, color=BLUE, linewidth=3, label="Primary branch (m₁)")
+    ax.plot(secondary, secondary_life, color=TEAL, linewidth=3, label="Secondary VA branch (m₂)")
+    ax.axvline(sigma_d, color=SLATE, linestyle="--", linewidth=1.6)
+    ax.axvline(sigma_l, color=AMBER, linestyle=":", linewidth=2.0)
     ax.axvspan(sigma_l / 2.0, sigma_l, color=SLATE, alpha=0.08)
-    ax.annotate(f"Knee \u0394\u03c3D = {sigma_d:.1f} MPa", xy=(sigma_d, n_knee),
-                xytext=(10, 14), textcoords="offset points", fontsize=11.5, color=INK,
-                arrowprops={"arrowstyle": "->", "color": SLATE, "lw": 0.9})
-    ax.annotate(f"Cut-off \u0394\u03c3L = {sigma_l:.1f} MPa", xy=(sigma_l, n_cut),
-                xytext=(10, -20), textcoords="offset points", fontsize=11.5, color=INK,
-                arrowprops={"arrowstyle": "->", "color": AMBER, "lw": 0.9})
+    ax.annotate(f"Knee ΔσD = {sigma_d:.1f} MPa", xy=(sigma_d, n_knee),
+                xytext=(18, 24), textcoords="offset points", fontsize=FS_ANNOT, color=INK,
+                arrowprops={"arrowstyle": "->", "color": SLATE, "lw": 1.4})
+    ax.annotate(f"Cut-off ΔσL = {sigma_l:.1f} MPa", xy=(sigma_l, n_cut),
+                xytext=(18, -36), textcoords="offset points", fontsize=FS_ANNOT, color=INK,
+                arrowprops={"arrowstyle": "->", "color": AMBER, "lw": 1.4})
     ax.set_xscale("log")
     ax.set_yscale("log")
     ax.set_xlim(sigma_l / 2.0, high)
     ax.set_ylim(n_c / 10.0, n_cut * 2.0)
-    ax.set_title("Configured variable-amplitude IIW FAT-class S-N curve", loc="left")
-    ax.set_xlabel("Stress range \u0394\u03c3 (MPa, log scale)")
-    ax.set_ylabel("Cycles to failure N (log scale)")
-    ax.grid(color=GRID, linewidth=0.6, alpha=0.7, which="both")
-    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+    style_axes(ax, xlabel="Stress range Δσ (MPa, log scale)",
+               ylabel="Cycles to failure N (log scale)",
+               title="Configured variable-amplitude IIW FAT-class S-N curve")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=FS_LEGEND)
     provenance(fig, f"Source parameters: examples/demo/assessment.json (FAT={fat:g} MPa, "
                     f"m1={m1:g}, m2={m2:g}, N_C={n_c:.0f}, N_knee={n_knee:.0f}, N_cut={n_cut:.0f}). "
-                    "Curve equations follow src/domain/sn_curve.cpp; below \u0394\u03c3L, VA damage is not accumulated.", top=0.015)
+                    "Curve equations follow src/domain/sn_curve.cpp; below ΔσL, VA damage is not accumulated.", top=0.015)
     save(fig, "06-configured-sn-curve", "Configured variable-amplitude S-N curve",
          "Configured fatigue curve showing the primary and secondary branches, derived knee stress, and cut-off stress.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 07: refined FEA cases
-# ---------------------------------------------------------------------------
 def plot_refined_fea(cases):
-    fig, (s_ax, d_ax) = plt.subplots(1, 2, figsize=(12.5, 6.2))
+    fig, (s_ax, d_ax) = plt.subplots(1, 2, figsize=(15, 7.5))
     fig.patch.set_facecolor(PAPER)
+    s_ax.set_facecolor("white")
+    d_ax.set_facecolor("white")
     labels = [f"{c['label']}\n{c['elements']:,} C3D20R elements\n{c['rainflow_cycles']:.1f} cycles"
               for c in cases]
     positions = list(range(len(cases)))
     for ax in (s_ax, d_ax):
-        ax.set_xticks(positions, labels, fontsize=10.5)
-        ax.tick_params(axis="x", pad=7)
-        ax.grid(color=GRID, linewidth=0.6, alpha=0.7, axis="y")
+        ax.set_xticks(positions, labels, fontsize=15)
+        ax.tick_params(axis="x", pad=12)
+        ax.grid(color=GRID, linewidth=1.0, alpha=0.7, axis="y")
     colors = [BLUE, TEAL]
     s_ax.bar(positions, [c["hot_spot_range_mpa"] for c in cases], color=colors[:len(cases)], width=0.62)
-    s_ax.set_title("Hot-spot stress range", loc="left")
-    s_ax.set_ylabel("Stress range (MPa)")
+    style_axes(s_ax, ylabel="Stress range (MPa)", title="Hot-spot stress range")
     for x, c in zip(positions, cases):
-        s_ax.text(x, c["hot_spot_range_mpa"] + 4, f"{c['hot_spot_range_mpa']:.1f} MPa",
-                  ha="center", fontsize=11.5, color=INK)
+        s_ax.text(x, c["hot_spot_range_mpa"] + 8, f"{c['hot_spot_range_mpa']:.1f} MPa",
+                  ha="center", fontsize=16, color=INK)
     d_ax.bar(positions, [c["miner_damage"] * 1e4 for c in cases], color=colors[:len(cases)], width=0.62)
-    d_ax.set_title("Miner damage", loc="left")
-    d_ax.set_ylabel("Damage (\u00d710⁻⁴)")
+    style_axes(d_ax, ylabel="Damage (×10⁻⁴)", title="Miner damage")
     for x, c in zip(positions, cases):
-        d_ax.text(x, c["miner_damage"] * 1e4 + 0.0008, f"{c['miner_damage']:.3e}",
-                  ha="center", fontsize=11.5, color=INK)
+        d_ax.text(x, c["miner_damage"] * 1e4 + 0.001, f"{c['miner_damage']:.3e}",
+                  ha="center", fontsize=16, color=INK)
     fig.suptitle("Two locally completed refined FEA cases", x=0.01, ha="left",
-                 fontsize=17, color=INK, fontweight="bold")
-    provenance(fig, "Gmsh \u2192 CalculiX ccx_i8 \u2192 generated 570-sample CSV \u2192 CLI AssessmentService. "
+                 fontsize=FS_TITLE, color=INK, fontweight="bold")
+    provenance(fig, "Gmsh → CalculiX ccx_i8 → generated 570-sample CSV → CLI AssessmentService. "
                     "Synthetic proportional scaling of one static FEA solution; not measured loading or experimental validation. "
-                    "These are geometry variants, not a mesh-convergence study.", top=0.84)
+                    "These are geometry variants, not a mesh-convergence study.", top=0.90)
     save(fig, "07-refined-fea-cases", "Refined finite-element case results",
          "Comparison of two refined geometry variants; each fatigue assessment used a generated proportional load history, not measured data.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 08: method comparison
-# ---------------------------------------------------------------------------
 def plot_method_comparison(results):
     comparison = results["comparison"]
     methods = results["methods"]
-    fig, (s_ax, d_ax) = plt.subplots(1, 2, figsize=(12.5, 6.0))
+    fig, (s_ax, d_ax) = plt.subplots(1, 2, figsize=(15, 7.5))
     fig.patch.set_facecolor(PAPER)
-    for ax in (s_ax, d_ax):
-        ax.grid(color=GRID, linewidth=0.6, alpha=0.7, axis="y")
+    s_ax.set_facecolor("white")
+    d_ax.set_facecolor("white")
     names = ("Linear IIW", "Quadratic")
     positions = [0, 1]
     width = 0.36
@@ -405,63 +376,54 @@ def plot_method_comparison(results):
     corrected = [comparison["linear_hot_spot_range_mpa"], comparison["quadratic_hot_spot_range_mpa"]]
     s_ax.bar([p - width / 2 for p in positions], uncorrected, width=width, color=SLATE, label="Uncorrected")
     s_ax.bar([p + width / 2 for p in positions], corrected, width=width, color=BLUE, label="Corrected")
-    s_ax.set_xticks(positions, names)
-    s_ax.set_ylabel("Hot-spot stress range (MPa)")
-    s_ax.set_title("Stress range", loc="left")
-    s_ax.legend(frameon=True, loc="upper left")
+    s_ax.set_xticks(positions, names, fontsize=17)
+    style_axes(s_ax, ylabel="Hot-spot stress range (MPa)", title="Stress range")
+    s_ax.legend(frameon=True, loc="upper left", fontsize=FS_LEGEND)
     for x, v in zip([p + width / 2 for p in positions], corrected):
-        s_ax.text(x, v + 3, f"{v:.2f}", ha="center", fontsize=11.5, color=INK)
+        s_ax.text(x, v + 8, f"{v:.2f}", ha="center", fontsize=16, color=INK)
     damages = [m["damage"]["total_damage"] * 1e5 for m in methods]
     d_ax.bar(positions, damages, width=0.52, color=[BLUE, TEAL])
-    d_ax.set_xticks(positions, names)
-    d_ax.set_ylabel("Miner damage (\u00d710⁻⁵)")
-    d_ax.set_title("Damage", loc="left")
+    d_ax.set_xticks(positions, names, fontsize=17)
+    style_axes(d_ax, ylabel="Miner damage (×10⁻⁵)", title="Damage")
     for x, v in zip(positions, damages):
-        d_ax.text(x, v + 0.05, f"{v:.3f}", ha="center", fontsize=11.5, color=INK)
+        d_ax.text(x, v + 0.12, f"{v:.3f}", ha="center", fontsize=16, color=INK)
     fig.suptitle("Demonstration method comparison", x=0.01, ha="left",
-                 fontsize=17, color=INK, fontweight="bold")
+                 fontsize=FS_TITLE, color=INK, fontweight="bold")
     provenance(fig, f"Source: CLI AssessmentService comparison for the synthetic demo. "
-                    f"\u0394\u03c3 difference {comparison['sigma_difference_mpa']:.3f} MPa "
+                    f"Δσ difference {comparison['sigma_difference_mpa']:.3f} MPa "
                     f"({comparison['sigma_relative_difference_percent']:.2f}%) and damage difference "
-                    f"{comparison['damage_relative_difference_percent']:.2f}%. Not experimental evidence.", top=0.84)
+                    f"{comparison['damage_relative_difference_percent']:.2f}%. Not experimental evidence.", top=0.90)
     save(fig, "08-method-comparison", "Linear versus quadratic demonstration comparison",
          "Corrected and uncorrected hot-spot stress ranges and Miner damage for the linear and quadratic synthetic demonstration assessments.")
 
 
-# ---------------------------------------------------------------------------
-# Figure 10: performance
-# ---------------------------------------------------------------------------
 def plot_performance(rows):
     samples = [r["samples"] for r in rows]
-    fig, (t_ax, r_ax) = plt.subplots(1, 2, figsize=(13, 6.0))
+    fig, (t_ax, r_ax) = plt.subplots(1, 2, figsize=(15, 7.5))
     fig.patch.set_facecolor(PAPER)
-    for ax in (t_ax, r_ax):
-        ax.grid(color=GRID, linewidth=0.6, alpha=0.7, which="both")
+    t_ax.set_facecolor("white")
+    r_ax.set_facecolor("white")
     t_ax.plot(samples, [r["before_seconds"] for r in rows], marker="o", color=SLATE,
-              linewidth=1.6, label="Before")
+              linewidth=2.6, markersize=9, label="Before")
     t_ax.plot(samples, [r["after_seconds"] for r in rows], marker="s", color=BLUE,
-              linewidth=1.6, label="After")
+              linewidth=2.6, markersize=9, label="After")
     t_ax.set_xscale("log")
     t_ax.set_yscale("log")
-    t_ax.set_title("Wall-clock time", loc="left")
-    t_ax.set_xlabel("Samples (log scale)")
-    t_ax.set_ylabel("Seconds (log scale)")
-    t_ax.legend(frameon=True, loc="upper left")
+    style_axes(t_ax, xlabel="Samples (log scale)", ylabel="Seconds (log scale)", title="Wall-clock time")
+    t_ax.legend(frameon=True, loc="upper left", fontsize=FS_LEGEND)
     r_ax.plot(samples, [r["before_rate"] for r in rows], marker="o", color=SLATE,
-              linewidth=1.6, label="Before")
+              linewidth=2.6, markersize=9, label="Before")
     r_ax.plot(samples, [r["after_rate"] for r in rows], marker="s", color=TEAL,
-              linewidth=1.6, label="After")
+              linewidth=2.6, markersize=9, label="After")
     r_ax.set_xscale("log")
-    r_ax.set_title("Throughput", loc="left")
-    r_ax.set_xlabel("Samples (log scale)")
-    r_ax.set_ylabel("Samples per second")
-    r_ax.legend(frameon=True, loc="upper left")
+    style_axes(r_ax, xlabel="Samples (log scale)", ylabel="Samples per second", title="Throughput")
+    r_ax.legend(frameon=True, loc="upper left", fontsize=FS_LEGEND)
     final = rows[-1]
     improvement = 100.0 * (final["before_seconds"] - final["after_seconds"]) / final["before_seconds"]
     fig.suptitle(f"Recorded before/after performance | {final['samples']:,.0f} samples: {improvement:.1f}% faster",
-                 x=0.01, ha="left", fontsize=17, color=INK, fontweight="bold")
+                 x=0.01, ha="left", fontsize=FS_TITLE, color=INK, fontweight="bold")
     provenance(fig, "Source: docs/engineering/PERFORMANCE_RESULTS.md. Single measured run per sample size. "
-                    "Timing variance dominates the 100-sample case; this is software throughput, not fatigue evidence.", top=0.84)
+                    "Timing variance dominates the 100-sample case; this is software throughput, not fatigue evidence.", top=0.90)
     save(fig, "10-performance-comparison", "Recorded before/after performance",
          "Measured wall-clock time and throughput before and after the documented pipeline optimizations at five sample sizes.")
 
@@ -469,12 +431,8 @@ def plot_performance(rows):
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", type=Path, help="Path to hsa-uq-cli executable")
-    parser.add_argument(
-        "--out-dir",
-        type=Path,
-        default=OUT,
-        help="Directory for generated SVG files",
-    )
+    parser.add_argument("--out-dir", type=Path, default=OUT,
+                        help="Directory for generated SVG files")
     return parser.parse_args()
 
 

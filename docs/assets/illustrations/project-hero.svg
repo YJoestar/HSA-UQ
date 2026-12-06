@@ -16,8 +16,8 @@
       .navy { fill: #245A7A; }
       .teal { fill: #0F766E; }
       .ink { fill: #111827; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'sans-serif'; }
-      .label { font-size: 13px; }
-      .small { font-size: 11px; fill: #5B6875; }
+      .label { font-size: 18.2px; }
+      .small { font-size: 15.4px; fill: #5B6875; }
     </style>
     <marker id="flowarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <polygon points="0,0 7,3.5 0,7" fill="#0F766E"/>
