@@ -11,9 +11,11 @@ Usage:
   python connect_to_fatigue.py <workdir> [--history demo|constant]
 """
 
+import argparse
 import json
 import math
 import os
+import shutil
 import sys
 import hashlib
 import subprocess
@@ -102,16 +104,45 @@ def git_revision():
     return revision
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: python connect_to_fatigue.py <workdir> [--history demo|constant]")
-        sys.exit(1)
+def find_assessment_cli(cli_path=None):
+    if cli_path:
+        candidate = os.path.abspath(cli_path)
+        if not os.path.isfile(candidate):
+            raise FileNotFoundError(f"HSA-UQ CLI not found: {candidate}")
+        return candidate
 
-    workdir = sys.argv[1]
-    history_type = "demo"
-    for arg in sys.argv[2:]:
-        if arg.startswith("--history="):
-            history_type = arg.split("=", 1)[1]
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    candidates = [
+        os.path.join(repo_root, "build", "release", "bin", "hsa-uq-cli.exe"),
+        os.path.join(repo_root, "build", "debug", "bin", "hsa-uq-cli.exe"),
+        os.path.join(repo_root, "build", "bin", "hsa-uq-cli.exe"),
+    ]
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    on_path = shutil.which("hsa-uq-cli")
+    if on_path:
+        return on_path
+    raise FileNotFoundError(
+        "HSA-UQ CLI not found; build it or pass its path with --cli"
+    )
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Generate a fatigue history from FEA stresses and run AssessmentService."
+    )
+    parser.add_argument("workdir", help="Solved FEA directory")
+    parser.add_argument(
+        "--history", choices=("demo", "constant"), default="demo",
+        help="Proportional load-history pattern (default: demo)",
+    )
+    parser.add_argument(
+        "--cli", help="Path to hsa-uq-cli (defaults to the repository build output)"
+    )
+    args = parser.parse_args(argv)
+    workdir = os.path.abspath(args.workdir)
+    history_type = args.history
 
     # Read FEA configuration
     config_path = os.path.join(workdir, "fea_config.json")
@@ -234,6 +265,22 @@ def main():
 
     print(f"Assessment configuration JSON: {out_config}")
 
+    cli_path = find_assessment_cli(args.cli)
+    assessment = subprocess.run(
+        [cli_path, "run", out_config, "--no-report"],
+        capture_output=True,
+        text=True,
+        cwd=os.path.abspath(os.path.join(os.path.dirname(__file__), "..")),
+    )
+    if assessment.stdout:
+        print(assessment.stdout, end="")
+    if assessment.stderr:
+        print(assessment.stderr, file=sys.stderr, end="")
+    if assessment.returncode != 0:
+        raise SystemExit(
+            f"AssessmentService failed with exit code {assessment.returncode}"
+        )
+
     # Compute checksums
     csv_sha = sha256_file(out_csv)
     config_sha = sha256_file(out_config)
@@ -247,7 +294,7 @@ def main():
     print(f"Reference points: {len(ref_points)}")
     print(f"Load history steps: {len(load_history)}")
     print(f"Hot spot stress range (linear IIW): ~{ref_points[sorted_keys[0]]['sigma_n_MPa'] * 2:.1f} MPa (fully reversed)")
-    print("\nReady for HSA-UQ AssessmentService!")
+    print("AssessmentService run: PASS")
 
 
 if __name__ == "__main__":

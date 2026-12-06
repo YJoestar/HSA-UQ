@@ -191,8 +191,16 @@ def main():
         sys.exit(1)
 
     workdir = sys.argv[1]
-    run_name = os.path.basename(os.path.normpath(workdir)).lower()
-    representation = "nofillet" if "nofillet" in run_name.split("_") else "fillet"
+    geo_path = os.path.join(workdir, "profile.geo")
+    if not os.path.exists(geo_path):
+        raise FileNotFoundError(f"Geometry file not found: {geo_path}")
+    with open(geo_path, encoding="utf-8") as geometry_file:
+        geometry_header = geometry_file.readline()
+    fillet_match = re.search(r"\bfillet\s*=\s*(true|false)\b",
+                             geometry_header, re.IGNORECASE)
+    if fillet_match is None:
+        raise ValueError(f"Could not determine weld representation from {geo_path}")
+    representation = "fillet" if fillet_match.group(1).lower() == "true" else "nofillet"
     frd_path = os.path.join(workdir, "model.frd")
     inp_path = os.path.join(workdir, "model.inp")
 

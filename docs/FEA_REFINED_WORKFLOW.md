@@ -1,9 +1,13 @@
 # Refined FEA-to-Fatigue Workflow
 
-The refined mesh level now uses local refinement instead of applying 0.5 mm
+The refined mesh level uses local refinement instead of applying 0.5 mm
 elements to the entire plate. The generator keeps 0.5 mm resolution around the
 weld toe and reference points (x = 22–50 mm, y = 42–66 mm) and uses 1.0 mm
 elements in the far field. Coarse and medium mesh settings are unchanged.
+`python fea/pipeline.py refined with_fillet` (or `without_fillet`) now runs
+meshing, CalculiX, stress post-processing, CSV/config generation, and the CLI
+`AssessmentService` in one checked workflow. `--out` selects an isolated output
+directory; `--cli` selects the HSA-UQ CLI executable.
 
 The geometry is extruded as a recombined hexahedral mesh. The C3D27-to-C3D20R
 converter maps edge nodes from their geometric corner pairs and omits unused
@@ -20,9 +24,11 @@ Validated with Gmsh 4.15.2 and CalculiX ccx_i8 2.23:
 | Refined, no fillet | 13,380 | Solver exit 0 |
 | Refined, fillet | 14,190 | Solver exit 0 |
 
-Both refined runs produced CalculiX `.frd` output and reference-point stress
-histories from the displacement-gradient postprocessor. The proportional
-load-history generator then produced a 570-sample fatigue CSV for each case.
+Both refined runs completed locally in the Windows validation environment,
+produced usable CalculiX `.frd` output and reference-point stress histories,
+and generated a 570-sample fatigue CSV. The final CLI invocation ran
+`AssessmentService` on each generated CSV; the output below is from that
+end-to-end run.
 
 ## AssessmentService Results
 

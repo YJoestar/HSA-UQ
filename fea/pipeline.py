@@ -8,6 +8,7 @@ Writes CalculiX .inp files with C3D20R elements, boundary conditions,
 material, loads, and output requests.
 """
 
+import argparse
 import subprocess
 import os
 import sys
@@ -37,7 +38,7 @@ REFINEMENT_BOX = {
 
 def run_gmsh(geo_path, out_path):
     cmd = [GMSH_EXE, geo_path, "-2", "-format", "inp", "-o", out_path]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    result = subprocess.run(cmd, text=True, timeout=300)
     return result
 
 
@@ -350,18 +351,37 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("Usage: python pipeline.py <mesh_size> [with_fillet|without_fillet]")
-        sys.exit(1)
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Generate, solve, post-process, and assess an HSA-UQ FEA case."
+    )
+    parser.add_argument("mesh", choices=tuple(MESH_SIZES))
+    parser.add_argument(
+        "weld",
+        nargs="?",
+        choices=("with_fillet", "without_fillet"),
+        default="with_fillet",
+    )
+    parser.add_argument("--out", help="Output directory (defaults under fea/experiments)")
+    parser.add_argument("--cli", help="Path to hsa-uq-cli for the fatigue assessment")
+    parser.add_argument(
+        "--history",
+        choices=("demo", "constant"),
+        default="demo",
+        help="Proportional fatigue load history",
+    )
+    args = parser.parse_args(argv)
 
-    mesh_size = sys.argv[1]
-    with_fillet = len(sys.argv) < 3 or sys.argv[2].lower() != "without_fillet"
-
+    mesh_size = args.mesh
+    with_fillet = args.weld == "with_fillet"
     lc_value = MESH_SIZES[mesh_size]
     weld_tag = "fillet" if with_fillet else "nofillet"
 
-    workdir = f"fea/experiments/run_{mesh_size}_{weld_tag}"
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    default_workdir = os.path.join(
+        repo_root, "fea", "experiments", f"run_{mesh_size}_{weld_tag}"
+    )
+    workdir = os.path.abspath(args.out) if args.out else default_workdir
     os.makedirs(workdir, exist_ok=True)
 
     print(f"HSA-UQ FEA: {mesh_size}, {'fillet' if with_fillet else 'nofillet'}")
@@ -376,8 +396,9 @@ def main():
     result = run_gmsh(geo_path, msh_path)
     print(f"Gmsh exit: {result.returncode}")
     if result.returncode != 0:
-        print(f"Gmsh stderr: {result.stderr[:300]}")
-        return
+        raise SystemExit(f"Gmsh failed with exit code {result.returncode}")
+    if not os.path.isfile(msh_path) or os.path.getsize(msh_path) == 0:
+        raise SystemExit(f"Gmsh did not create a mesh: {msh_path}")
 
     # Step 3: Parse 2D mesh
     nodes_2d, quads = parse_gmsh_inp(msh_path)
@@ -396,10 +417,10 @@ def main():
     # Step 6: Run CalculiX
     print("Running CalculiX...")
     cmd = [CCX_EXE, "-i", "model"]
-    result = subprocess.run(cmd, capture_output=True, text=True, timeout=300, cwd=workdir)
+    result = subprocess.run(cmd, timeout=300, cwd=workdir)
     print(f"CalculiX exit: {result.returncode}")
     if result.returncode != 0:
-        print(f"CCX stderr: {result.stderr[:500]}")
+        raise SystemExit(f"CalculiX failed with exit code {result.returncode}")
 
     # Check outputs
     for ext in [".frd", ".dat", ".sta", ".cvg"]:
@@ -410,7 +431,37 @@ def main():
         else:
             print(f"  {ext}: missing")
 
+    frd_path = os.path.join(workdir, "model.frd")
+    if not os.path.isfile(frd_path) or os.path.getsize(frd_path) <= 100:
+        raise SystemExit("CalculiX did not produce a usable FRD results file")
+
     print(f"SHA-256: {sha256_file(inp_path)[:16]}...")
+
+    postprocess_script = os.path.join(os.path.dirname(__file__), "postprocess.py")
+    print("Extracting weld-toe stress history...", flush=True)
+    result = subprocess.run(
+        [sys.executable, "-u", postprocess_script, workdir], cwd=repo_root
+    )
+    if result.returncode != 0:
+        raise SystemExit(f"FEA post-processing failed with exit code {result.returncode}")
+
+    fatigue_script = os.path.join(os.path.dirname(__file__), "connect_to_fatigue.py")
+    command = [
+        sys.executable,
+        "-u",
+        fatigue_script,
+        workdir,
+        "--history",
+        args.history,
+    ]
+    if args.cli:
+        command.extend(["--cli", os.path.abspath(args.cli)])
+    print("Running HSA-UQ fatigue assessment...", flush=True)
+    result = subprocess.run(command, cwd=repo_root)
+    if result.returncode != 0:
+        raise SystemExit(f"Fatigue assessment failed with exit code {result.returncode}")
+
+    print(f"Complete FEA-to-fatigue workflow succeeded: {workdir}")
 
 
 if __name__ == "__main__":
