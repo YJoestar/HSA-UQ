@@ -50,6 +50,9 @@ struct AssessmentResult {
 class AssessmentService {
 public:
     [[nodiscard]] Result<AssessmentResult> run(const AssessmentConfiguration& configuration,
+                                               const StressDataset& dataset) const;
+
+    [[nodiscard]] Result<AssessmentResult> run(const AssessmentConfiguration& configuration,
                                                const StressDataset& dataset,
                                                const std::string& datasetPath,
                                                const std::string& configurationPath,

@@ -65,6 +65,11 @@ MethodComparison AssessmentResult::comparison() const {
 }
 
 Result<AssessmentResult> AssessmentService::run(const AssessmentConfiguration& configuration,
+                                                const StressDataset& dataset) const {
+    return run(configuration, dataset, {}, {}, {}, {});
+}
+
+Result<AssessmentResult> AssessmentService::run(const AssessmentConfiguration& configuration,
                                                 const StressDataset& dataset,
                                                 const std::string& datasetPath,
                                                 const std::string& configurationPath,

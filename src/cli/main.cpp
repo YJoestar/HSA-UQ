@@ -10,6 +10,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <iostream>
+#include <limits>
 #include <string>
 
 using namespace hsa;
@@ -68,6 +69,116 @@ void printReportSummary(const hsa::AssessmentResult& result) {
               << (primary->pipeline.damage.critical ? "yes" : "no") << "\n";
 }
 
+void runInteractiveMenu(const std::filesystem::path& exePath) {
+    for (;;) {
+        std::cout << "\nHSA-UQ menu interactif\n"
+                  << "1. Valider une configuration\n"
+                  << "2. Executer une evaluation\n"
+                  << "3. Afficher les informations\n"
+                  << "4. Executer la verification AV1-AV10\n"
+                  << "5. Etat Gmsh / CalculiX\n"
+                  << "6. Quitter\n"
+                  << "Selection: " << std::flush;
+
+        int choice = 0;
+        if (!(std::cin >> choice)) {
+            if (std::cin.eof()) {
+                std::cout << "\nFin d'entree: fermeture du menu.\n";
+                return;
+            }
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Selection invalide. Entrez un nombre entre 1 et 6.\n";
+            continue;
+        }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+        if (choice == 6) {
+            std::cout << "Fermeture de HSA-UQ.\n";
+            return;
+        }
+
+        if (choice == 1 || choice == 2) {
+            std::cout << "Chemin de la configuration JSON: " << std::flush;
+            std::string path;
+            if (!std::getline(std::cin, path) || path.empty()) {
+                if (std::cin.eof()) {
+                    std::cout << "\nFin d'entree: fermeture du menu.\n";
+                    return;
+                }
+                std::cout << "Chemin vide.\n";
+                continue;
+            }
+
+            auto executed = hsa::executeAssessmentFile(path);
+            if (!executed) {
+                printError(executed.error());
+                continue;
+            }
+            if (choice == 1) {
+                std::cout << "Configuration et jeu de donnees valides.\n";
+                std::cout << "  Projet: "
+                          << executed.value().result.configuration.project_name << "\n";
+                std::cout << "  Echantillons: " << executed.value().result.sample_count << "\n";
+                continue;
+            }
+
+            const auto& assessment = executed.value().result;
+            printReportSummary(assessment);
+            const auto plotly = findPlotly({}, exePath);
+            if (plotly.empty()) {
+                std::cout << "Aucun rapport HTML: plotly.min.js introuvable.\n";
+                continue;
+            }
+            std::filesystem::path out =
+                std::filesystem::current_path() / "reports" / assessment.assessment_id;
+            hsa::ReportOptions options;
+            options.outputDirectory = out;
+            options.plotlyScriptPath = plotly;
+            options.reportTitle = "HSA-UQ Assessment Report";
+            options.verification = hsa::BenchmarkRunner::runCoreVerification();
+            auto report = hsa::ReportGenerator::generate(
+                assessment, executed.value().dataset.dataset, options);
+            if (!report) {
+                printError(report.error());
+            } else {
+                std::cout << "  Rapport: " << report.value().html.string() << "\n";
+            }
+            continue;
+        }
+
+        if (choice == 3) {
+            std::cout << hsa::kApplicationName << " " << hsa::kApplicationVersion << "\n";
+            std::cout << "Standard: " << hsa::kBuildStandard << "\n";
+            std::cout << "Schema: " << hsa::kSchemaVersion << "\n";
+            continue;
+        }
+
+        if (choice == 4) {
+            const auto report = hsa::BenchmarkRunner::runCoreVerification();
+            for (const auto& item : report.cases) {
+                std::cout << item.id << "  "
+                          << hsa::BenchmarkRunner::statusName(item.status) << "  "
+                          << item.name << "\n";
+            }
+            std::cout << report.passed << " passed, " << report.failed << " failed, "
+                      << report.notRun << " not run\n";
+            continue;
+        }
+
+        if (choice == 5) {
+            FEAExecutionService svc;
+            std::cout << "CalculiX: "
+                      << (svc.solverAvailable() ? svc.solverPath() : "not found") << "\n";
+            std::cout << "Gmsh: "
+                      << (svc.mesherAvailable() ? svc.mesherPath() : "not found") << "\n";
+            continue;
+        }
+
+        std::cout << "Selection invalide. Entrez un nombre entre 1 et 6.\n";
+    }
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -79,6 +190,8 @@ int main(int argc, char** argv) {
     std::string outputPath;
     std::string plotlyPath;
     bool noReport = false;
+    bool interactive = false;
+    app.add_flag("--interactive", interactive, "Open the interactive terminal menu");
 
     auto* run = app.add_subcommand("run", "Run an assessment from a JSON configuration");
     run->add_option("config", configPath, "Assessment configuration JSON")->required();
@@ -128,6 +241,11 @@ int main(int argc, char** argv) {
     auto* feaStatus = fea->add_subcommand("status", "Show CalculiX solver status");
 
     CLI11_PARSE(app, argc, argv);
+
+    if (interactive) {
+        runInteractiveMenu(exePath);
+        return 0;
+    }
 
     if (*info) {
         std::cout << hsa::kApplicationName << " " << hsa::kApplicationVersion << "\n";

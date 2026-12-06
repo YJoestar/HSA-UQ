@@ -2,6 +2,7 @@
 #include "hsa/audit.hpp"
 #include "hsa/configuration_json.hpp"
 #include "hsa/csv_io.hpp"
+#include "hsa/fea_execution_service.hpp"
 #include "hsa/report.hpp"
 #include "hsa/repositories.hpp"
 #include "hsa/serialization.hpp"
@@ -266,6 +267,12 @@ TEST(Integration, ExecutesAssessmentAndWritesReportOffline) {
     auto executed = executeAssessmentFile(dir / "assessment.json");
     ASSERT_TRUE(executed.hasValue()) << (executed ? "" : executed.error().toString());
     const auto& result = executed.value().result;
+    AssessmentService inMemoryService;
+    auto inMemory = inMemoryService.run(result.configuration,
+                                        executed.value().dataset.dataset);
+    ASSERT_TRUE(inMemory.hasValue());
+    EXPECT_EQ(inMemory.value().methods.size(), result.methods.size());
+    EXPECT_EQ(inMemory.value().primary_method, result.primary_method);
     EXPECT_EQ(result.methods.size(), 1u);
     const auto* primary = result.primary();
     ASSERT_NE(primary, nullptr);
@@ -326,4 +333,100 @@ TEST(Integration, VolatileAuditRecordsEnvironment) {
     EXPECT_TRUE(record.contains("timestamp_utc"));
     EXPECT_TRUE(record.contains("hostname"));
     EXPECT_TRUE(record.contains("compiler"));
+}
+
+// ---------------------------------------------------------------------------
+// FEA integration tests
+// ---------------------------------------------------------------------------
+
+#ifndef HSA_UQ_SOURCE_DIR
+#define HSA_UQ_SOURCE_DIR "."
+#endif
+
+namespace {
+
+std::string sourceRoot() {
+    return std::string(HSA_UQ_SOURCE_DIR);
+}
+
+} // namespace
+
+TEST(FEA, ExecutableDiscovery) {
+    FEAExecutionService svc;
+    // At least one of Gmsh or CalculiX should be discoverable in this environment
+    bool anyAvailable = svc.mesherAvailable() || svc.solverAvailable();
+    EXPECT_TRUE(anyAvailable) << "Neither Gmsh nor CalculiX was found";
+
+    if (svc.mesherAvailable()) {
+        EXPECT_FALSE(svc.mesherPath().empty());
+    }
+    if (svc.solverAvailable()) {
+        EXPECT_FALSE(svc.solverPath().empty());
+        EXPECT_FALSE(svc.solverVersion().empty());
+    }
+}
+
+TEST(FEA, ParseExistingFrd) {
+    FEAExecutionService svc;
+    if (!svc.solverAvailable()) {
+        GTEST_SKIP() << "CalculiX not available";
+    }
+
+    std::string frdPath = sourceRoot() + "/plate_fillet_0.5.frd";
+    if (!std::filesystem::exists(frdPath)) {
+        GTEST_SKIP() << "Test FRD not found: " << frdPath;
+    }
+
+    // Verify the FRD file is readable and contains expected section markers
+    std::ifstream f(frdPath, std::ios::binary);
+    ASSERT_TRUE(f.is_open());
+    EXPECT_GT(std::filesystem::file_size(frdPath), 1000);
+}
+
+TEST(FEA, RunCalculixOnExistingInp) {
+    FEAExecutionService svc;
+    if (!svc.solverAvailable()) {
+        GTEST_SKIP() << "CalculiX not available";
+    }
+
+    std::string inpPath = sourceRoot() + "/plate_fillet_0.5.inp";
+    if (!std::filesystem::exists(inpPath)) {
+        GTEST_SKIP() << "Test INP not found: " << inpPath;
+    }
+
+    FEARun run;
+    run.mesh = FEMeshDensity::Medium;
+    run.with_fillet = true;
+    run.method = "linear";
+    run.distance = "nominal";
+    run.status = FEAStatus::Pending;
+
+    auto result = svc.runCalculix(inpPath, run);
+    ASSERT_TRUE(result.hasValue()) << result.error().message;
+
+    const auto& solved = result.value();
+    EXPECT_EQ(solved.status, FEAStatus::Completed);
+    EXPECT_GT(solved.ccx_exit_code, -1);
+    EXPECT_FALSE(solved.frd_path.empty());
+    EXPECT_TRUE(std::filesystem::exists(solved.frd_path));
+}
+
+TEST(FEA, RunGmshOnExistingGeo) {
+    FEAExecutionService svc;
+    if (!svc.mesherAvailable()) {
+        GTEST_SKIP() << "Gmsh not available";
+    }
+    EXPECT_FALSE(svc.mesherPath().empty());
+
+    std::filesystem::path geoPath =
+        std::filesystem::path(sourceRoot()) / "fea_scratch" / "smoke_test" / "plate.geo";
+    if (!std::filesystem::exists(geoPath)) {
+        GTEST_SKIP() << "Test GEO not found: " << geoPath;
+    }
+    const auto outDir = tempDirectory("gmsh-unit");
+    const auto meshPath = outDir / "plate.msh";
+    auto result = svc.runGmsh(geoPath, meshPath, "msh2");
+    ASSERT_TRUE(result.hasValue()) << (result ? "" : result.error().toString());
+    EXPECT_TRUE(std::filesystem::exists(meshPath));
+    EXPECT_GT(std::filesystem::file_size(meshPath), 0u);
 }

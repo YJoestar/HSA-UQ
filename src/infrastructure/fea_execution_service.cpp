@@ -1,10 +1,13 @@
 #include "hsa/fea_execution_service.hpp"
 #include "hsa/csv_io.hpp"
 
+#include <algorithm>
+#include <cctype>
 #include <cstdio>
 #include <fstream>
 #include <set>
 #include <sstream>
+#include <unordered_map>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -25,7 +28,6 @@ bool FEAExecutionService::detectSolver() {
         "ccx_i8.exe", "ccx_i8", "ccx.exe", "ccx"};
     for (const auto& name : candidates) {
         std::error_code ec;
-        auto path = std::filesystem::current_path();
         // Check common MSYS2 locations
         std::vector<std::filesystem::path> searchPaths = {
             "D:/msys/ucrt64/bin/" + name,
@@ -85,11 +87,30 @@ std::string FEAExecutionService::runProcess(
     std::string output;
 
 #ifdef _WIN32
+    auto utf8ToWide = [](const std::string& text) {
+        if (text.empty()) return std::wstring{};
+        const int length = MultiByteToWideChar(CP_UTF8, 0, text.c_str(),
+                                               static_cast<int>(text.size()), nullptr, 0);
+        if (length <= 0) return std::wstring{};
+        std::wstring converted(static_cast<std::size_t>(length), L'\0');
+        if (MultiByteToWideChar(CP_UTF8, 0, text.c_str(),
+                                static_cast<int>(text.size()), converted.data(), length) <= 0) {
+            return std::wstring{};
+        }
+        return converted;
+    };
+
     // Build command line
     std::string cmd;
     for (const auto& arg : args) {
         if (!cmd.empty()) cmd += " ";
-        cmd += "\"" + arg + "\"";
+        std::string quoted = "\"";
+        for (char ch : arg) {
+            if (ch == '"') quoted += "\\\"";
+            else quoted += ch;
+        }
+        quoted += "\"";
+        cmd += quoted;
     }
 
     SECURITY_ATTRIBUTES sa = {sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
@@ -108,13 +129,15 @@ std::string FEAExecutionService::runProcess(
     si.hStdError = hWrite;
 
     PROCESS_INFORMATION pi = {};
-    std::wstring wcmd(cmd.begin(), cmd.end());
+    std::wstring wcmd = utf8ToWide(cmd);
+    std::wstring wapp = args.empty() ? std::wstring{} : utf8ToWide(args.front());
     std::wstring wdir;
     if (!workDir.empty()) {
-        wdir.assign(workDir.wstring().begin(), workDir.wstring().end());
+        wdir = workDir.wstring();
     }
 
-    if (CreateProcessW(nullptr, &wcmd[0], nullptr, nullptr, TRUE,
+    if (!wcmd.empty() && !wapp.empty() &&
+        CreateProcessW(wapp.c_str(), wcmd.data(), nullptr, nullptr, TRUE,
                        CREATE_NO_WINDOW, nullptr,
                        wdir.empty() ? nullptr : wdir.c_str(), &si, &pi)) {
         CloseHandle(hWrite);
@@ -165,7 +188,8 @@ std::string FEAExecutionService::runProcess(
 }
 
 Result<FEARun> FEAExecutionService::runSingle(const FEARun& run,
-                                              const std::filesystem::path& workDir)
+                                              const std::filesystem::path& workDir,
+                                              const std::filesystem::path& inpFile)
     const {
     if (!ccxAvailable_) {
         return fail<FEARun>(ErrorCode::InternalError,
@@ -175,35 +199,42 @@ Result<FEARun> FEAExecutionService::runSingle(const FEARun& run,
     FEARun result = run;
     result.status = FEAStatus::Running;
 
-    // Determine inp file name based on run parameters
-    std::string tag = run.with_fillet ? "fillet" : "nofillet";
-    std::string meshName;
-    switch (run.mesh) {
-        case FEMeshDensity::Coarse:  meshName = "2.0"; break;
-        case FEMeshDensity::Medium:  meshName = "1.0"; break;
-        case FEMeshDensity::Refined: meshName = "0.5"; break;
+    // Determine the inp file to use: explicit path overrides naming convention
+    std::filesystem::path inpFull;
+    if (!inpFile.empty()) {
+        inpFull = inpFile;
+    } else {
+        // Naming convention: plate_<fillet|nofillet>_<2.0|1.0|0.5>.inp
+        std::string tag = run.with_fillet ? "fillet" : "nofillet";
+        std::string meshName;
+        switch (run.mesh) {
+            case FEMeshDensity::Coarse:  meshName = "2.0"; break;
+            case FEMeshDensity::Medium:  meshName = "1.0"; break;
+            case FEMeshDensity::Refined: meshName = "0.5"; break;
+        }
+        inpFull = workDir / ("plate_" + tag + "_" + meshName + ".inp");
     }
-    std::string inpName = "plate_" + tag + "_" + meshName + ".inp";
-    std::string frdName = "plate_" + tag + "_" + meshName + ".frd";
-    std::string staName = "plate_" + tag + "_" + meshName + ".sta";
 
-    auto inpFull = workDir / inpName;
     if (!std::filesystem::exists(inpFull)) {
         return fail<FEARun>(ErrorCode::InputDataError,
-                            "Input deck not found: " + inpName,
-                            inpFull.string());
+                            "Input deck not found: " + inpFull.string());
     }
 
     result.inp_path = inpFull.string();
     auto inpHash = sha256FileHex(inpFull);
     result.inp_sha256 = inpHash ? inpHash.value() : std::string{};
 
-    // Run: ccx_i8 -i plate_fillet_2.0 (without .inp extension)
-    std::string jobName = inpFull.stem().string();
+    // Derive output names from the inp file stem
+    std::string stem = inpFull.stem().string();
+    std::string frdName = stem + ".frd";
+    std::string staName = stem + ".sta";
+
+    // Run: ccx_i8 -i <jobname> (without .inp extension)
+    std::string jobName = stem;
     std::vector<std::string> args = {ccxPath_.string(), "-i", jobName};
     result.ccx_stdout = runProcess(args, workDir);
 
-    // Check exit code via .sta file
+    // Get exit code via .sta and .frd file existence
     auto staFull = workDir / staName;
     if (std::filesystem::exists(staFull)) {
         result.sta_path = staFull.string();
@@ -235,7 +266,7 @@ Result<FEARun> FEAExecutionService::runCalculix(
         return fail<FEARun>(ErrorCode::InputDataError,
                             "Input file not found: " + inpFile.string());
     }
-    return runSingle(run, inpFile.parent_path());
+    return runSingle(run, inpFile.parent_path(), inpFile);
 }
 
 Result<std::vector<FEAStressSample>> FEAExecutionService::parseFrdStress(
@@ -462,7 +493,7 @@ Result<FEAStudy> FEAExecutionService::runTwelveRunExperiment(
     std::vector<FEARun> completed;
 
     for (auto& run : runs) {
-        auto result = runSingle(run, experimentDir);
+        auto result = runSingle(run, experimentDir, {});
         if (result) {
             completed.push_back(result.value());
         } else {
@@ -474,6 +505,314 @@ Result<FEAStudy> FEAExecutionService::runTwelveRunExperiment(
 
     study.runs = std::move(completed);
     return ok(study);
+}
+
+// ---------------------------------------------------------------------------
+// Complete mesh study: Gmsh -> .inp -> CalculiX -> parse FRD
+// ---------------------------------------------------------------------------
+
+Result<FEAResultData> FEAExecutionService::runMeshStudy(
+    const std::filesystem::path& geoFile,
+    const std::filesystem::path& workDir) const {
+    if (!ccxAvailable_) {
+        return fail<FEAResultData>(ErrorCode::InternalError,
+                                   "CalculiX solver not available");
+    }
+    if (!mesherAvailable()) {
+        return fail<FEAResultData>(ErrorCode::InternalError,
+                                   "Gmsh mesher not available");
+    }
+    if (!std::filesystem::exists(geoFile)) {
+        return fail<FEAResultData>(ErrorCode::InputDataError,
+                                   "Geometry file not found: " + geoFile.string());
+    }
+
+    std::error_code ec;
+    std::filesystem::create_directories(workDir, ec);
+
+    // Step 1: Gmsh -> .inp (CalculiX format)
+    auto inpPath = workDir / "study.inp";
+    auto gmshResult = runGmsh(geoFile, inpPath, "inp");
+    if (!gmshResult) {
+        return fail<FEAResultData>(gmshResult.error().code,
+                                   "Gmsh failed: " + gmshResult.error().message);
+    }
+
+    // Step 2: Run CalculiX
+    FEARun run;
+    run.mesh = FEMeshDensity::Medium;
+    run.with_fillet = true;
+    run.method = "linear";
+    run.distance = "nominal";
+    run.status = FEAStatus::Pending;
+
+    auto calcResult = runCalculix(inpPath, run);
+    if (!calcResult) {
+        return fail<FEAResultData>(calcResult.error().code,
+                                   "CalculiX failed: " + calcResult.error().message);
+    }
+
+    auto& solvedRun = calcResult.value();
+    if (solvedRun.status != FEAStatus::Completed) {
+        return fail<FEAResultData>(ErrorCode::NumericalError,
+                                   "CalculiX did not complete (exit code " +
+                                   std::to_string(solvedRun.ccx_exit_code) + ")");
+    }
+
+    // Step 3: Parse FRD
+    std::filesystem::path frdPath;
+    if (!solvedRun.frd_path.empty()) {
+        frdPath = solvedRun.frd_path;
+    } else {
+        // Derive from inp stem
+        frdPath = workDir / (inpPath.stem().string() + ".frd");
+    }
+
+    auto parseResult = parseFrdFull(frdPath);
+    if (!parseResult) {
+        return fail<FEAResultData>(parseResult.error().code,
+                                   "FRD parse failed: " + parseResult.error().message);
+    }
+
+    return ok(parseResult.value());
+}
+
+// ---------------------------------------------------------------------------
+// Full FRD parser: nodes, elements, displacements, stress tensor
+// ---------------------------------------------------------------------------
+
+namespace {
+
+// Parse a CalculiX scientific-notation number that may be concatenated with
+// the next value (e.g. "1.5E+02-3.2E+01"). Returns the parsed value and the
+// position after the number.
+bool parseSciNumber(const std::string& s, size_t& pos, double& out) {
+    // Skip leading whitespace
+    while (pos < s.size() && std::isspace(static_cast<unsigned char>(s[pos])))
+        ++pos;
+    if (pos >= s.size()) return false;
+
+    size_t start = pos;
+    // Optional sign
+    if (s[pos] == '+' || s[pos] == '-') ++pos;
+    // Digits before decimal point
+    while (pos < s.size() && std::isdigit(static_cast<unsigned char>(s[pos]))) ++pos;
+    // Optional decimal point and digits
+    if (pos < s.size() && s[pos] == '.') {
+        ++pos;
+        while (pos < s.size() && std::isdigit(static_cast<unsigned char>(s[pos]))) ++pos;
+    }
+    // Optional exponent
+    if (pos < s.size() && (s[pos] == 'E' || s[pos] == 'e')) {
+        ++pos;
+        if (pos < s.size() && (s[pos] == '+' || s[pos] == '-')) ++pos;
+        while (pos < s.size() && std::isdigit(static_cast<unsigned char>(s[pos]))) ++pos;
+    }
+    if (pos == start) return false;  // no characters consumed
+    try {
+        out = std::stod(s.substr(start, pos - start));
+    } catch (...) {
+        return false;
+    }
+    return true;
+}
+
+std::vector<double> parseNumbersLine(const std::string& line) {
+    std::vector<double> vals;
+    size_t pos = 0;
+    while (pos < line.size()) {
+        double v = 0.0;
+        if (!parseSciNumber(line, pos, v)) break;
+        vals.push_back(v);
+    }
+    return vals;
+}
+
+} // namespace
+
+Result<FEAResultData> FEAExecutionService::parseFrdFull(
+    const std::filesystem::path& frdFile) const {
+    FEAResultData data;
+
+    if (!std::filesystem::exists(frdFile)) {
+        return fail<FEAResultData>(ErrorCode::InputDataError,
+                                   "FRD file not found: " + frdFile.string());
+    }
+
+    std::ifstream f(frdFile, std::ios::binary);
+    if (!f) {
+        return fail<FEAResultData>(ErrorCode::InputDataError,
+                                   "Cannot open FRD file: " + frdFile.string());
+    }
+
+    std::string content((std::istreambuf_iterator<char>(f)),
+                        std::istreambuf_iterator<char>());
+
+    std::istringstream iss(content);
+    std::string line;
+
+    enum class Section { None, Nodes, Elements, Disp, Stress };
+    Section section = Section::None;
+
+    while (std::getline(iss, line)) {
+        // Detect section headers
+        if (line.find("2C") != std::string::npos &&
+            line.find_first_not_of(" \t") != std::string::npos &&
+            line.compare(line.find_first_not_of(" \t"), 2, "2C") == 0) {
+            section = Section::Nodes;
+            continue;
+        }
+        if (line.find("3C") != std::string::npos &&
+            line.find_first_not_of(" \t") != std::string::npos &&
+            line.compare(line.find_first_not_of(" \t"), 2, "3C") == 0) {
+            section = Section::Elements;
+            continue;
+        }
+        if (line.find("DISP") != std::string::npos &&
+            line.find("-4") != std::string::npos) {
+            section = Section::Disp;
+            continue;
+        }
+        if (line.find("STRESS") != std::string::npos &&
+            line.find("-4") != std::string::npos) {
+            section = Section::Stress;
+            continue;
+        }
+        if (line.find("-3") != std::string::npos) {
+            section = Section::None;
+            continue;
+        }
+
+        size_t first = line.find_first_not_of(" \t");
+        if (first == std::string::npos) continue;
+
+        switch (section) {
+        case Section::Nodes: {
+            // Format: -1 <node_id> <x> <y> <z>
+            if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '1') {
+                auto nums = parseNumbersLine(line.substr(first + 2));
+                if (nums.size() >= 4) {
+                    FEANode n;
+                    n.id = static_cast<int>(nums[0]);
+                    n.x = nums[1];
+                    n.y = nums[2];
+                    n.z = nums[3];
+                    data.nodes[n.id] = n;
+                }
+            }
+            break;
+        }
+        case Section::Elements: {
+            // Format: -1 <elem_id> <type> ... then -2 <node1> <node2> ...
+            if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '1') {
+                auto nums = parseNumbersLine(line.substr(first + 2));
+                if (nums.size() >= 2) {
+                    FEAElement elem;
+                    elem.id = static_cast<int>(nums[0]);
+                    elem.type = static_cast<int>(nums[1]);
+                    data.elements[elem.id] = elem;
+                }
+            } else if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '2') {
+                // Continuation line for element connectivity
+                // We need the last element being built; track via a temporary
+                auto nums = parseNumbersLine(line.substr(first + 2));
+                // Find the most recently added element without full connectivity
+                // This is a simplification: we store pending connectivity per element
+                // by looking at the last element in the map that has incomplete data
+                if (!data.elements.empty()) {
+                    auto it = std::prev(data.elements.end());
+                    // Only add connectivity if this element doesn't have enough nodes yet
+                    const int expectedNodes = (it->second.type == 4) ? 20 : 8;
+                    if (static_cast<int>(it->second.connectivity.size()) < expectedNodes) {
+                        for (double v : nums) {
+                            it->second.connectivity.push_back(static_cast<int>(v));
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        case Section::Disp: {
+            // Format: -1 <node_id> <ux> <uy> <uz>
+            if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '1') {
+                auto nums = parseNumbersLine(line.substr(first + 2));
+                if (nums.size() >= 4) {
+                    FEADisplacement d;
+                    d.node_id = static_cast<int>(nums[0]);
+                    d.ux = nums[1];
+                    d.uy = nums[2];
+                    d.uz = nums[3];
+                    data.displacements[d.node_id] = d;
+                }
+            }
+            break;
+        }
+        case Section::Stress: {
+            // Skip component header lines starting with -5
+            if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '5') {
+                continue;
+            }
+            // Data lines: -1 <node_id> <S11> <S22> <S33> <S12> <S13> <S23>
+            if (line[first] == '-' && first + 1 < line.size() && line[first + 1] == '1') {
+                auto nums = parseNumbersLine(line.substr(first + 2));
+                if (nums.size() >= 7) {
+                    FEAStressResult s;
+                    s.node_id = static_cast<int>(nums[0]);
+                    s.s11_mpa = nums[1];
+                    s.s22_mpa = nums[2];
+                    s.s33_mpa = nums[3];
+                    s.s12_mpa = nums[4];
+                    s.s13_mpa = nums[5];
+                    s.s23_mpa = nums[6];
+                    data.stresses[s.node_id] = s;
+                }
+            }
+            break;
+        }
+        default:
+            break;
+        }
+    }
+
+    if (data.nodes.empty()) {
+        return fail<FEAResultData>(ErrorCode::NumericalError,
+                                   "No nodes found in FRD file");
+    }
+
+    return ok(data);
+}
+
+Result<std::string> FEAExecutionService::runGmsh(
+    const std::filesystem::path& geoFile,
+    const std::filesystem::path& outFile,
+    const std::string& format) const {
+    if (gmshPath_.empty()) {
+        return fail<std::string>(ErrorCode::InternalError,
+                                 "Gmsh not available");
+    }
+    if (!std::filesystem::exists(geoFile)) {
+        return fail<std::string>(ErrorCode::InputDataError,
+                                 "Geometry file not found: " + geoFile.string());
+    }
+
+    std::vector<std::string> args = {
+        gmshPath_.string(),
+        geoFile.string(),
+        "-3",
+        "-format",
+        format,
+        "-o",
+        outFile.string()
+    };
+
+    std::string output = runProcess(args, geoFile.parent_path());
+
+    if (!std::filesystem::exists(outFile)) {
+        return fail<std::string>(ErrorCode::InternalError,
+                                 "Gmsh did not produce output: " + outFile.string());
+    }
+
+    return ok(outFile.string());
 }
 
 } // namespace hsa

@@ -327,6 +327,21 @@ The project distinguishes:
 - **Validation:** demonstrating that the physical model agrees with experimental or independent reference evidence.
 - **Synthetic demonstration:** exercising software behavior without scientific validation claims.
 
+## Dossier du projet — Les six étapes
+
+Le dossier académique en français est disponible dans [docs/projet/](docs/projet/):
+
+- [Étape 1 — Étude des besoins](docs/projet/01-etude-des-besoins.md)
+- [Étape 2 — Analyse fonctionnelle](docs/projet/02-analyse-fonctionnelle.md)
+- [Étape 3 — Conception orientée objet](docs/projet/03-conception-orientee-objet.md)
+- [Étape 4 — Implémentation en C++](docs/projet/04-implementation-cpp.md)
+- [Étape 5 — Tests et validation](docs/projet/05-tests-et-validation.md)
+- [Étape 6 — Documentation et présentation](docs/projet/06-documentation-et-presentation.md)
+- [Guide de démonstration](docs/projet/guide-demonstration.md)
+
+The implementation evidence, requirement matrix and defect register are in
+[docs/engineering/](docs/engineering/).
+
 ## FEA status
 
 Gmsh and CalculiX integration exists as external-tool orchestration and result processing. It is not a general-purpose FEM implementation inside HSA-UQ.
