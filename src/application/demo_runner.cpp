@@ -861,79 +861,58 @@ Result<DemoResult> ClassroomDemoRunner::run(const DemoOptions& options) {
     manifest["report"] = ordered_json{{"path", pathUtf8(demo.reportPath)},
                                       {"sha256", demo.reportSha256}};
 
-    // --- Real FEA mesh study: run Gmsh + CalculiX, parse FRD results ---
+    // --- Real FEA mesh study: parse existing FRD (non-blocking) ---
+    // Do NOT re-run CalculiX on the UI thread; it can take minutes and
+    // freeze the application. Only parse an existing .frd if present.
     ordered_json feaStudy = ordered_json::object();
     feaStudy["status"] = "not_available";
-    feaStudy["note"] = "Gmsh or CalculiX not available in this environment";
+    feaStudy["note"] = "No CalculiX results available to display";
 
     try {
         hsa::FEAExecutionService feaSvc;
-        if (feaSvc.mesherAvailable() && feaSvc.solverAvailable()) {
-            // Find candidate input decks (prefer the repo-root fillet model)
-            std::vector<std::string> inpCandidates = {
-                std::string(HSA_UQ_SOURCE_DIR) + "/plate_fillet_0.5.inp",
-                std::string(HSA_UQ_SOURCE_DIR) + "/plate_nofillet_0.5.inp",
-                std::string(HSA_UQ_SOURCE_DIR) + "/fea/plate_fillet_0.5.inp",
+        if (!feaSvc.solverAvailable()) {
+            feaStudy["note"] = "CalculiX solver not available in this environment";
+        } else {
+            // Look for an existing .frd next to a known .inp (do not re-solve)
+            std::vector<std::string> frdCandidates = {
+                std::string(HSA_UQ_SOURCE_DIR) + "/plate_fillet_0.5.frd",
+                std::string(HSA_UQ_SOURCE_DIR) + "/plate_nofillet_0.5.frd",
+                std::string(HSA_UQ_SOURCE_DIR) + "/fea/plate_fillet_0.5.frd",
             };
 
-            std::filesystem::path chosenInp;
-            for (const auto& cand : inpCandidates) {
+            std::filesystem::path chosenFrd;
+            for (const auto& cand : frdCandidates) {
                 if (std::filesystem::exists(cand)) {
-                    chosenInp = cand;
+                    chosenFrd = cand;
                     break;
                 }
             }
 
-            if (!chosenInp.empty()) {
-                hsa::FEARun run;
-                run.mesh = hsa::FEMeshDensity::Medium;
-                run.with_fillet = true;
-                run.method = "linear";
-                run.distance = "nominal";
-                run.status = hsa::FEAStatus::Pending;
-
-                auto calcResult = feaSvc.runCalculix(chosenInp, run);
-                if (calcResult && calcResult.value().status == hsa::FEAStatus::Completed) {
-                    auto& solved = calcResult.value();
-                    auto parseResult = feaSvc.parseFrdFull(solved.frd_path);
-                    if (parseResult) {
-                        const auto& data = parseResult.value();
-                        feaStudy["status"] = "completed";
-                        feaStudy["solver"] = solved.solver;
-                        feaStudy["solver_version"] = solved.solver_version;
-                        feaStudy["inp_file"] = pathUtf8(chosenInp);
-                        feaStudy["frd_file"] = pathUtf8(solved.frd_path);
-                        feaStudy["node_count"] = static_cast<int>(data.nodeCount());
-                        feaStudy["element_count"] = static_cast<int>(data.elementCount());
-                        feaStudy["displacement_count"] = static_cast<int>(data.displacementCount());
-                        feaStudy["stress_count"] = static_cast<int>(data.stressCount());
-                        if (data.hasStress()) {
-                            feaStudy["von_mises_min_mpa"] = data.stressMinVonMises();
-                            feaStudy["von_mises_max_mpa"] = data.stressMaxVonMises();
-                        }
-                        if (data.hasDisplacements()) {
-                            feaStudy["max_displacement_mm"] = data.displacementMaxMagnitude();
-                        }
-                        feaStudy["ccx_exit_code"] = solved.ccx_exit_code;
-                        feaStudy["mesh_study_type"] = "real_calculix_c3d20";
-                    } else {
-                        feaStudy["status"] = "parse_failed";
-                        feaStudy["error"] = parseResult.error().message;
+            if (!chosenFrd.empty()) {
+                auto parseResult = feaSvc.parseFrdFull(chosenFrd);
+                if (parseResult) {
+                    const auto& data = parseResult.value();
+                    feaStudy["status"] = "completed";
+                    feaStudy["solver"] = "calculix";
+                    feaStudy["solver_version"] = feaSvc.solverVersion();
+                    feaStudy["frd_file"] = pathUtf8(chosenFrd);
+                    feaStudy["node_count"] = static_cast<int>(data.nodeCount());
+                    feaStudy["element_count"] = static_cast<int>(data.elementCount());
+                    feaStudy["displacement_count"] = static_cast<int>(data.displacementCount());
+                    feaStudy["stress_count"] = static_cast<int>(data.stressCount());
+                    if (data.hasStress()) {
+                        feaStudy["von_mises_min_mpa"] = data.stressMinVonMises();
+                        feaStudy["von_mises_max_mpa"] = data.stressMaxVonMises();
                     }
+                    if (data.hasDisplacements()) {
+                        feaStudy["max_displacement_mm"] = data.displacementMaxMagnitude();
+                    }
+                    feaStudy["mesh_study_type"] = "real_calculix_c3d20";
                 } else {
-                    feaStudy["status"] = "solve_failed";
-                    if (calcResult) {
-                        feaStudy["ccx_exit_code"] = calcResult.value().ccx_exit_code;
-                    }
+                    feaStudy["status"] = "parse_failed";
+                    feaStudy["error"] = parseResult.error().message;
                 }
-            } else {
-                feaStudy["note"] = "No CalculiX input deck found in candidate paths";
             }
-        } else {
-            if (!feaSvc.mesherAvailable())
-                feaStudy["note"] = "Gmsh mesher not available";
-            if (!feaSvc.solverAvailable())
-                feaStudy["note"] = "CalculiX solver not available";
         }
     } catch (const std::exception& e) {
         feaStudy["status"] = "error";

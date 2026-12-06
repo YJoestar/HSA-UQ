@@ -645,16 +645,12 @@ Result<FEAResultData> FEAExecutionService::parseFrdFull(
                                    "Cannot open FRD file: " + frdFile.string());
     }
 
-    std::string content((std::istreambuf_iterator<char>(f)),
-                        std::istreambuf_iterator<char>());
-
-    std::istringstream iss(content);
     std::string line;
 
     enum class Section { None, Nodes, Elements, Disp, Stress };
     Section section = Section::None;
 
-    while (std::getline(iss, line)) {
+    while (std::getline(f, line)) {
         // Detect section headers
         if (line.find("2C") != std::string::npos &&
             line.find_first_not_of(" \t") != std::string::npos &&

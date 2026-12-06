@@ -47,6 +47,13 @@ public:
     bool loadFrd(const QString& frdPath, QString* error = nullptr);
     bool loadInp(const QString& inpPath, QString* error = nullptr);
 
+    // Set already-parsed result data (called on GUI thread after background parse)
+    void setResultData(FEAResultData data);
+
+private:
+    void applyResultData(FEAResultData data);
+
+public:
     // Display modes
     enum class Mode {
         Geometry,

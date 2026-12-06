@@ -20,6 +20,8 @@
 #include <QMessageBox>
 #include <QFile>
 #include <QTextStream>
+#include <QFutureWatcher>
+#include <QtConcurrent/QtConcurrent>
 
 #include <algorithm>
 #include <cmath>
@@ -100,8 +102,16 @@ bool FeaViewport::loadFrd(const QString& frdPath, QString* error) {
         if (error) *error = QString::fromStdString(result.error().message);
         return false;
     }
+    applyResultData(std::move(result.value()));
+    return true;
+}
 
-    resultData_ = std::move(result.value());
+void FeaViewport::setResultData(FEAResultData data) {
+    applyResultData(std::move(data));
+}
+
+void FeaViewport::applyResultData(FEAResultData data) {
+    resultData_ = std::move(data);
     hasResults_ = true;
 
     buildSurfaceTriangles();
@@ -143,7 +153,6 @@ bool FeaViewport::loadFrd(const QString& frdPath, QString* error) {
     resetCamera();
     update();
     emit resultsLoaded(true);
-    return true;
 }
 
 bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
@@ -613,9 +622,9 @@ void FeaViewport::resizeGL(int w, int h) {
 }
 
 void FeaViewport::paintGL() {
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    if (!program_ || !hasResults_ || vertices_.empty()) return;
 
-    if (!hasResults_ || vertices_.empty()) return;
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     program_->bind();
     program_->setUniformValue("u_projection", projection_);
@@ -644,12 +653,6 @@ void FeaViewport::paintGL() {
 
     vao_.release();
     program_->release();
-
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing);
-    drawScalarBar(&painter);
-    drawInfoOverlay(&painter);
-    painter.end();
 }
 
 // ---------------------------------------------------------------------------
@@ -790,12 +793,27 @@ MeshViewerDialog::MeshViewerDialog(const QString& frdOrInpPath, QWidget* parent)
 
     layout->addLayout(ctrl);
 
-    QString error;
+    // Async FRD loading: parse on background thread, upload to OpenGL on GUI thread
     if (frdOrInpPath.endsWith(".frd", Qt::CaseInsensitive)) {
-        if (!viewport_->loadFrd(frdOrInpPath, &error)) {
-            QMessageBox::warning(this, QStringLiteral("Load Error"), error);
-        }
+        using FrdResult = hsa::Result<hsa::FEAResultData>;
+        auto* watcher = new QFutureWatcher<FrdResult>(this);
+        connect(watcher, &QFutureWatcher<FrdResult>::finished,
+                this, [this, watcher, frdOrInpPath]() {
+                    auto result = watcher->result();
+                    watcher->deleteLater();
+                    if (result) {
+                        viewport_->setResultData(std::move(result.value()));
+                    } else {
+                        QMessageBox::warning(this, QStringLiteral("Load Error"),
+                                             QString::fromStdString(result.error().message));
+                    }
+                });
+        watcher->setFuture(QtConcurrent::run([frdOrInpPath]() {
+            FEAExecutionService svc;
+            return svc.parseFrdFull(frdOrInpPath.toStdString());
+        }));
     } else {
+        QString error;
         if (!viewport_->loadInp(frdOrInpPath, &error)) {
             QMessageBox::warning(this, QStringLiteral("Load Error"), error);
         }

@@ -86,7 +86,7 @@ endif()
 # Desktop application (Qt 6 Widgets)
 # ---------------------------------------------------------------------------
 if(HSA_UQ_BUILD_GUI)
-    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg Test OpenGL OpenGLWidgets)
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg Test OpenGL OpenGLWidgets Concurrent)
     find_package(OpenGL REQUIRED)
     qt_standard_project_setup()
 
@@ -154,7 +154,7 @@ if(HSA_UQ_BUILD_GUI)
         )
         add_dependencies(hsa-uq-desktop hsa-translations)
     endif()
-    target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg Qt6::OpenGLWidgets OpenGL::GL)
+    target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg Qt6::OpenGLWidgets Qt6::Concurrent OpenGL::GL)
     target_include_directories(hsa-uq-desktop PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
     target_compile_definitions(hsa-uq-desktop PRIVATE
         HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
