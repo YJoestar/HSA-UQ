@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1085.76pt" height="617.04pt" viewBox="0 0 1085.76 617.04" version="1.1" role="img" aria-labelledby="svg-title svg-description">
+ <title id="svg-title">Refined FEA process state transitions</title><desc id="svg-description">GUI QProcess lifecycle | Output events update the log without blocking the event loop</desc><title>Refined FEA process state transitions</title>
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:title>Refined FEA process state transitions</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>HSA-UQ architecture atlas generator</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 617.04  L 1085.76 617.04  L 1085.76 0  L 0 0  z " style="fill: #f4f6f8" />
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 246.902087 273.69  Q 301.825969 273.69 355.352308 273.69  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 350.952308 271.49  L 355.352308 273.69  L 350.952308 275.89  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_3">
+    <path d="M 578.747575 256.44061  Q 666.086417 222.356243 752.123345 188.779955  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 747.224606 188.330115  L 752.123345 188.779955  L 748.82423 192.429042  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_4">
+    <path d="M 578.691993 298.974388  Q 666.088 336.870694 752.201816 374.211021  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 749.040204 370.442173  L 752.201816 374.211021  L 747.289771 374.479002  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_5">
+    <path d="M 59.16096 323.839125  L 233.79264 323.839125  Q 246.64896 323.839125 246.64896 314.362125  L 246.64896 233.017875  Q 246.64896 223.540875 233.79264 223.540875  L 59.16096 223.540875  Q 46.30464 223.540875 46.30464 233.017875  L 46.30464 314.362125  Q 46.30464 323.839125 59.16096 323.839125  z " clip-path="url(#pbfc7572889)" style="fill: #ffffff; stroke: #607080; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_6">
+    <path d="M 369.85536 323.839125  L 565.91424 323.839125  Q 578.77056 323.839125 578.77056 314.362125  L 578.77056 233.017875  Q 578.77056 223.540875 565.91424 223.540875  L 369.85536 223.540875  Q 356.99904 223.540875 356.99904 233.017875  L 356.99904 314.362125  Q 356.99904 323.839125 369.85536 323.839125  z " clip-path="url(#pbfc7572889)" style="fill: #eaf2f7; stroke: #245a7a; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_7">
+    <path d="M 766.25856 229.069125  L 1005.17184 229.069125  Q 1018.02816 229.069125 1018.02816 219.592125  L 1018.02816 138.247875  Q 1018.02816 128.770875 1005.17184 128.770875  L 766.25856 128.770875  Q 753.40224 128.770875 753.40224 138.247875  L 753.40224 219.592125  Q 753.40224 229.069125 766.25856 229.069125  z " clip-path="url(#pbfc7572889)" style="fill: #e8f4f2; stroke: #0f766e; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_8">
+    <path d="M 766.25856 426.506625  L 1005.17184 426.506625  Q 1018.02816 426.506625 1018.02816 417.029625  L 1018.02816 335.685375  Q 1018.02816 326.208375 1005.17184 326.208375  L 766.25856 326.208375  Q 753.40224 326.208375 753.40224 335.685375  L 753.40224 417.029625  Q 753.40224 426.506625 766.25856 426.506625  z " clip-path="url(#pbfc7572889)" style="fill: #fdecec; stroke: #b42318; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_9">
+    <path d="M 369.85536 497.584125  L 726.61824 497.584125  Q 739.47456 497.584125 739.47456 488.107125  L 739.47456 430.455375  Q 739.47456 420.978375 726.61824 420.978375  L 369.85536 420.978375  Q 356.99904 420.978375 356.99904 430.455375  L 356.99904 488.107125  Q 356.99904 497.584125 369.85536 497.584125  z " clip-path="url(#pbfc7572889)" style="fill: #eef1f4; stroke: #607080; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="62.37504" y="247.542187" transform="rotate(-0 62.37504 247.542187)">Ready</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(62.37504 264.278562)">QProcess::NotRunning</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(62.37504 276.291687)">Run button enabled.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #245a7a" x="373.06944" y="247.542187" transform="rotate(-0 373.06944 247.542187)">Running</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(373.06944 264.278562)">Progress indeterminate.</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(373.06944 275.458562)">readyRead appends both streams.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f766e" x="769.47264" y="152.772187" transform="rotate(-0 769.47264 152.772187)">Completed</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(769.47264 170.341687)">Normal exit + exit code 0.</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(769.47264 180.688562)">Summary and mesh action update.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b42318" x="769.47264" y="350.209687" transform="rotate(-0 769.47264 350.209687)">Failed</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(769.47264 367.340453)">Start error, crash or nonzero exit.</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(769.47264 378.126062)">Failure is shown in log/status.</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="373.06944" y="444.979687" transform="rotate(-0 373.06944 444.979687)">Independent state model</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(373.06944 461.716062)">FEARun.status is a separate domain enum; it is not the</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(373.06944 473.160109)">QProcess state.</text>
+   </g>
+   <g id="text_11">
+    <g id="patch_10">
+     <path d="M 290.008969 267.5735  L 313.639031 267.5735  Q 314.779031 267.5735 314.779031 266.4335  L 314.779031 258.8335  Q 314.779031 257.6935 313.639031 257.6935  L 290.008969 257.6935  Q 288.868969 257.6935 288.868969 258.8335  L 288.868969 266.4335  Q 288.868969 267.5735 290.008969 267.5735  z " style="fill: #f4f6f8; opacity: 0.94" />
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="301.824" y="264.607719" transform="rotate(-0 301.824 264.607719)">start()</text>
+   </g>
+   <g id="text_12">
+    <g id="patch_11">
+     <path d="M 633.7389 217.029797  L 698.4339 217.029797  Q 699.5739 217.029797 699.5739 215.889797  L 699.5739 208.289203  Q 699.5739 207.149203 698.4339 207.149203  L 633.7389 207.149203  Q 632.5989 207.149203 632.5989 208.289203  L 632.5989 215.889797  Q 632.5989 217.029797 633.7389 217.029797  z " style="fill: #f4f6f8; opacity: 0.94" />
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="666.0864" y="214.064016" transform="rotate(-0 666.0864 214.064016)">finished: success</text>
+   </g>
+   <g id="text_13">
+    <g id="patch_12">
+     <path d="M 634.389056 349.707797  L 697.783744 349.707797  Q 698.923744 349.707797 698.923744 348.567797  L 698.923744 340.967203  Q 698.923744 339.827203 697.783744 339.827203  L 634.389056 339.827203  Q 633.249056 339.827203 633.249056 340.967203  L 633.249056 348.567797  Q 633.249056 349.707797 634.389056 349.707797  z " style="fill: #f4f6f8; opacity: 0.94" />
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="666.0864" y="346.742016" transform="rotate(-0 666.0864 346.742016)">error / failed exit</text>
+   </g>
+  </g>
+  <g id="text_14">
+   <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="7.2" y="20.117344" transform="rotate(-0 7.2 20.117344)">Refined FEA process state transitions</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="7.2" y="40.380078" transform="rotate(-0 7.2 40.380078)">GUI QProcess lifecycle | Output events update the log without blocking the event loop</text>
+  </g>
+  <g id="text_16">
+   <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="7.2" y="608.014219" transform="rotate(-0 7.2 608.014219)">The C++ FEARun status enum (Pending / Running / Completed / Failed / Skipped) belongs to the separate FEA study model, not to QProcess itself.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbfc7572889">
+   <rect x="7.2" y="52.56" width="1071.36" height="505.44" />
+  </clipPath>
+ </defs>
+</svg>

@@ -1,0 +1,36 @@
+{
+  "solver": {
+    "mesher": "Gmsh 4.15.2",
+    "finite_element_solver": "CalculiX ccx_i8 2.23"
+  },
+  "mesh": {
+    "near_weld_size_mm": 0.5,
+    "far_field_size_mm": 1.0,
+    "element_type": "C3D20R"
+  },
+  "fatigue_history": {
+    "samples": 570,
+    "origin": "synthetic proportional scaling of one static FEA solution",
+    "measured_loading": false
+  },
+  "comparison_scope": "Two geometry variants, not a mesh-convergence study.",
+  "full_twelve_run_matrix_complete": false,
+  "cases": [
+    {
+      "label": "Refined, fillet",
+      "weld_representation": "with fillet",
+      "elements": 14190,
+      "hot_spot_range_mpa": 246.831,
+      "rainflow_cycles": 114.5,
+      "miner_damage": 0.000293886
+    },
+    {
+      "label": "Refined, no fillet",
+      "weld_representation": "without fillet",
+      "elements": 13380,
+      "hot_spot_range_mpa": 232.010,
+      "rainflow_cycles": 114.5,
+      "miner_damage": 0.000244061
+    }
+  ]
+}

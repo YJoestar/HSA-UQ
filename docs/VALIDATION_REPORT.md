@@ -28,8 +28,19 @@ Summary of analytical verification (AV1–AV10) results and validation status.
 
 - Empty histories, constant stress (plateau compression), monotonic histories, repeated reversal values, plateaus, negative stresses, very large values, NaN/infinity rejection, duplicate/non-monotonic timestamps, missing CSV columns, invalid configuration, invalid JSON, unsupported joint types, invalid reference distances, invalid S-N parameters, robustness containment, report generation, deterministic audit logging.
 
+## FEA-to-fatigue execution
+
+Two locally refined geometry variants (with and without a weld fillet) were
+meshed with Gmsh 4.15.2, solved with CalculiX `ccx_i8` 2.23, post-processed
+into 570-sample CSV histories, and assessed through the HSA-UQ CLI
+`AssessmentService`. See [the recorded workflow and results](FEA_REFINED_WORKFLOW.md).
+These cases verify the software handoff; the proportional load histories are
+synthetic, the two geometries are not a mesh-convergence sequence, and the full
+twelve-run matrix remains incomplete.
+
 ## Validation caveats
 
 - All tests are self-verification against the thesis formulas; no independent implementation has cross-checked them.
 - Cross-platform byte-identical determinism is not guaranteed (floating-point). Same toolchain + same inputs → bit-identical output.
-- FEA twelve-run experiment and py_fatigue comparison are not executed (CalculiX/Gmsh not present); recorded in `docs/KNOWN_LIMITATIONS.md` and `PROJECT_STATUS.md`.
+- The executed py_fatigue comparison found its four-point rainflow method is not equivalent to HSA-UQ's thesis-specific convention; it is not evidence that the fatigue model matches experimental behavior.
+- No experimental fatigue-life validation is claimed. The two refined FEA cases and their synthetic proportional load histories do not complete the thesis experiment.

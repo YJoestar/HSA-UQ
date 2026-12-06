@@ -33,7 +33,7 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 
 ## Implemented features (Priority 0 — complete)
 
-- C++20 computational engine with layered architecture (domain / application / infrastructure)
+- C++20 computational engine in the Qt-independent `hsa_core` static library (domain, application, infrastructure, and reporting source areas)
 - CLI with `run`, `validate`, `verify`, `info` subcommands
 - Qt 6 desktop GUI (overview, new assessment, import, configuration, run, results, sensitivity, mesh study, benchmark, history, settings/about)
 - Versioned JSON configuration loading and validation
@@ -56,6 +56,8 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 - GitHub Actions CI (`.github/workflows/ci.yml`)
 - Windows packaging scripts (`scripts/windows/bootstrap.ps1`, `build.ps1`, `test.ps1`, `package.ps1`)
 - Example HTML report generated (`build/release/reports/demo/report.html`)
+- Refined Gmsh/CalculiX workflow: two weld geometry variants solved and their generated fatigue CSVs assessed by the HSA-UQ CLI `AssessmentService`
+- Desktop refined-run monitor streams stdout/stderr asynchronously through `QProcess`; the built-in Qt viewer displays a rotatable mesh wireframe (no VTK or stress contours)
 
 ## Documentation (complete)
 
@@ -66,6 +68,7 @@ Test log: `test_run_full.log` — `[ PASSED ] 52 tests.`
 | License | LICENSE | Complete |
 | Changelog | CHANGELOG.md | Complete |
 | Architecture | docs/ARCHITECTURE.md | Complete |
+| Architecture atlas | docs/architecture/INVENTORY.md; docs/assets/architecture/ | Complete; 17 source-linked diagrams |
 | Decisions & assumptions | docs/DECISIONS.md | Complete |
 | Thesis traceability | docs/THESIS_TRACEABILITY.md | Complete |
 | Known limitations | docs/KNOWN_LIMITATIONS.md | Complete |
@@ -293,7 +296,7 @@ Status labels: **complete** = implemented and verified · **synthetic** = synthe
 
 | Feature | Priority | Status |
 |---------|----------|--------|
-| CalculiX FEA execution (twelve-run experiment) | 2 | **Pending** — runs 01-02 completed with valid `.frd` output; `ccx_i8.exe` runs successfully; Windows `ccx.exe` (PaStiX) crashes on C3D20 decks; medium/refined runs pending solver time. Deck generator and mesh scripts complete. |
+| CalculiX FEA execution (twelve-run experiment) | 2 | **Partial** — two refined geometry variants completed through generated CSV assessment; the full matrix is incomplete and the two variants are not a mesh-convergence study. |
 | Gmsh mesh generation scripts | 2 | **Complete** (`fea/geometry/gen_geo.py`, `plate.geo`); generates `.msh` meshes successfully. |
 | py_fatigue independent comparison | 2 | **Not claimed** as equivalent — py_fatigue four-point is documented as NOT equivalent to the thesis four-point convention. Comparison executed and differences documented. |
 | Performance benchmark (1M samples < 5s) | 2 | **Complete** — measured: C++ complete assessment ≈1.3s (target <5s, 3.8× margin). |

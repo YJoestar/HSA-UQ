@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:ns2="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" width="1085.76pt" height="617.04pt" viewBox="0 0 1085.76 617.04" version="1.1" role="img" aria-labelledby="svg-title svg-description">
+ <title id="svg-title">Assessment and FEA data lineage</title><desc id="svg-description">Two input routes converge on the same C++ fatigue assessment</desc><title>Assessment and FEA data lineage</title>
+ <metadata>
+  <rdf:RDF>
+   <ns2:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+    <dc:title>Assessment and FEA data lineage</dc:title>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <ns2:Agent>
+      <dc:title>HSA-UQ architecture atlas generator</dc:title>
+     </ns2:Agent>
+    </dc:creator>
+   </ns2:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 617.04  L 1085.76 617.04  L 1085.76 0  L 0 0  z " style="fill: #f4f6f8" />
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 257.557898 187.482213  Q 441.101738 218.407658 623.26746 249.100903  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 619.294145 246.200427  L 623.26746 249.100903  L 618.563089 250.53927  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_3">
+    <path d="M 257.610783 344.7675  Q 285.752827 344.7675 312.497328 344.7675  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 308.097328 342.5675  L 312.497328 344.7675  L 308.097328 346.9675  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_4">
+    <path d="M 556.813761 334.496267  Q 591.092432 309.227842 624.246166 284.78866  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 619.399048 285.628572  L 624.246166 284.78866  L 622.009824 289.170301  z " clip-path="url(#pbfc7572889)" style="fill: #c58a32; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #c58a32; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_5">
+    <path d="M 825.432237 257.895  Q 848.215567 257.895 869.601356 257.895  " clip-path="url(#pbfc7572889)" style="fill: none; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
+    <path d="M 865.201356 255.695  L 869.601356 257.895  L 865.201356 260.095  z " clip-path="url(#pbfc7572889)" style="fill: #607080; stroke-dasharray: 4.625,2; stroke-dashoffset: 0; stroke: #607080; stroke-width: 1.25; stroke-linecap: round" />
+   </g>
+   <g id="patch_6">
+    <path d="M 48.44736 229.069125  L 244.50624 229.069125  Q 257.36256 229.069125 257.36256 219.592125  L 257.36256 146.145375  Q 257.36256 136.668375 244.50624 136.668375  L 48.44736 136.668375  Q 35.59104 136.668375 35.59104 146.145375  L 35.59104 219.592125  Q 35.59104 229.069125 48.44736 229.069125  z " clip-path="url(#pbfc7572889)" style="fill: #eef1f4; stroke: #607080; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_7">
+    <path d="M 48.44736 387.019125  L 244.50624 387.019125  Q 257.36256 387.019125 257.36256 377.542125  L 257.36256 304.095375  Q 257.36256 294.618375 244.50624 294.618375  L 48.44736 294.618375  Q 35.59104 294.618375 35.59104 304.095375  L 35.59104 377.542125  Q 35.59104 387.019125 48.44736 387.019125  z " clip-path="url(#pbfc7572889)" style="fill: #fff6e5; stroke: #c58a32; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_8">
+    <path d="M 327.00096 387.019125  L 544.48704 387.019125  Q 557.34336 387.019125 557.34336 377.542125  L 557.34336 304.095375  Q 557.34336 294.618375 544.48704 294.618375  L 327.00096 294.618375  Q 314.14464 294.618375 314.14464 304.095375  L 314.14464 377.542125  Q 314.14464 387.019125 327.00096 387.019125  z " clip-path="url(#pbfc7572889)" style="fill: #fdecec; stroke: #b42318; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_9">
+    <path d="M 637.69536 308.044125  L 812.32704 308.044125  Q 825.18336 308.044125 825.18336 298.567125  L 825.18336 217.222875  Q 825.18336 207.745875 812.32704 207.745875  L 637.69536 207.745875  Q 624.83904 207.745875 624.83904 217.222875  L 624.83904 298.567125  Q 624.83904 308.044125 637.69536 308.044125  z " clip-path="url(#pbfc7572889)" style="fill: #e8f4f2; stroke: #0f766e; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_10">
+    <path d="M 884.10816 308.044125  L 1048.02624 308.044125  Q 1060.88256 308.044125 1060.88256 298.567125  L 1060.88256 217.222875  Q 1060.88256 207.745875 1048.02624 207.745875  L 884.10816 207.745875  Q 871.25184 207.745875 871.25184 217.222875  L 871.25184 298.567125  Q 871.25184 308.044125 884.10816 308.044125  z " clip-path="url(#pbfc7572889)" style="fill: #eef1f4; stroke: #607080; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="patch_11">
+    <path d="M 284.14656 505.481625  L 855.18144 505.481625  Q 868.03776 505.481625 868.03776 496.004625  L 868.03776 446.250375  Q 868.03776 436.773375 855.18144 436.773375  L 284.14656 436.773375  Q 271.29024 436.773375 271.29024 446.250375  L 271.29024 496.004625  Q 271.29024 505.481625 284.14656 505.481625  z " clip-path="url(#pbfc7572889)" style="fill: #fdecec; stroke: #b42318; stroke-width: 1.3; stroke-linejoin: miter" />
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="51.66144" y="160.669687" transform="rotate(-0 51.66144 160.669687)">Bundled/demo route</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(51.66144 177.406062)">Synthetic CSV (601 samples) +</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(51.66144 188.619656)">versioned assessment JSON.</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #c58a32" x="51.66144" y="318.619687" transform="rotate(-0 51.66144 318.619687)">Refined FEA route</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(51.66144 336.189187)">Gmsh mesh -&gt; CalculiX .frd -&gt;</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(51.66144 347.369187)">recovered reference stresses.</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b42318" x="330.21504" y="318.619687" transform="rotate(-0 330.21504 318.619687)">Generated assessment inputs</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(330.21504 335.356062)">Proportional 570-sample fatigue</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(330.21504 346.536062)">CSV + generated config JSON.</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f766e" x="640.90944" y="231.746344" transform="rotate(-0 640.90944 231.746344)">HSA-UQ core</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(640.90944 248.483562)">Validate, extrapolate,</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(640.90944 260.057953)">correct thickness, count</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(640.90944 270.843562)">cycles, assess damage.</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="887.32224" y="231.747187" transform="rotate(-0 887.32224 231.747187)">Evidence outputs</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(887.32224 248.517156)">JSON / CSV results,</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(887.32224 260.057953)">checksums, audit records,</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(887.32224 271.676687)">offline HTML.</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 10.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #b42318" x="287.36064" y="460.774687" transform="rotate(-0 287.36064 460.774687)">Evidence labels</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(287.36064 477.511062)">Demo route: synthetic. FEA route: CalculiX-derived static stress field plus synthetic</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans'; fill: #17212f" transform="translate(287.36064 488.691062)">proportional loading. Neither route is experimental fatigue-life validation.</text>
+   </g>
+   <g id="text_13">
+    <g id="patch_12">
+     <path d="M 418.468237 215.45  L 463.733362 215.45  Q 464.873362 215.45 464.873362 214.31  L 464.873362 206.71  Q 464.873362 205.57 463.733362 205.57  L 418.468237 205.57  Q 417.328238 205.57 417.328238 206.71  L 417.328238 214.31  Q 417.328238 215.45 418.468237 215.45  z " style="fill: #f4f6f8; opacity: 0.94" />
+    </g>
+    <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #17212f" x="441.1008" y="212.484219" transform="rotate(-0 441.1008 212.484219)">JSON + CSV</text>
+   </g>
+  </g>
+  <g id="text_14">
+   <text style="font-weight: 700; font-size: 17px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #17212f" x="7.2" y="20.117344" transform="rotate(-0 7.2 20.117344)">Assessment and FEA data lineage</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 9.5px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="7.2" y="40.338516" transform="rotate(-0 7.2 40.338516)">Two input routes converge on the same C++ fatigue assessment</text>
+  </g>
+  <g id="text_16">
+   <text style="font-size: 7.6px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #607080" x="7.2" y="608.014219" transform="rotate(-0 7.2 608.014219)">The bundled dataset is synthetic. Refined FEA stress fields are solver-derived, but the 570-sample fatigue load history is a synthetic proportional scaling of one static solution.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pbfc7572889">
+   <rect x="7.2" y="52.56" width="1071.36" height="505.44" />
+  </clipPath>
+ </defs>
+</svg>

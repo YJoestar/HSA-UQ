@@ -87,26 +87,33 @@ This contribution is primarily software and methodological reproducibility, not 
 
 ### System boundary and data flow
 
-![HSA-UQ architecture and data boundary](docs/assets/diagrams/software-architecture.svg)
+![HSA-UQ system context](docs/assets/architecture/system-context.svg)
 
-The software boundary prevents ambiguous ownership:
+The system context separates executable targets from external tools and local
+engineering files:
 
-| Layer | Responsibility |
+| Boundary | Responsibility |
 |---|---|
-| Gmsh | External geometry and mesh generation |
-| CalculiX | External finite-element solution |
-| HSA-UQ infrastructure | CSV/JSON parsing, validation and provenance |
-| HSA-UQ domain | Extrapolation, rainflow, S-N evaluation and damage |
-| HSA-UQ application | Assessment orchestration and sensitivity studies |
-| HSA-UQ presentation | CLI and Qt 6 visualization/reporting |
+| `hsa-uq-desktop` | Qt 6 interface, standard assessments, and refined FEA workflow |
+| `hsa-uq-cli` | Command-line validation, assessment, and FEA-study operations |
+| `hsa_core` | Static library shared by desktop and CLI; contains domain, application, infrastructure, and reporting sources |
+| Gmsh / CalculiX | External mesher and finite-element solver launched by the Python FEA workflow |
+| Local files | Configuration, stress histories, solver decks/results, and reports |
 
-## Application preview
+`hsa_core` is one build target, not a collection of separate runtime services.
+See the [architecture atlas](docs/architecture/INVENTORY.md) for source-linked
+context, process, data-lineage, and class diagrams.
+
+## UI screenshots
 
 | Overview | Assessment results |
 |---|---|
 | ![HSA-UQ overview with synthetic demonstration project](docs/assets/screenshots/application-overview.png) | ![HSA-UQ results page with synthetic demonstration results](docs/assets/screenshots/results-light.png) |
 
-Screenshots show the bundled synthetic demonstration. They are illustrative software outputs, not experimental fatigue evidence or CalculiX validation.
+These are legacy screenshots of the bundled synthetic demonstration; they may
+not reflect the current UI controls and do not show the refined FEA monitor or
+mesh viewer. They are illustrative software outputs, not experimental fatigue
+evidence or CalculiX validation.
 
 ## Why HSA-UQ?
 
@@ -137,7 +144,9 @@ HSA-UQ makes these choices explicit, validates inputs, applies a documented calc
 | Qt 6 desktop interface | Implemented | Windows build with light/dark themes |
 | CLI | Implemented | `info`, `verify`, `validate`, `run`, `fea` commands |
 | Offline HTML report | Implemented and verified | Vendored Plotly, JSON and audit outputs |
-| Gmsh/CalculiX orchestration | Partial / external execution | Runs 01–02 completed; medium/refined pending |
+| Refined Gmsh/CalculiX workflow | Implemented and exercised | Two refined geometry variants solved and their generated CSVs assessed by `AssessmentService`; full twelve-run matrix remains incomplete |
+| Live refined-run monitoring | Implemented | GUI uses asynchronous `QProcess` output and completion/error handling |
+| 3D mesh visualization | Implemented, wireframe only | Built-in Qt viewer; no VTK dependency or stress-contour display |
 
 ## Analysis workflow
 
@@ -177,9 +186,10 @@ Reference-distance robustness results are deterministic sensitivity bounds, not 
 
 ## Software architecture
 
-![HSA-UQ layered software architecture](docs/assets/diagrams/software-architecture.svg)
+![HSA-UQ application and process boundaries](docs/assets/architecture/application-containers.svg)
 
-The core is Qt-independent:
+The CMake target `hsa_core` is Qt-independent and links into both applications.
+Its source areas are:
 
 - `src/domain/` — extrapolation, rainflow, S-N curves, thickness, damage and robustness.
 - `src/application/` — assessment orchestration and repositories.
@@ -188,7 +198,13 @@ The core is Qt-independent:
 - `src/cli/` — CLI11 command interface.
 - `src/gui/` — Qt 6 desktop presentation and theming.
 
-See [Architecture](docs/ARCHITECTURE.md) and [Developer Guide](docs/DEVELOPER_GUIDE.md).
+The standard GUI assessment calls `AssessmentService` in-process and
+synchronously. The separate refined FEA workflow runs in a monitored
+`QProcess`, so meshing and solving do not block the GUI event loop. Its viewer
+renders the CalculiX input mesh as a rotatable wireframe; it does not display
+stress contours. See [Architecture](docs/ARCHITECTURE.md),
+[Developer Guide](docs/DEVELOPER_GUIDE.md), and the
+[architecture atlas](docs/architecture/INVENTORY.md).
 
 ## Technology stack
 
@@ -291,13 +307,14 @@ Gmsh and CalculiX integration exists as external-tool orchestration and result p
 
 Current evidence:
 
-- Gmsh 4.15.2 detected.
-- CalculiX 2.23 `ccx_i8` detected.
-- Coarse runs 01–02 produced valid `.frd` output.
-- Medium/refined runs remain compute-time limited.
-- Mesh and stress-contour integration remains partial and must not be presented as complete.
+- Gmsh 4.15.2 and CalculiX `ccx_i8` 2.23 were used for the documented refined cases.
+- Refined fillet and no-fillet meshes solved and produced stress histories; the generated 570-sample CSVs were run through the C++ `AssessmentService`.
+- Their fatigue histories are synthetic proportional scalings of one static FEA solution, not measured loading.
+- The two geometry variants are not a mesh-convergence study; the full twelve-run matrix remains incomplete.
+- The Qt viewer displays the C3D20R mesh wireframe only, not stress contours.
+- The GUI's refined workflow streams process output asynchronously; the normal in-process GUI assessment remains synchronous.
 
-See [Environment Audit](docs/fea/ENVIRONMENT_AUDIT.md), [Known Limitations](docs/KNOWN_LIMITATIONS.md), and [Project Status](PROJECT_STATUS.md).
+See [Refined FEA Workflow](docs/FEA_REFINED_WORKFLOW.md), [Known Limitations](docs/KNOWN_LIMITATIONS.md), and [Project Status](PROJECT_STATUS.md).
 
 ## Documentation
 

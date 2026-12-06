@@ -26,11 +26,17 @@ Sources consulted during implementation, with access dates. No citations are inv
 - Python 3.14. Accessed 2026-12-04.
 - Git. Accessed 2026-12-04.
 
-## Not present in environment (not used)
+## FEA and comparison tools used
 
-- CalculiX — not detected; FEA twelve-run experiment not executed.
-- Gmsh — not detected; mesh generation scripts not created.
-- py_fatigue — not installed; independent comparison not executed.
+- Gmsh 4.15.2 — used to generate the documented refined mesh variants.
+- CalculiX `ccx_i8` 2.23 — used to solve the documented refined cases.
+- py_fatigue 3.1.0 — used for a rainflow comparison. Its four-point method was
+  found not to be equivalent to HSA-UQ's thesis-specific convention; see
+  `scripts/python/pyfatigue_compare.py`.
+
+The two completed refined geometry variants do not constitute the full
+twelve-run experiment or experimental fatigue-life validation. See
+[`docs/FEA_REFINED_WORKFLOW.md`](FEA_REFINED_WORKFLOW.md).
 
 ## Notes
 

@@ -46,7 +46,7 @@ Legend:
 | Reference-distance interval | Nominal / lower / upper per distance | `DistanceInterval`, `RobustnessOptions` | Robustness.RejectsInvalidIntervals | [C][T] |
 | Corner evaluations | Linear extrapolation interval bounds | `RobustnessStudy::run` corners | Robustness unit tests | [C][T] |
 | Sampling of reference-distance space | Configurable samples per axis | `RobustnessOptions.samples_per_axis` | Robustness unit tests | [C][T] |
-| Twelve-run FEA matrix | Mesh × weld × method × distance | `MeshStudyData` / `MeshLevel` (structure only) | — | [C][P] |
+| Twelve-run FEA matrix | Mesh × weld × method × distance | Refined Gmsh/CalculiX workflow and `MeshStudyData` / `MeshLevel` | Two refined geometry variants assessed; complete matrix not run | [C][P] |
 | GCI where applicable | Monotonic + 3-level check | `GCIAnalysis.available`, monotonic detection | Mesh study unit tests | [C][T] |
 | Non-monotonic detection | Report actual response | `MeshStudyResult.monotonic` / `nonMonotonic` | Mesh study unit tests | [C][T] |
 
@@ -93,10 +93,10 @@ Legend:
 
 | Item | Requirement | Implementation | Status |
 |------|-------------|----------------|--------|
-| Mesh convergence | Coarse/medium/refined h ≈ 2/1/0.5 mm | `MeshLevel.characteristic_size_mm` | Structure [C], execution [P] |
-| Twelve-run matrix | Run 1–12 per §9 table | `MeshStudyData` levels | Structure [C], execution [P] |
+| Mesh convergence | Coarse/medium/refined h ≈ 2/1/0.5 mm | `MeshLevel.characteristic_size_mm`; two refined weld variants executed | The two geometry variants are not a mesh-convergence sequence; full study [P] |
+| Twelve-run matrix | Run 1–12 per §9 table | Gmsh/CalculiX workflow and `MeshStudyData` levels | Two refined variants completed through `AssessmentService`; full matrix [P] |
 | GCI | Only if assumptions satisfied | `GCIAnalysis.available` gated on monotonicity | [C][T] |
-| Independent comparison | py_fatigue | Not integrated (optional research dependency) | [P] |
+| Independent comparison | py_fatigue | Rainflow comparison in `scripts/python/pyfatigue_compare.py` | Executed; four-point methods were not equivalent |
 | Reproducibility package | Hashes + audit + versions | SHA-256 + deterministic/volatile audit | [C][T] |
 
 ## Chapter 11 — Project Management, Risks and Reproducibility
@@ -105,7 +105,7 @@ Legend:
 |------|-------------|----------------|--------|
 | Determinism | Stable serialization, ordered output | `nlohmann::ordered_json`, audit | [C][T] |
 | Reproducibility checklist | Appendix C | SHA-256 dataset + config checksums | [C][T] |
-| Limitations documented | No fabricated results | `docs/KNOWN_LIMITATIONS.md` | [C] (doc pending) |
+| Limitations documented | No fabricated results | `docs/KNOWN_LIMITATIONS.md` | [C] |
 
 ## Appendices
 
@@ -115,4 +115,4 @@ Legend:
 | Appendix B | Analytical extrapolation checks | Linear/quadratic field reproduction | AV1, AV2 (passed) | [C][T] |
 | Appendix C | Reproducibility checklist | Audit + hashes + version pinning | — | [C] |
 
-**Summary:** All mandatory analytical verifications (AV1–AV10) are implemented and passing (52 tests). The FEA twelve-run experiment and py_fatigue comparison are structural only — not executed because CalculiX/Gmsh are not present in the environment; this is recorded in `PROJECT_STATUS.md` and `docs/KNOWN_LIMITATIONS.md`.
+**Summary:** Analytical verifications AV1–AV10 are implemented and passing. Two refined FEA geometry variants were completed through generated CSV assessment, but their proportional load histories are synthetic and they do not complete the twelve-run matrix or establish mesh convergence. The py_fatigue comparison was executed and found its four-point method is not equivalent to the thesis-specific convention. See [`PROJECT_STATUS.md`](../PROJECT_STATUS.md) and [`Known Limitations`](KNOWN_LIMITATIONS.md).

@@ -4,19 +4,12 @@ Written for a second-year software engineering student who must understand and d
 
 ## 1. Architecture
 
-HSA-UQ uses a layered architecture with inward dependency direction:
-
-```
-Presentation (Qt 6 Widgets / CLI)
-          ↓ uses
-Application (orchestration, config, use cases, audit)
-          ↓ uses
-Domain (extrapolation, rainflow, S-N, thickness, Miner, robustness, mesh study)
-          ↓ uses
-Infrastructure (JSON, CSV, filesystem, SHA-256, logging, report generation)
-```
-
-The domain layer is Qt-free so all engineering mathematics can be unit-tested without the GUI.
+`hsa_core` is one Qt-independent static-library target. It contains domain,
+application, infrastructure, and reporting source areas and is linked by both
+the CLI and desktop executable. The source areas have separate
+responsibilities; they are not separately deployed services. See the
+[architecture overview](ARCHITECTURE.md) and its
+[source-linked diagram inventory](architecture/INVENTORY.md).
 
 ## 2. OOP classes and responsibilities
 
@@ -75,12 +68,17 @@ The domain layer is Qt-free so all engineering mathematics can be unit-tested wi
 
 `src/cli/main.cpp` — CLI11: `info`, `verify` (AV1–AV10), `validate`, `run`.
 
-## 3. Dependency direction
+## 3. Build and dependency boundaries
 
-- Domain → Infrastructure (standard library + nlohmann/json) only.
-- Application → Domain + Infrastructure.
-- GUI/CLI → Application + Domain + Infrastructure (+ Qt for GUI).
-- Tests → Domain + Infrastructure (no GUI).
+- `hsa-uq-cli` and `hsa-uq-desktop` both link the `hsa_core` static library.
+- The desktop target additionally links Qt 6; the CLI and domain calculations
+  do not depend on Qt.
+- Application code orchestrates assessment and uses the domain and
+  infrastructure facilities.
+- Unit tests link `hsa_core`; UI acceptance tests launch the desktop executable.
+- These are source and target boundaries, not independently deployed services.
+  CMake does not create separate targets for the internal `hsa_core` source
+  areas.
 
 No inheritance hierarchies for appearance; composition preferred; no god objects.
 
@@ -125,7 +123,21 @@ Qt 6 Widgets + Svg. No Qt Charts; no Qt Graphs. Charts generated as offline Plot
 
 ## 10. FEA integration
 
-The application does not contain an FEA solver. It prepares studies, processes exported stress histories and analyses numerical sensitivity. `MeshStudyAnalyzer` / `GCIAnalysis` exist. CalculiX/Gmsh are not present in this environment; the twelve-run experiment is not executed and is recorded as pending in `docs/KNOWN_LIMITATIONS.md` and `PROJECT_STATUS.md`. No solver results are fabricated.
+HSA-UQ does not implement a general-purpose FEA solver; Gmsh and CalculiX are
+external tools. The refined Python workflow meshes and solves two weld
+geometry variants, recovers stress histories, generates fatigue CSV/config
+files, and invokes the C++ CLI `AssessmentService`. Both cases completed in
+the documented Windows validation environment; the generated loading history
+is synthetic proportional scaling of one static FEA solution.
+
+The desktop FEA page runs this workflow in an asynchronous `QProcess` and
+streams stdout/stderr without blocking the GUI event loop. Its built-in Qt
+viewer displays the generated C3D20R mesh as a rotatable wireframe; it does not
+display stress contours. The normal in-process GUI assessment still calls
+`ProjectModel::run` and `AssessmentService` synchronously. The two refined
+geometry variants are not a mesh-convergence study, and the complete twelve-run
+matrix remains pending. See [the recorded workflow](FEA_REFINED_WORKFLOW.md)
+and [known limitations](KNOWN_LIMITATIONS.md).
 
 ## 11. Reporting
 

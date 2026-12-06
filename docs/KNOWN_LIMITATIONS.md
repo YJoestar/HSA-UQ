@@ -23,14 +23,14 @@ Implemented code is never confused with validated engineering evidence.
 
 ## Executed and verified
 
-- **CalculiX FEA integration:** CalculiX 2.23 (`ccx_i8.exe`) and Gmsh 4.15.2 ARE available. The Windows `ccx.exe` (PaStiX) crashes on generated C3D20 decks, but `ccx_i8.exe` (64-bit integer) runs successfully. Twelve-run experimental matrix PARTIALLY EXECUTED: runs 01-02 (coarse mesh, with/without fillet, linear, nominal distance) completed successfully with valid .frd output (12.6 MB each) under `fea/experiments/twelve_run/run_01/` and `run_02/`. Medium-mesh runs (03-04, 07-12) and refined runs (05-06) are pending due to solver time (medium mesh = 100k elements, ~5+ min each). Deck generator (`fea/calculix/gen_inp.py`) and mesh scripts (`fea/geometry/`) are ready. Mesh study records use `DataOrigin::CalculixFea` for executed runs, `DataOrigin::Synthetic` for pending. No solver results fabricated.
+- **Refined FEA-to-fatigue workflow:** Gmsh 4.15.2 and CalculiX `ccx_i8` 2.23 completed the documented refined fillet and no-fillet cases. Their C3D20R meshes contain 14,190 and 13,380 elements, respectively. Both produced 570-sample generated CSV histories that were run through the HSA-UQ CLI `AssessmentService`. Results and their synthetic-loading caveat are recorded in [`FEA_REFINED_WORKFLOW.md`](FEA_REFINED_WORKFLOW.md). These two geometry variants are not a mesh-convergence study; the full twelve-run matrix remains incomplete.
+- **Desktop FEA workflow:** The refined operation runs under `QProcess`, streams stdout/stderr, and reports completion or failure without blocking the GUI event loop. The built-in Qt mesh viewer displays the generated mesh as a rotatable wireframe; it does not display stress contours.
 - **py_fatigue independent comparison:** EXECUTED. py_fatigue 3.1.0 installed on Python 3.11 venv. Comparison against C++ rainflow counter shows py_fatigue's four-point method is NOT equivalent to the thesis four-point convention (e.g., constant amplitude history: C++ gives range=150 weight=3.5, py_fatigue gives range=25 weight=3.5). Results documented in `scripts/python/pyfatigue_compare.py`. This confirms the thesis's warning: ASTM E1049-style four-point implementations differ and are not interchangeable without verification.
-- **Performance benchmark:** Python reference rainflow on 1M samples = 0.24 s (under 5 s target). C++ engine benchmark pending measurement.
+- **Performance benchmark:** Python reference rainflow on 1M samples = 0.24 s; the C++ complete assessment benchmark is approximately 1.3 s (under the 5 s target).
 
-## Pending (not executed)
+## Pending and incomplete
 
-- CalculiX refined-mesh runs (05-06): mesh structures and deck generator ready, pending solver time (refined mesh ~50k elements takes longer).
-- Direct C++ engine performance benchmark (1M samples < 5 s): not yet measured via CLI.
+- Full twelve-run FEA matrix: not complete. The two refined geometry runs do not establish mesh convergence; the complete matrix and any applicable GCI result remain pending.
 - Cross-platform byte-identical determinism: not guaranteed (floating-point). Same toolchain → bit-identical; cross-toolchain agreement within verified tolerance (to be quantified).
 
 ## Deferred / out of scope
@@ -50,3 +50,5 @@ Implemented code is never confused with validated engineering evidence.
 - The thesis labels its rainflow procedure ASTM E1049 four-point; HSA-UQ records it as `thesis_four_point` and does not claim equivalence with every implementation labelled ASTM E1049 or Amzallag four-point without an executed comparison.
 - Thickness correction applies one factor to the history at the documented pipeline point.
 - Criticality (D ≥ 1) is a codified design index, not a universal physical failure threshold.
+- The refined FEA fatigue histories are synthetic proportional scalings of one static solver result, not measured or thesis-prescribed loading. They demonstrate the software handoff, not experimental fatigue-life validation.
+- `ProjectModel::run` executes the normal GUI assessment synchronously. Only the separate refined FEA-to-fatigue workflow is moved to asynchronous `QProcess` monitoring.
