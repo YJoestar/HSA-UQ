@@ -13,10 +13,29 @@ import subprocess
 import os
 import sys
 import hashlib
+import shutil
 from datetime import datetime, timezone
 
-GMSH_EXE = r"D:\msys\ucrt64\bin\gmsh.exe"
-CCX_EXE = r"D:\msys\ucrt64\bin\ccx_i8.exe"
+
+def _find_exe(env_var, fallback_names):
+    """Locate an executable: env var > PATH > fallback paths."""
+    val = os.environ.get(env_var)
+    if val and os.path.isfile(val):
+        return val
+    for name in fallback_names:
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+GMSH_EXE = _find_exe("HSA_GMSH_EXE", ["gmsh", "gmsh.exe"])
+CCX_EXE = _find_exe("HSA_CCX_EXE", ["ccx_i8", "ccx_i8.exe", "ccx", "ccx.exe"])
+
+if GMSH_EXE is None:
+    GMSH_EXE = r"D:\msys\ucrt64\bin\gmsh.exe"
+if CCX_EXE is None:
+    CCX_EXE = r"D:\msys\ucrt64\bin\ccx_i8.exe"
 
 PLATE_L = 200.0
 PLATE_H = 50.0

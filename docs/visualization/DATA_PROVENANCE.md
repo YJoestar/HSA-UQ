@@ -69,11 +69,38 @@ fatigue-life validation or as evidence that the full mesh study has converged.
 The snapshot contains only the values required for this plot. Raw solver decks,
 field files and generated CSVs are not embedded in the visualization source.
 
+## Method comparison and performance figures
+
+The numbered suite adds two evidence categories:
+
+- **Method comparison (`08`)**: corrected and uncorrected hot-spot ranges and
+  Miner damage for the linear and quadratic synthetic demonstration, read from
+  the CLI `comparison` object and method results. The plotted difference is the
+  computed demonstration difference, not a tolerance or design allowance.
+- **Performance comparison (`10`)**: before/after wall-clock time and throughput
+  parsed from
+  [`docs/engineering/PERFORMANCE_RESULTS.md`](../engineering/PERFORMANCE_RESULTS.md),
+  with environment and method recorded in
+  [`PERFORMANCE_BASELINE.md`](../engineering/PERFORMANCE_BASELINE.md). These are
+  single software benchmark runs, not fatigue or FEA evidence. Timing variance
+  dominates the 100-sample case.
+
+## Mesh-sensitivity evidence gap
+
+No mesh-sensitivity curve (`09`) is generated. A defensible convergence plot
+needs a consistent sequence of refinement levels and an interpretable trend. The
+recorded FEA work contains two refined geometry variants (fillet and no-fillet),
+not a verified refinement sequence, and the full twelve-run matrix is
+incomplete. The absence is intentional; no synthetic convergence points are
+invented.
+
 ## Regeneration and review
 
 The plotting source is
 [`source/generate_scientific_plots.py`](source/generate_scientific_plots.py);
-its only runtime dependency is pinned in [`requirements.txt`](requirements.txt).
-The script runs the demo through the built CLI in a temporary directory, so
+the numbered portfolio suite is
+[`source/generate_scientific_suite.py`](source/generate_scientific_suite.py).
+Its only runtime dependency is pinned in [`requirements.txt`](requirements.txt).
+The scripts run the demo through the built CLI in a temporary directory, so
 the committed SVGs do not depend on an untracked report or on a machine-local
 FEA output directory.

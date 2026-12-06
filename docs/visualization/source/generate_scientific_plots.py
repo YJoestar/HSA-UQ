@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import subprocess
+import sys
 import tempfile
 import textwrap
 import xml.etree.ElementTree as ET
@@ -23,6 +24,25 @@ import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 
+DOCS_ROOT = Path(__file__).resolve().parents[2]
+if str(DOCS_ROOT) not in sys.path:
+    sys.path.insert(0, str(DOCS_ROOT))
+
+from diagram_tooling.theme import (  # noqa: E402
+    AMBER,
+    BLUE,
+    GRID,
+    INK,
+    PALETTE,
+    PAPER,
+    PLOT_FIGURE,
+    SLATE,
+    TEAL,
+    TYPOGRAPHY,
+)
+
+PALE = PAPER
+
 
 ROOT = Path(__file__).resolve().parents[3]
 DATASET = ROOT / "datasets" / "synthetic" / "demo_stress_history.csv"
@@ -34,13 +54,8 @@ EXPECTED_INPUT_SHA256 = {
     CONFIG: "0c248acc3fdd52e97be41bdd356354622179427d0a2ca7f951dba30c7aea9cdc",
 }
 
-BLUE = "#245A7A"
-TEAL = "#0F766E"
-AMBER = "#C58A32"
-SLATE = "#607080"
-GRID = "#D9E1E8"
-INK = "#17212F"
-PALE = "#F4F6F8"
+PALE = PAPER
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -167,23 +182,30 @@ def load_refined_fea_cases() -> list[dict[str, Any]]:
 def add_provenance(fig: Figure, text: str, top: float = 0.93) -> None:
     layout = fig.get_layout_engine()
     if layout is not None:
-        layout.set(rect=(0.025, 0.13, 0.98, top))
-    fig.text(
-        0.01,
-        0.015,
-        textwrap.fill(text, width=145),
-        ha="left",
-        va="bottom",
-        fontsize=8,
-        color=SLATE,
-    )
+        layout.set(rect=(0.025, 0.115, 0.98, top))
+    from diagram_tooling.theme import wrap_words
+
+    size = PLOT_FIGURE["provenance_size"]
+    width_pt = fig.get_figwidth() * 72.0 * 0.955
+    lines = wrap_words(text, size, width_pt, 1.0)
+    line_fraction = size * 1.25 / (fig.get_figheight() * 72.0)
+    for index, line in enumerate(lines):
+        fig.text(
+            0.012,
+            0.012 + (len(lines) - 1 - index) * line_fraction,
+            line,
+            ha="left",
+            va="bottom",
+            fontsize=size,
+            color=SLATE,
+        )
 
 
 def style_axes(ax: Axes) -> None:
     ax.set_facecolor("white")
     ax.grid(True, color=GRID, linewidth=0.7, alpha=0.85)
     ax.set_axisbelow(True)
-    ax.tick_params(colors=INK, labelsize=9)
+    ax.tick_params(colors=INK, labelsize=PLOT_FIGURE["tick_size"])
     for spine in ax.spines.values():
         spine.set_color(GRID)
 
@@ -215,7 +237,7 @@ def finalize_figure(
         fig.savefig(
             preview_dir / f"{name}.png",
             format="png",
-            dpi=130,
+            dpi=150,
             bbox_inches="tight",
             facecolor=PALE,
         )
@@ -335,7 +357,7 @@ def plot_extrapolation(
         linewidth=1.3,
     )
     difference_ax.axhline(0.0, color=SLATE, linewidth=0.8)
-    difference_ax.set_title("Quadratic minus linear", loc="left", fontsize=10)
+    difference_ax.set_title("Quadratic minus linear", loc="left", fontsize=PLOT_FIGURE["axes_title_size"])
     difference_ax.set_xlabel("Time (s)")
     difference_ax.set_ylabel("Difference (MPa)")
     add_provenance(
@@ -404,7 +426,7 @@ def plot_assessment(
         "Synthetic demonstration fatigue assessment",
         x=0.01,
         ha="left",
-        fontsize=14,
+        fontsize=17,
         color=INK,
         fontweight="bold",
     )
@@ -414,7 +436,7 @@ def plot_assessment(
         f"Hot-spot range  {hot_spot['range_corrected_mpa']:.3f} MPa",
         ha="left",
         va="center",
-        fontsize=10,
+        fontsize=12,
         color=BLUE,
         fontweight="bold",
     )
@@ -424,7 +446,7 @@ def plot_assessment(
         f"Total cycles  {damage['total_cycles']:.1f}",
         ha="left",
         va="center",
-        fontsize=10,
+        fontsize=12,
         color=TEAL,
         fontweight="bold",
     )
@@ -434,7 +456,7 @@ def plot_assessment(
         f"Miner damage  {damage['total_damage']:.3e}",
         ha="left",
         va="center",
-        fontsize=10,
+        fontsize=12,
         color=AMBER,
         fontweight="bold",
     )
@@ -492,7 +514,7 @@ def plot_reference_sensitivity(
     ax.set_title("Reference-distance sensitivity (sampled deterministic sweep)", loc="left")
     ax.set_xlabel("Corrected hot-spot stress range (MPa)")
     ax.set_ylabel("Miner damage (×10⁻⁵)")
-    ax.legend(frameon=True, loc="best")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0)
     add_provenance(
         fig,
         "Source: AssessmentService robustness output for the synthetic demo. "
@@ -556,7 +578,7 @@ def plot_sn_curve(
         xy=(sigma_d, n_knee),
         xytext=(10, 15),
         textcoords="offset points",
-        fontsize=9,
+        fontsize=11.5,
         color=INK,
         arrowprops={"arrowstyle": "->", "color": SLATE, "lw": 0.9},
     )
@@ -565,7 +587,7 @@ def plot_sn_curve(
         xy=(sigma_l, n_cut),
         xytext=(10, -22),
         textcoords="offset points",
-        fontsize=9,
+        fontsize=11.5,
         color=INK,
         arrowprops={"arrowstyle": "->", "color": AMBER, "lw": 0.9},
     )
@@ -576,7 +598,7 @@ def plot_sn_curve(
     ax.set_title("Configured variable-amplitude IIW FAT-class S-N curve", loc="left")
     ax.set_xlabel("Stress range Δσ (MPa, log scale)")
     ax.set_ylabel("Cycles to failure N (log scale)")
-    ax.legend(frameon=True, loc="upper right")
+    ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0), borderaxespad=0.0)
     add_provenance(
         fig,
         f"Source parameters: examples/demo/assessment.json (FAT={fatigue_class:g} MPa, "
@@ -613,7 +635,7 @@ def plot_refined_fea_cases(
     for ax in (stress_ax, damage_ax):
         style_axes(ax)
         ax.set_xticks(positions, labels)
-        ax.tick_params(axis="x", labelsize=8, pad=7)
+        ax.tick_params(axis="x", labelsize=10.5, pad=7)
 
     stress_ax.bar(
         positions,
@@ -629,7 +651,7 @@ def plot_refined_fea_cases(
             case["hot_spot_range_mpa"] + 3.0,
             f"{case['hot_spot_range_mpa']:.1f} MPa",
             ha="center",
-            fontsize=9,
+            fontsize=11.5,
             color=INK,
         )
 
@@ -647,7 +669,7 @@ def plot_refined_fea_cases(
             case["miner_damage"] * 1.0e4 + 0.04,
             f"{case['miner_damage']:.3e}",
             ha="center",
-            fontsize=9,
+            fontsize=11.5,
             color=INK,
         )
 
@@ -655,7 +677,7 @@ def plot_refined_fea_cases(
         "Two locally completed refined FEA cases",
         x=0.01,
         ha="left",
-        fontsize=14,
+        fontsize=17,
         color=INK,
         fontweight="bold",
     )
@@ -686,8 +708,14 @@ def main() -> None:
     plt.rcParams.update(
         {
             "font.family": "DejaVu Sans",
-            "font.size": 10,
-            "axes.titlesize": 12,
+            "font.size": 12,
+            "axes.titlesize": 13,
+            "axes.labelsize": 12.5,
+            "xtick.labelsize": 12,
+            "ytick.labelsize": 12,
+            "legend.fontsize": 12,
+            "legend.title_fontsize": 12,
+            "figure.titlesize": 17,
             "axes.titleweight": "bold",
             "axes.labelcolor": INK,
             "text.color": INK,

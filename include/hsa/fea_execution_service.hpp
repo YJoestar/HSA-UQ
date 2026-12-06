@@ -27,6 +27,18 @@ public:
         const std::filesystem::path& frdFile,
         const std::vector<int>& nodeTags) const;
 
+    [[nodiscard]] Result<FEAResultData> parseFrdFull(
+        const std::filesystem::path& frdFile) const;
+
+    [[nodiscard]] Result<std::string> runGmsh(
+        const std::filesystem::path& geoFile,
+        const std::filesystem::path& outFile,
+        const std::string& format = "msh") const;
+
+    [[nodiscard]] Result<FEAResultData> runMeshStudy(
+        const std::filesystem::path& geoFile,
+        const std::filesystem::path& workDir) const;
+
     [[nodiscard]] Result<FEAStudy> runTwelveRunExperiment(
         const std::filesystem::path& experimentDir) const;
 
@@ -43,7 +55,8 @@ private:
     [[nodiscard]] std::string runProcess(const std::vector<std::string>& args,
                                          const std::filesystem::path& workDir) const;
     [[nodiscard]] Result<FEARun> runSingle(const FEARun& run,
-                                           const std::filesystem::path& workDir) const;
+                                           const std::filesystem::path& workDir,
+                                           const std::filesystem::path& inpFile) const;
 };
 
 } // namespace hsa

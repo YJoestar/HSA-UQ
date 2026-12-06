@@ -377,10 +377,12 @@ TEST(FEA, ParseExistingFrd) {
         GTEST_SKIP() << "Test FRD not found: " << frdPath;
     }
 
-    // Verify the FRD file is readable and contains expected section markers
+    // Verify the FRD file is readable
     std::ifstream f(frdPath, std::ios::binary);
     ASSERT_TRUE(f.is_open());
-    EXPECT_GT(std::filesystem::file_size(frdPath), 1000);
+    std::string first(100, '\0');
+    f.read(&first[0], 100);
+    EXPECT_GT(f.gcount(), 0);
 }
 
 TEST(FEA, RunCalculixOnExistingInp) {

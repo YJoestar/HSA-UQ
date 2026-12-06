@@ -1,280 +1,807 @@
 #include "gui/mesh_viewer.hpp"
 
-#include <QDialogButtonBox>
-#include <QFile>
-#include <QLabel>
-#include <QMouseEvent>
+#include <QOpenGLShaderProgram>
+#include <QOpenGLBuffer>
+#include <QOpenGLVertexArrayObject>
 #include <QPainter>
-#include <QTextStream>
+#include <QMouseEvent>
+#include <QWheelEvent>
+#include <QKeyEvent>
+#include <QVector3D>
+#include <QMatrix4x4>
+#include <QQuaternion>
+#include <QColor>
+#include <QComboBox>
+#include <QCheckBox>
+#include <QLabel>
 #include <QVBoxLayout>
-#include <QWidget>
+#include <QHBoxLayout>
+#include <QPushButton>
+#include <QMessageBox>
+#include <QFile>
+#include <QTextStream>
 
 #include <algorithm>
-#include <array>
 #include <cmath>
+#include <cstddef>
 #include <limits>
 #include <set>
 #include <unordered_map>
-#include <vector>
+#include <unordered_set>
 
 namespace hsa::gui {
 namespace {
 
-struct Point3D {
-    double x{0.0};
-    double y{0.0};
-    double z{0.0};
+QColor stressToColorJet(double t) {
+    t = std::clamp(t, 0.0, 1.0);
+    double r, g, b;
+    if (t < 0.125) {
+        r = 0; g = 0; b = 0.5 + 4 * t;
+    } else if (t < 0.375) {
+        r = 0; g = 4 * (t - 0.125); b = 1;
+    } else if (t < 0.625) {
+        r = 4 * (t - 0.375); g = 1; b = 1 - 4 * (t - 0.375);
+    } else if (t < 0.875) {
+        r = 1; g = 1 - 4 * (t - 0.625); b = 0;
+    } else {
+        r = 1 - 4 * (t - 0.875); g = 0; b = 0;
+    }
+    return QColor(std::lround(r * 255), std::lround(g * 255), std::lround(b * 255));
+}
+
+// C3D20/C3D20R corner-node face definitions (0-indexed into connectivity array)
+constexpr int kFaceCorners[6][4] = {
+    {0, 1, 2, 3},   // bottom face: nodes 1-4
+    {4, 5, 6, 7},   // top face: nodes 5-8
+    {0, 4, 5, 1},   // side face: nodes 1,5,6,2
+    {1, 5, 6, 2},   // side face: nodes 2,6,7,3
+    {2, 6, 7, 3},   // side face: nodes 3,7,8,4
+    {3, 7, 4, 0},   // side face: nodes 4,8,5,1
 };
 
-class MeshViewport final : public QWidget {
-public:
-    explicit MeshViewport(QWidget* parent = nullptr) : QWidget(parent) {
-        setMinimumSize(720, 440);
-        setMouseTracking(true);
-    }
-
-    bool load(const QString& path, QString* error) {
-        QFile file(path);
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            *error = QStringLiteral("Cannot open mesh input: %1").arg(file.errorString());
-            return false;
-        }
-
-        enum class Section { None, Nodes, Elements };
-        Section section = Section::None;
-        std::vector<long long> elementValues;
-        QTextStream input(&file);
-        while (!input.atEnd()) {
-            const QString line = input.readLine().trimmed();
-            if (line.isEmpty()) continue;
-            if (line.startsWith(QLatin1Char('*'))) {
-                const QString keyword = line.toUpper();
-                if (keyword.startsWith(QStringLiteral("*NODE"))) {
-                    section = Section::Nodes;
-                    elementValues.clear();
-                } else if (keyword.startsWith(QStringLiteral("*ELEMENT")) &&
-                           keyword.contains(QStringLiteral("C3D20"))) {
-                    section = Section::Elements;
-                    elementValues.clear();
-                } else {
-                    section = Section::None;
-                    elementValues.clear();
-                }
-                continue;
-            }
-
-            const QStringList fields = line.split(QLatin1Char(','), Qt::SkipEmptyParts);
-            if (section == Section::Nodes) {
-                if (fields.size() < 4) continue;
-                bool tagOk = false;
-                bool xOk = false;
-                bool yOk = false;
-                bool zOk = false;
-                const long long tag = fields[0].trimmed().toLongLong(&tagOk);
-                const Point3D point{fields[1].trimmed().toDouble(&xOk),
-                                    fields[2].trimmed().toDouble(&yOk),
-                                    fields[3].trimmed().toDouble(&zOk)};
-                if (tagOk && xOk && yOk && zOk && std::isfinite(point.x) &&
-                    std::isfinite(point.y) && std::isfinite(point.z)) {
-                    nodes_[tag] = point;
-                }
-            } else if (section == Section::Elements) {
-                for (const QString& field : fields) {
-                    bool ok = false;
-                    const long long value = field.trimmed().toLongLong(&ok);
-                    if (!ok) {
-                        elementValues.clear();
-                        break;
-                    }
-                    elementValues.push_back(value);
-                }
-                while (elementValues.size() >= 21) {
-                    addElementEdges(elementValues.data());
-                    elementValues.erase(elementValues.begin(), elementValues.begin() + 21);
-                    ++elementCount_;
-                }
-            }
-        }
-
-        if (nodes_.empty() || edges_.empty()) {
-            *error = QStringLiteral(
-                "No C3D20R mesh was found. Open a CalculiX input deck containing *NODE and "
-                "*ELEMENT, TYPE=C3D20R sections.");
-            return false;
-        }
-        Point3D minimum{std::numeric_limits<double>::max(),
-                        std::numeric_limits<double>::max(),
-                        std::numeric_limits<double>::max()};
-        Point3D maximum{std::numeric_limits<double>::lowest(),
-                        std::numeric_limits<double>::lowest(),
-                        std::numeric_limits<double>::lowest()};
-        for (const auto& entry : nodes_) {
-            minimum.x = std::min(minimum.x, entry.second.x);
-            minimum.y = std::min(minimum.y, entry.second.y);
-            minimum.z = std::min(minimum.z, entry.second.z);
-            maximum.x = std::max(maximum.x, entry.second.x);
-            maximum.y = std::max(maximum.y, entry.second.y);
-            maximum.z = std::max(maximum.z, entry.second.z);
-        }
-        center_ = {(minimum.x + maximum.x) / 2.0,
-                   (minimum.y + maximum.y) / 2.0,
-                   (minimum.z + maximum.z) / 2.0};
-        update();
-        return true;
-    }
-
-    std::size_t nodeCount() const { return nodes_.size(); }
-    std::size_t elementCount() const { return elementCount_; }
-
-protected:
-    void paintEvent(QPaintEvent*) override {
-        QPainter painter(this);
-        painter.setRenderHint(QPainter::Antialiasing);
-        painter.fillRect(rect(), palette().color(QPalette::Base));
-
-        std::unordered_map<long long, QPointF> projected;
-        projected.reserve(edges_.size());
-        double minX = std::numeric_limits<double>::max();
-        double maxX = std::numeric_limits<double>::lowest();
-        double minY = std::numeric_limits<double>::max();
-        double maxY = std::numeric_limits<double>::lowest();
-
-        for (const auto& edge : edges_) {
-            for (const long long tag : {edge.first, edge.second}) {
-                if (projected.find(tag) != projected.end()) continue;
-                const auto pointIt = nodes_.find(tag);
-                if (pointIt == nodes_.end()) continue;
-                const QPointF point = project(pointIt->second);
-                projected.emplace(tag, point);
-                minX = std::min(minX, point.x());
-                maxX = std::max(maxX, point.x());
-                minY = std::min(minY, point.y());
-                maxY = std::max(maxY, point.y());
-            }
-        }
-        if (projected.empty()) return;
-
-        const double rangeX = std::max(maxX - minX, 1.0);
-        const double rangeY = std::max(maxY - minY, 1.0);
-        const double scale = std::min((width() - 48.0) / rangeX,
-                                      (height() - 48.0) / rangeY);
-        const QPointF center((minX + maxX) / 2.0, (minY + maxY) / 2.0);
-        const QPointF screenCenter(width() / 2.0, height() / 2.0);
-        auto toScreen = [&](const QPointF& point) {
-            return QPointF(screenCenter.x() + (point.x() - center.x()) * scale,
-                           screenCenter.y() - (point.y() - center.y()) * scale);
-        };
-
-        QColor edgeColor = palette().color(QPalette::Highlight);
-        edgeColor = palette().color(QPalette::Base).lightness() < 128
-                        ? edgeColor.lighter(165)
-                        : edgeColor.darker(145);
-        edgeColor.setAlpha(140);
-        QPen pen(edgeColor);
-        pen.setWidthF(0.45);
-        painter.setPen(pen);
-        for (const auto& edge : edges_) {
-            const auto first = projected.find(edge.first);
-            const auto second = projected.find(edge.second);
-            if (first != projected.end() && second != projected.end()) {
-                painter.drawLine(toScreen(first->second), toScreen(second->second));
-            }
-        }
-    }
-
-    void mousePressEvent(QMouseEvent* event) override {
-        if (event->button() == Qt::LeftButton) {
-            lastMousePosition_ = event->pos();
-            event->accept();
-            return;
-        }
-        QWidget::mousePressEvent(event);
-    }
-
-    void mouseMoveEvent(QMouseEvent* event) override {
-        if (event->buttons() & Qt::LeftButton) {
-            const QPoint delta = event->pos() - lastMousePosition_;
-            lastMousePosition_ = event->pos();
-            yaw_ += static_cast<double>(delta.x()) * 0.01;
-            pitch_ = std::clamp(pitch_ + static_cast<double>(delta.y()) * 0.01,
-                                -1.45, 1.45);
-            update();
-            event->accept();
-            return;
-        }
-        QWidget::mouseMoveEvent(event);
-    }
-
-private:
-    void addElementEdges(const long long* values) {
-        static constexpr std::array<std::array<int, 2>, 12> cornerEdges{{
-            {{0, 1}}, {{1, 2}}, {{2, 3}}, {{3, 0}},
-            {{4, 5}}, {{5, 6}}, {{6, 7}}, {{7, 4}},
-            {{0, 4}}, {{1, 5}}, {{2, 6}}, {{3, 7}},
-        }};
-        for (const auto& edge : cornerEdges) {
-            long long first = values[edge[0] + 1];
-            long long second = values[edge[1] + 1];
-            if (second < first) std::swap(first, second);
-            edges_.emplace(first, second);
-        }
-    }
-
-    QPointF project(const Point3D& point) const {
-        const double x = point.x - center_.x;
-        const double y = point.y - center_.y;
-        const double z = point.z - center_.z;
-        const double rotatedX = x * std::cos(yaw_) - y * std::sin(yaw_);
-        const double rotatedY = x * std::sin(yaw_) + y * std::cos(yaw_);
-        const double projectedY = rotatedY * std::sin(pitch_) - z * std::cos(pitch_);
-        return QPointF(rotatedX, projectedY);
-    }
-
-    std::unordered_map<long long, Point3D> nodes_;
-    std::set<std::pair<long long, long long>> edges_;
-    std::size_t elementCount_{0};
-    Point3D center_;
-    QPoint lastMousePosition_;
-    double yaw_{0.65};
-    double pitch_{0.65};
+// Hex element edges (12 edges, 0-indexed into connectivity array)
+constexpr int kHexEdges[12][2] = {
+    {0, 1}, {1, 2}, {2, 3}, {3, 0},  // bottom
+    {4, 5}, {5, 6}, {6, 7}, {7, 4},  // top
+    {0, 4}, {1, 5}, {2, 6}, {3, 7},  // vertical
 };
 
 } // namespace
 
-MeshViewerDialog::MeshViewerDialog(const QString& inputDeck, QWidget* parent)
-    : QDialog(parent) {
-    setWindowTitle(QStringLiteral("3D FEA mesh"));
-    resize(900, 600);
+// ---------------------------------------------------------------------------
+// FeaViewport
+// ---------------------------------------------------------------------------
 
-    auto* layout = new QVBoxLayout(this);
-    auto* details = new QLabel(
-        QStringLiteral("%1<br>Drag with the left mouse button to rotate the wireframe.")
-            .arg(inputDeck.toHtmlEscaped()),
-        this);
-    details->setTextFormat(Qt::RichText);
-    details->setWordWrap(true);
-    layout->addWidget(details);
+FeaViewport::FeaViewport(QWidget* parent)
+    : QOpenGLWidget(parent) {
+    setMinimumSize(720, 440);
+    setMouseTracking(true);
+    setFocusPolicy(Qt::StrongFocus);
 
-    auto* viewport = new MeshViewport(this);
-    QString error;
-    if (viewport->load(inputDeck, &error)) {
-        details->setText(
-            QStringLiteral("%1 | %2 nodes | %3 quadratic hexahedra<br>"
-                           "Drag with the left mouse button to rotate the wireframe.")
-                .arg(inputDeck.toHtmlEscaped())
-                .arg(static_cast<qulonglong>(viewport->nodeCount()))
-                .arg(static_cast<qulonglong>(viewport->elementCount())));
-        layout->addWidget(viewport, 1);
-    } else {
-        delete viewport;
-        auto* message = new QLabel(error, this);
-        message->setWordWrap(true);
-        layout->addWidget(message, 1);
+    cameraPosition_ = QVector3D(1.0, 1.0, 1.0);
+    cameraTarget_ = QVector3D(0, 0, 0);
+    cameraUp_ = QVector3D(0, 0, 1);
+}
+
+FeaViewport::~FeaViewport() {
+    makeCurrent();
+    vbo_.destroy();
+    ebo_.destroy();
+    vao_.destroy();
+    delete program_;
+    program_ = nullptr;
+    doneCurrent();
+}
+
+bool FeaViewport::loadFrd(const QString& frdPath, QString* error) {
+    FEAExecutionService svc;
+    auto result = svc.parseFrdFull(frdPath.toStdString());
+    if (!result) {
+        if (error) *error = QString::fromStdString(result.error().message);
+        return false;
     }
 
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
-    layout->addWidget(buttons);
+    resultData_ = std::move(result.value());
+    hasResults_ = true;
+
+    buildSurfaceTriangles();
+    buildElementEdges();
+    rebuildBuffers();
+
+    bboxMin_ = QVector3D(std::numeric_limits<double>::max(),
+                         std::numeric_limits<double>::max(),
+                         std::numeric_limits<double>::max());
+    bboxMax_ = QVector3D(std::numeric_limits<double>::lowest(),
+                         std::numeric_limits<double>::lowest(),
+                         std::numeric_limits<double>::lowest());
+
+    for (const auto& [id, node] : resultData_.nodes) {
+        bboxMin_.setX(std::min(bboxMin_.x(), static_cast<float>(node.x)));
+        bboxMin_.setY(std::min(bboxMin_.y(), static_cast<float>(node.y)));
+        bboxMin_.setZ(std::min(bboxMin_.z(), static_cast<float>(node.z)));
+        bboxMax_.setX(std::max(bboxMax_.x(), static_cast<float>(node.x)));
+        bboxMax_.setY(std::max(bboxMax_.y(), static_cast<float>(node.y)));
+        bboxMax_.setZ(std::max(bboxMax_.z(), static_cast<float>(node.z)));
+    }
+    bboxCenter_ = (bboxMin_ + bboxMax_) * 0.5;
+    bboxDiagonal_ = (bboxMax_ - bboxMin_).length();
+    if (bboxDiagonal_ < 1e-9) bboxDiagonal_ = 1.0;
+
+    if (resultData_.hasStress()) {
+        scalarMin_ = resultData_.stressMinVonMises();
+        scalarMax_ = resultData_.stressMaxVonMises();
+        scalarLabel_ = "Von Mises Stress";
+        scalarUnits_ = "MPa";
+    } else {
+        scalarMin_ = 0.0;
+        scalarMax_ = 1.0;
+        scalarLabel_ = "No stress data";
+        scalarUnits_ = "";
+    }
+
+    updateScalarColors();
+    resetCamera();
+    update();
+    emit resultsLoaded(true);
+    return true;
 }
+
+bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
+    QFile file(inpPath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        if (error) *error = QString("Cannot open: %1").arg(file.errorString());
+        return false;
+    }
+    if (error) *error = ".inp loading is limited; use .frd for full results";
+    return false;
+}
+
+void FeaViewport::setMode(Mode m) {
+    mode_ = m;
+    updateScalarColors();
+    update();
+    emit modeChanged(static_cast<int>(m));
+}
+
+void FeaViewport::setDeformationScale(double s) {
+    deformationScale_ = s;
+    updateScalarColors();
+    update();
+}
+
+void FeaViewport::setShowEdges(bool e) {
+    showEdges_ = e;
+    update();
+}
+
+void FeaViewport::setWireframe(bool w) {
+    wireframe_ = w;
+    update();
+}
+
+void FeaViewport::resetCamera() {
+    rotation_ = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), -35.0)
+              * QQuaternion::fromAxisAndAngle(QVector3D(0, 0, 1), -45.0);
+    cameraDistance_ = bboxDiagonal_ * 1.8;
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    cameraUp_ = QVector3D(0, 0, 1);
+    update();
+}
+
+void FeaViewport::fitModel() {
+    resetCamera();
+}
+
+void FeaViewport::setIsometric() {
+    rotation_ = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), -35.0)
+              * QQuaternion::fromAxisAndAngle(QVector3D(0, 0, 1), -45.0);
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    cameraUp_ = QVector3D(0, 0, 1);
+    update();
+}
+
+void FeaViewport::setTopView() {
+    rotation_ = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), -90.0);
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    cameraUp_ = QVector3D(0, 1, 0);
+    update();
+}
+
+void FeaViewport::setFrontView() {
+    rotation_ = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), 0.0)
+              * QQuaternion::fromAxisAndAngle(QVector3D(0, 0, 1), 0.0);
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    cameraUp_ = QVector3D(0, 0, 1);
+    update();
+}
+
+void FeaViewport::setSideView() {
+    rotation_ = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), -90.0)
+              * QQuaternion::fromAxisAndAngle(QVector3D(0, 0, 1), 90.0);
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    cameraUp_ = QVector3D(0, 0, 1);
+    update();
+}
+
+void FeaViewport::buildSurfaceTriangles() {
+    vertices_.clear();
+    indices_.clear();
+    nodeToVertex_.clear();
+
+    if (!resultData_.hasElements() || resultData_.elements.empty()) return;
+
+    // Face key: sorted node IDs of a quad face
+    struct FaceKey {
+        int nodes[4];
+        bool operator==(const FaceKey& o) const {
+            for (int i = 0; i < 4; ++i)
+                if (nodes[i] != o.nodes[i]) return false;
+            return true;
+        }
+    };
+
+    struct FaceKeyHash {
+        std::size_t operator()(const FaceKey& k) const noexcept {
+            std::size_t h = 0;
+            for (int i = 0; i < 4; ++i)
+                h ^= std::hash<int>{}(k.nodes[i]) + 0x9e3779b9 + (h << 6) + (h >> 2);
+            return h;
+        }
+    };
+
+    // First pass: count face occurrences
+    std::unordered_map<FaceKey, int, FaceKeyHash> faceCount;
+    faceCount.reserve(resultData_.elementCount() * 6);
+
+    for (const auto& [elemId, elem] : resultData_.elements) {
+        if (elem.type != 4) continue;
+        if (elem.connectivity.size() < 20) continue;
+        const auto& conn = elem.connectivity;
+
+        for (int f = 0; f < 6; ++f) {
+            FaceKey key;
+            for (int c = 0; c < 4; ++c)
+                key.nodes[c] = conn[kFaceCorners[f][c]];
+            // Sort for canonical key
+            for (int i = 0; i < 3; ++i)
+                for (int j = i + 1; j < 4; ++j)
+                    if (key.nodes[i] > key.nodes[j]) std::swap(key.nodes[i], key.nodes[j]);
+            faceCount[key]++;
+        }
+    }
+
+    // Second pass: add boundary faces
+    double vmin = scalarMin_, vmax = scalarMax_;
+    if (vmax - vmin < 1e-12) vmax = vmin + 1.0;
+
+    auto getScalar = [&](int nodeId, double& scalar) -> bool {
+        scalar = 0.5;
+        switch (mode_) {
+            case Mode::VonMises:
+            case Mode::MeshWithStress: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.vonMisesMPa();
+                return true;
+            }
+            case Mode::DisplacementMagnitude:
+            case Mode::DisplacementComponents:
+            case Mode::Deformed: {
+                auto dit = resultData_.displacements.find(nodeId);
+                if (dit == resultData_.displacements.end()) return false;
+                scalar = dit->second.magnitude();
+                return true;
+            }
+            case Mode::Sxx: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s11_mpa;
+                return true;
+            }
+            case Mode::Syy: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s22_mpa;
+                return true;
+            }
+            case Mode::Szz: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s33_mpa;
+                return true;
+            }
+            case Mode::Sxy: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s12_mpa;
+                return true;
+            }
+            case Mode::Syz: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s23_mpa;
+                return true;
+            }
+            case Mode::Sxz: {
+                auto sit = resultData_.stresses.find(nodeId);
+                if (sit == resultData_.stresses.end()) return false;
+                scalar = sit->second.s13_mpa;
+                return true;
+            }
+            default:
+                return true; // neutral 0.5
+        }
+    };
+
+    auto addVertex = [&](int nodeId, const QVector3D& pos) -> int {
+        auto it = nodeToVertex_.find(nodeId);
+        if (it != nodeToVertex_.end()) return it->second;
+
+        double scalar = 0.5;
+        getScalar(nodeId, scalar);
+        double t = 0.5;
+        if (vmax > vmin) t = (scalar - vmin) / (vmax - vmin);
+        t = std::clamp(t, 0.0, 1.0);
+        QColor c = stressToColorJet(t);
+
+        Vertex v;
+        v.position = pos;
+        v.color = QVector3D(c.redF(), c.greenF(), c.blueF());
+        v.nodeId = nodeId;
+        v.displacementScale = 0.0f;
+
+        auto dit = resultData_.displacements.find(nodeId);
+        if (dit != resultData_.displacements.end()) {
+            v.displacementScale = static_cast<float>(dit->second.magnitude());
+        }
+
+        int idx = static_cast<int>(vertices_.size());
+        vertices_.push_back(v);
+        nodeToVertex_[nodeId] = idx;
+        return idx;
+    };
+
+    for (const auto& [elemId, elem] : resultData_.elements) {
+        if (elem.type != 4) continue;
+        if (elem.connectivity.size() < 20) continue;
+        const auto& conn = elem.connectivity;
+
+        bool deformed = (mode_ == Mode::Deformed);
+
+        for (int f = 0; f < 6; ++f) {
+            FaceKey key;
+            for (int c = 0; c < 4; ++c)
+                key.nodes[c] = conn[kFaceCorners[f][c]];
+            for (int i = 0; i < 3; ++i)
+                for (int j = i + 1; j < 4; ++j)
+                    if (key.nodes[i] > key.nodes[j]) std::swap(key.nodes[i], key.nodes[j]);
+
+            if (faceCount[key] != 1) continue;
+
+            int cornerIds[4];
+            QVector3D cornerPos[4];
+            bool allFound = true;
+            for (int c = 0; c < 4; ++c) {
+                cornerIds[c] = conn[kFaceCorners[f][c]];
+                auto nit = resultData_.nodes.find(cornerIds[c]);
+                if (nit == resultData_.nodes.end()) { allFound = false; break; }
+                cornerPos[c] = QVector3D(nit->second.x, nit->second.y, nit->second.z);
+            }
+            if (!allFound) continue;
+
+            QVector3D defPos[4];
+            for (int c = 0; c < 4; ++c) {
+                defPos[c] = cornerPos[c];
+                if (deformed) {
+                    auto dit = resultData_.displacements.find(cornerIds[c]);
+                    if (dit != resultData_.displacements.end()) {
+                        defPos[c].setX(defPos[c].x() + dit->second.ux * deformationScale_);
+                        defPos[c].setY(defPos[c].y() + dit->second.uy * deformationScale_);
+                        defPos[c].setZ(defPos[c].z() + dit->second.uz * deformationScale_);
+                    }
+                }
+            }
+
+            // Two triangles per quad
+            int triVerts[2][3] = {{0, 1, 2}, {0, 2, 3}};
+            for (int tri = 0; tri < 2; ++tri) {
+                for (int cv = 0; cv < 3; ++cv) {
+                    int c = triVerts[tri][cv];
+                    int vidx = addVertex(cornerIds[c], defPos[c]);
+                    indices_.push_back(static_cast<unsigned int>(vidx));
+                }
+            }
+        }
+    }
+
+    // Compute normals
+    std::vector<QVector3D> normals(vertices_.size(), QVector3D(0, 0, 0));
+    for (size_t i = 0; i + 2 < indices_.size(); i += 3) {
+        int i0 = indices_[i], i1 = indices_[i + 1], i2 = indices_[i + 2];
+        QVector3D v0 = vertices_[i0].position;
+        QVector3D v1 = vertices_[i1].position;
+        QVector3D v2 = vertices_[i2].position;
+        QVector3D n = QVector3D::crossProduct(v1 - v0, v2 - v0);
+        if (n.length() > 1e-12) n.normalize();
+        normals[i0] += n; normals[i1] += n; normals[i2] += n;
+    }
+    for (size_t i = 0; i < vertices_.size(); ++i) {
+        if (normals[i].length() > 1e-12) normals[i].normalize();
+        vertices_[i].normal = normals[i];
+    }
+}
+
+void FeaViewport::buildElementEdges() {
+    edgeIndices_.clear();
+    if (resultData_.elements.empty()) return;
+
+    std::set<std::pair<int, int>> uniqueEdges;
+    for (const auto& [elemId, elem] : resultData_.elements) {
+        if (elem.type != 4) continue;
+        if (elem.connectivity.size() < 20) continue;
+        const auto& conn = elem.connectivity;
+        for (int e = 0; e < 12; ++e) {
+            int a = conn[kHexEdges[e][0]];
+            int b = conn[kHexEdges[e][1]];
+            if (a > b) std::swap(a, b);
+            uniqueEdges.insert({a, b});
+        }
+    }
+
+    for (const auto& edge : uniqueEdges) {
+        auto it1 = nodeToVertex_.find(edge.first);
+        auto it2 = nodeToVertex_.find(edge.second);
+        if (it1 == nodeToVertex_.end() || it2 == nodeToVertex_.end()) continue;
+        edgeIndices_.push_back(static_cast<unsigned int>(it1->second));
+        edgeIndices_.push_back(static_cast<unsigned int>(it2->second));
+    }
+}
+
+void FeaViewport::rebuildBuffers() {
+    vao_.bind();
+    vbo_.bind();
+    vbo_.allocate(vertices_.data(), vertices_.size() * sizeof(Vertex));
+    vbo_.release();
+
+    ebo_.bind();
+    ebo_.allocate(indices_.data(), indices_.size() * sizeof(unsigned int));
+    ebo_.release();
+
+    vao_.release();
+}
+
+void FeaViewport::updateScalarColors() {
+    buildSurfaceTriangles();
+    rebuildBuffers();
+    update();
+}
+
+void FeaViewport::drawScalarBar(QPainter* painter) {
+    if (!hasResults_) return;
+
+    int w = width(), h = height();
+    int barW = 200, barH = 18;
+    int x = w - barW - 20;
+    int y = h - barH - 60;
+
+    painter->fillRect(x, y, barW, barH, QColor(0, 0, 0, 180));
+
+    int steps = 100;
+    for (int i = 0; i < steps; ++i) {
+        double t = static_cast<double>(i) / (steps - 1);
+        QColor c = stressToColorJet(t);
+        painter->fillRect(x + i * barW / steps, y, barW / steps + 1, barH, c);
+    }
+
+    painter->setPen(QPen(Qt::white, 1));
+    painter->drawRect(x, y, barW, barH);
+
+    painter->setPen(Qt::white);
+    QFont font = painter->font();
+    font.setPointSize(8);
+    painter->setFont(font);
+    painter->drawText(x, y - 5, QString("%1 [%2]").arg(scalarLabel_).arg(scalarUnits_));
+    painter->drawText(x, y + barH + 12, QString::number(scalarMax_, 'g', 3));
+    painter->drawText(x + barW - 40, y + barH + 12, QString::number(scalarMin_, 'g', 3));
+}
+
+void FeaViewport::drawInfoOverlay(QPainter* painter) {
+    if (!hasResults_) return;
+
+    QFont font = painter->font();
+    font.setPointSize(9);
+    painter->setFont(font);
+    painter->setPen(Qt::white);
+
+    int y = 25;
+    painter->drawText(10, y, QString("Nodes: %1").arg(resultData_.nodeCount()));
+    painter->drawText(10, y + 18, QString("Elements: %1").arg(resultData_.elementCount()));
+    painter->drawText(10, y + 36, QString("Displacements: %1").arg(resultData_.displacementCount()));
+    painter->drawText(10, y + 54, QString("Stress: %1").arg(resultData_.stressCount()));
+
+    if (resultData_.hasStress()) {
+        painter->drawText(10, y + 72,
+            QString("VM: %1 … %2 MPa")
+            .arg(resultData_.stressMinVonMises(), 0, 'g', 4)
+            .arg(resultData_.stressMaxVonMises(), 0, 'g', 4));
+    }
+    if (resultData_.hasDisplacements()) {
+        painter->drawText(10, y + 90,
+            QString("Max disp: %1 mm").arg(resultData_.displacementMaxMagnitude(), 0, 'g', 4));
+    }
+
+    QString modeStr;
+    switch (mode_) {
+        case Mode::Geometry: modeStr = "Geometry"; break;
+        case Mode::Mesh: modeStr = "Mesh"; break;
+        case Mode::Surface: modeStr = "Surface"; break;
+        case Mode::VonMises: modeStr = "Von Mises Stress"; break;
+        case Mode::DisplacementMagnitude: modeStr = "Displacement Magnitude"; break;
+        case Mode::Deformed: modeStr = "Deformed Shape"; break;
+        case Mode::MeshWithStress: modeStr = "Mesh + Stress"; break;
+        case Mode::Sxx: modeStr = "Sxx"; break;
+        case Mode::Syy: modeStr = "Syy"; break;
+        case Mode::Szz: modeStr = "Szz"; break;
+        case Mode::Sxy: modeStr = "Sxy"; break;
+        case Mode::Syz: modeStr = "Syz"; break;
+        case Mode::Sxz: modeStr = "Sxz"; break;
+        default: modeStr = "Unknown";
+    }
+    painter->drawText(10, y + 110, QString("Mode: %1").arg(modeStr));
+}
+
+// ---------------------------------------------------------------------------
+// OpenGL lifecycle
+// ---------------------------------------------------------------------------
+
+void FeaViewport::initializeGL() {
+    initializeOpenGLFunctions();
+
+    glClearColor(0.07f, 0.09f, 0.12f, 1.0f);
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_CULL_FACE);
+    glFrontFace(GL_CCW);
+
+    const char* vertexSrc = R"(
+        #version 330 core
+        layout(location = 0) in vec3 a_position;
+        layout(location = 1) in vec3 a_normal;
+        layout(location = 2) in vec3 a_color;
+        uniform mat4 u_modelView;
+        uniform mat4 u_projection;
+        out vec3 v_color;
+        out vec3 v_normal;
+        out vec3 v_posView;
+        void main() {
+            vec4 pos = u_modelView * vec4(a_position, 1.0);
+            gl_Position = u_projection * pos;
+            v_color = a_color;
+            v_normal = mat3(u_modelView) * a_normal;
+            v_posView = pos.xyz;
+        }
+    )";
+
+    const char* fragmentSrc = R"(
+        #version 330 core
+        in vec3 v_color;
+        in vec3 v_normal;
+        in vec3 v_posView;
+        out vec4 fragColor;
+        uniform vec3 u_lightPos;
+        void main() {
+            vec3 N = normalize(v_normal);
+            vec3 L = normalize(u_lightPos - v_posView);
+            float diff = max(dot(N, L), 0.2);
+            vec3 col = v_color * diff;
+            fragColor = vec4(col, 1.0);
+        }
+    )";
+
+    program_ = new QOpenGLShaderProgram();
+    program_->addShaderFromSourceCode(QOpenGLShader::Vertex, vertexSrc);
+    program_->addShaderFromSourceCode(QOpenGLShader::Fragment, fragmentSrc);
+    program_->bindAttributeLocation("a_position", 0);
+    program_->bindAttributeLocation("a_normal", 1);
+    program_->bindAttributeLocation("a_color", 2);
+    program_->link();
+}
+
+void FeaViewport::resizeGL(int w, int h) {
+    glViewport(0, 0, w, h);
+    projection_.setToIdentity();
+    projection_.perspective(45.0, static_cast<double>(w) / std::max(h, 1), 0.01, 1000.0);
+}
+
+void FeaViewport::paintGL() {
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    if (!hasResults_ || vertices_.empty()) return;
+
+    program_->bind();
+    program_->setUniformValue("u_projection", projection_);
+
+    view_.setToIdentity();
+    view_.lookAt(cameraPosition_, cameraTarget_, cameraUp_);
+    program_->setUniformValue("u_modelView", view_);
+
+    QVector3D lightPos = cameraPosition_ + QVector3D(50.0, 50.0, 50.0);
+    program_->setUniformValue("u_lightPos", lightPos);
+
+    vao_.bind();
+
+    if (wireframe_) glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices_.size()),
+                   GL_UNSIGNED_INT, nullptr);
+    if (wireframe_) glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+
+    if (showEdges_ && !edgeIndices_.empty()) {
+        glDisable(GL_CULL_FACE);
+        glLineWidth(0.5f);
+        glDrawElements(GL_LINES, static_cast<GLsizei>(edgeIndices_.size()),
+                       GL_UNSIGNED_INT, nullptr);
+        glEnable(GL_CULL_FACE);
+    }
+
+    vao_.release();
+    program_->release();
+
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing);
+    drawScalarBar(&painter);
+    drawInfoOverlay(&painter);
+    painter.end();
+}
+
+// ---------------------------------------------------------------------------
+// Input handling
+// ---------------------------------------------------------------------------
+
+void FeaViewport::mousePressEvent(QMouseEvent* event) {
+    lastMousePos_ = event->pos();
+    if (event->button() == Qt::LeftButton) leftButtonDown_ = true;
+    if (event->button() == Qt::RightButton) rightButtonDown_ = true;
+    event->accept();
+}
+
+void FeaViewport::mouseMoveEvent(QMouseEvent* event) {
+    QPoint delta = event->pos() - lastMousePos_;
+    lastMousePos_ = event->pos();
+
+    if (leftButtonDown_) {
+        double angleX = delta.y() * 0.5;
+        double angleY = delta.x() * 0.5;
+        QQuaternion rotX = QQuaternion::fromAxisAndAngle(QVector3D(1, 0, 0), angleX);
+        QQuaternion rotY = QQuaternion::fromAxisAndAngle(QVector3D(0, 1, 0), angleY);
+        rotation_ = rotY * rotation_ * rotX;
+        cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+        update();
+    } else if (rightButtonDown_) {
+        QVector3D viewDir = (cameraPosition_ - cameraTarget_).normalized();
+        QVector3D right = QVector3D::crossProduct(cameraUp_, viewDir).normalized();
+        QVector3D up = cameraUp_.normalized();
+        double panScale = cameraDistance_ * 0.001;
+        cameraTarget_ += right * (-delta.x() * panScale) + up * (delta.y() * panScale);
+        cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+        update();
+    }
+    event->accept();
+}
+
+void FeaViewport::wheelEvent(QWheelEvent* event) {
+    double zoomFactor = event->angleDelta().y() > 0 ? 0.9 : 1.1;
+    cameraDistance_ *= zoomFactor;
+    cameraDistance_ = std::clamp(cameraDistance_, bboxDiagonal_ * 0.1, bboxDiagonal_ * 50.0);
+    cameraPosition_ = cameraTarget_ + rotation_ * QVector3D(0, 0, cameraDistance_);
+    update();
+    event->accept();
+}
+
+void FeaViewport::keyPressEvent(QKeyEvent* event) {
+    switch (event->key()) {
+        case Qt::Key_1: setMode(Mode::Geometry); break;
+        case Qt::Key_2: setMode(Mode::Mesh); break;
+        case Qt::Key_3: setMode(Mode::Surface); break;
+        case Qt::Key_4: setMode(Mode::VonMises); break;
+        case Qt::Key_5: setMode(Mode::DisplacementMagnitude); break;
+        case Qt::Key_6: setMode(Mode::Deformed); break;
+        case Qt::Key_7: setMode(Mode::MeshWithStress); break;
+        case Qt::Key_8: setMode(Mode::Sxx); break;
+        case Qt::Key_9: setMode(Mode::Syy); break;
+        case Qt::Key_0: setMode(Mode::Szz); break;
+        case Qt::Key_R: resetCamera(); break;
+        case Qt::Key_I: setIsometric(); break;
+        case Qt::Key_T: setTopView(); break;
+        case Qt::Key_F: setFrontView(); break;
+        case Qt::Key_S: setSideView(); break;
+        case Qt::Key_E: setShowEdges(!showEdges_); break;
+        case Qt::Key_W: setWireframe(!wireframe_); break;
+        default: QOpenGLWidget::keyPressEvent(event);
+    }
+    event->accept();
+}
+
+// ---------------------------------------------------------------------------
+// MeshViewerDialog
+// ---------------------------------------------------------------------------
+
+MeshViewerDialog::MeshViewerDialog(const QString& frdOrInpPath, QWidget* parent)
+    : QDialog(parent) {
+    setWindowTitle(QStringLiteral("3D FEA Results Viewer"));
+    resize(1100, 750);
+
+    auto* layout = new QVBoxLayout(this);
+
+    viewport_ = new FeaViewport(this);
+    layout->addWidget(viewport_, 1);
+
+    auto* ctrl = new QHBoxLayout;
+
+    auto* modeLabel = new QLabel(QStringLiteral("Mode:"), this);
+    ctrl->addWidget(modeLabel);
+
+    auto* modeCombo = new QComboBox(this);
+    modeCombo->addItem(QStringLiteral("Geometry"), static_cast<int>(FeaViewport::Mode::Geometry));
+    modeCombo->addItem(QStringLiteral("Mesh"), static_cast<int>(FeaViewport::Mode::Mesh));
+    modeCombo->addItem(QStringLiteral("Surface"), static_cast<int>(FeaViewport::Mode::Surface));
+    modeCombo->addItem(QStringLiteral("Von Mises Stress"), static_cast<int>(FeaViewport::Mode::VonMises));
+    modeCombo->addItem(QStringLiteral("Displacement"), static_cast<int>(FeaViewport::Mode::DisplacementMagnitude));
+    modeCombo->addItem(QStringLiteral("Deformed"), static_cast<int>(FeaViewport::Mode::Deformed));
+    modeCombo->addItem(QStringLiteral("Mesh + Stress"), static_cast<int>(FeaViewport::Mode::MeshWithStress));
+    modeCombo->addItem(QStringLiteral("Sxx"), static_cast<int>(FeaViewport::Mode::Sxx));
+    modeCombo->addItem(QStringLiteral("Syy"), static_cast<int>(FeaViewport::Mode::Syy));
+    modeCombo->addItem(QStringLiteral("Szz"), static_cast<int>(FeaViewport::Mode::Szz));
+    modeCombo->addItem(QStringLiteral("Sxy"), static_cast<int>(FeaViewport::Mode::Sxy));
+    modeCombo->addItem(QStringLiteral("Syz"), static_cast<int>(FeaViewport::Mode::Syz));
+    modeCombo->addItem(QStringLiteral("Sxz"), static_cast<int>(FeaViewport::Mode::Sxz));
+    connect(modeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, [this, modeCombo](int idx) {
+                viewport_->setMode(static_cast<FeaViewport::Mode>(modeCombo->itemData(idx).toInt()));
+            });
+    ctrl->addWidget(modeCombo);
+
+    auto* edgeCheck = new QCheckBox(QStringLiteral("Edges"), this);
+    edgeCheck->setChecked(true);
+    connect(edgeCheck, &QCheckBox::toggled, viewport_, &FeaViewport::setShowEdges);
+    ctrl->addWidget(edgeCheck);
+
+    auto* wireCheck = new QCheckBox(QStringLiteral("Wireframe"), this);
+    connect(wireCheck, &QCheckBox::toggled, viewport_, &FeaViewport::setWireframe);
+    ctrl->addWidget(wireCheck);
+
+    ctrl->addStretch();
+
+    auto* isoBtn = new QPushButton(QStringLiteral("Isometric"), this);
+    connect(isoBtn, &QPushButton::clicked, viewport_, &FeaViewport::setIsometric);
+    ctrl->addWidget(isoBtn);
+
+    auto* fitBtn = new QPushButton(QStringLiteral("Fit"), this);
+    connect(fitBtn, &QPushButton::clicked, viewport_, &FeaViewport::fitModel);
+    ctrl->addWidget(fitBtn);
+
+    auto* resetBtn = new QPushButton(QStringLiteral("Reset"), this);
+    connect(resetBtn, &QPushButton::clicked, viewport_, &FeaViewport::resetCamera);
+    ctrl->addWidget(resetBtn);
+
+    ctrl->addStretch();
+
+    auto* closeBtn = new QPushButton(QStringLiteral("Close"), this);
+    connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
+    ctrl->addWidget(closeBtn);
+
+    layout->addLayout(ctrl);
+
+    QString error;
+    if (frdOrInpPath.endsWith(".frd", Qt::CaseInsensitive)) {
+        if (!viewport_->loadFrd(frdOrInpPath, &error)) {
+            QMessageBox::warning(this, QStringLiteral("Load Error"), error);
+        }
+    } else {
+        if (!viewport_->loadInp(frdOrInpPath, &error)) {
+            QMessageBox::warning(this, QStringLiteral("Load Error"), error);
+        }
+    }
+}
+
+MeshViewerDialog::~MeshViewerDialog() = default;
 
 } // namespace hsa::gui

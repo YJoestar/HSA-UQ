@@ -5,6 +5,22 @@ CLI. They use the restrained blue/teal/amber palette from
 [`docs/ui/DESIGN_TOKENS.md`](../ui/DESIGN_TOKENS.md). SVG is the committed
 format; the Python source and data snapshots remain editable.
 
+## Numbered portfolio suite
+
+The portfolio-facing set is
+[`SCIENTIFIC_PLOTS.md`](SCIENTIFIC_PLOTS.md): figures `01`–`08` and `10`, with
+the measured performance comparison, method comparison, and explicit evidence
+classification. Figure `09` is intentionally absent because the repository does
+not contain a verified mesh-refinement sequence; the gap is documented rather
+than drawn.
+
+Generate the numbered suite with:
+
+```powershell
+python docs/visualization/source/generate_scientific_suite.py `
+  --cli build/release/bin/hsa-uq-cli.exe
+```
+
 ## Regenerate
 
 Build the Release CLI, install the documentation-only plotting dependency,

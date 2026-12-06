@@ -1,6 +1,11 @@
 #include "hsa/demo.hpp"
 
+#ifndef HSA_UQ_SOURCE_DIR
+#define HSA_UQ_SOURCE_DIR "."
+#endif
+
 #include "hsa/audit.hpp"
+#include "hsa/fea_execution_service.hpp"
 #include "hsa/rainflow.hpp"
 #include "hsa/serialization.hpp"
 #include "hsa/sha256.hpp"
@@ -855,12 +860,86 @@ Result<DemoResult> ClassroomDemoRunner::run(const DemoOptions& options) {
                                           {"checks", std::move(checks)}};
     manifest["report"] = ordered_json{{"path", pathUtf8(demo.reportPath)},
                                       {"sha256", demo.reportSha256}};
-    manifest["fea_mesh_study"] = ordered_json{
-        {"status", "external_solver_data_required"},
-        {"message", "FEA MESH STUDY - EXTERNAL SOLVER DATA REQUIRED"},
-        {"note",
-         "The classroom demonstration does not fabricate mesh density, convergence or stress "
-         "contour data. FEA evidence is only shown when produced by an external solver run."}};
+
+    // --- Real FEA mesh study: run Gmsh + CalculiX, parse FRD results ---
+    ordered_json feaStudy = ordered_json::object();
+    feaStudy["status"] = "not_available";
+    feaStudy["note"] = "Gmsh or CalculiX not available in this environment";
+
+    try {
+        hsa::FEAExecutionService feaSvc;
+        if (feaSvc.mesherAvailable() && feaSvc.solverAvailable()) {
+            // Find candidate input decks (prefer the repo-root fillet model)
+            std::vector<std::string> inpCandidates = {
+                std::string(HSA_UQ_SOURCE_DIR) + "/plate_fillet_0.5.inp",
+                std::string(HSA_UQ_SOURCE_DIR) + "/plate_nofillet_0.5.inp",
+                std::string(HSA_UQ_SOURCE_DIR) + "/fea/plate_fillet_0.5.inp",
+            };
+
+            std::filesystem::path chosenInp;
+            for (const auto& cand : inpCandidates) {
+                if (std::filesystem::exists(cand)) {
+                    chosenInp = cand;
+                    break;
+                }
+            }
+
+            if (!chosenInp.empty()) {
+                hsa::FEARun run;
+                run.mesh = hsa::FEMeshDensity::Medium;
+                run.with_fillet = true;
+                run.method = "linear";
+                run.distance = "nominal";
+                run.status = hsa::FEAStatus::Pending;
+
+                auto calcResult = feaSvc.runCalculix(chosenInp, run);
+                if (calcResult && calcResult.value().status == hsa::FEAStatus::Completed) {
+                    auto& solved = calcResult.value();
+                    auto parseResult = feaSvc.parseFrdFull(solved.frd_path);
+                    if (parseResult) {
+                        const auto& data = parseResult.value();
+                        feaStudy["status"] = "completed";
+                        feaStudy["solver"] = solved.solver;
+                        feaStudy["solver_version"] = solved.solver_version;
+                        feaStudy["inp_file"] = pathUtf8(chosenInp);
+                        feaStudy["frd_file"] = pathUtf8(solved.frd_path);
+                        feaStudy["node_count"] = static_cast<int>(data.nodeCount());
+                        feaStudy["element_count"] = static_cast<int>(data.elementCount());
+                        feaStudy["displacement_count"] = static_cast<int>(data.displacementCount());
+                        feaStudy["stress_count"] = static_cast<int>(data.stressCount());
+                        if (data.hasStress()) {
+                            feaStudy["von_mises_min_mpa"] = data.stressMinVonMises();
+                            feaStudy["von_mises_max_mpa"] = data.stressMaxVonMises();
+                        }
+                        if (data.hasDisplacements()) {
+                            feaStudy["max_displacement_mm"] = data.displacementMaxMagnitude();
+                        }
+                        feaStudy["ccx_exit_code"] = solved.ccx_exit_code;
+                        feaStudy["mesh_study_type"] = "real_calculix_c3d20";
+                    } else {
+                        feaStudy["status"] = "parse_failed";
+                        feaStudy["error"] = parseResult.error().message;
+                    }
+                } else {
+                    feaStudy["status"] = "solve_failed";
+                    if (calcResult) {
+                        feaStudy["ccx_exit_code"] = calcResult.value().ccx_exit_code;
+                    }
+                }
+            } else {
+                feaStudy["note"] = "No CalculiX input deck found in candidate paths";
+            }
+        } else {
+            if (!feaSvc.mesherAvailable())
+                feaStudy["note"] = "Gmsh mesher not available";
+            if (!feaSvc.solverAvailable())
+                feaStudy["note"] = "CalculiX solver not available";
+        }
+    } catch (const std::exception& e) {
+        feaStudy["status"] = "error";
+        feaStudy["error"] = e.what();
+    }
+    manifest["fea_mesh_study"] = std::move(feaStudy);
     manifest["scientific_guardrails"] = ordered_json::array(
         {"Synthetic analytical input, not finite-element or experimental evidence.",
          "Miner damage D >= 1 is a codified design index, not a universal physical threshold.",

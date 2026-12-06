@@ -64,7 +64,7 @@ add_library(hsa_core STATIC
     src/reporting/report.cpp
 )
 target_include_directories(hsa_core PUBLIC ${HSA_INCLUDE_DIR})
-target_compile_definitions(hsa_core PUBLIC HSA_UQ_VERSION="${PROJECT_VERSION}")
+target_compile_definitions(hsa_core PUBLIC HSA_UQ_VERSION="${PROJECT_VERSION}" HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 if(WIN32)
     target_compile_definitions(hsa_core PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
@@ -86,7 +86,8 @@ endif()
 # Desktop application (Qt 6 Widgets)
 # ---------------------------------------------------------------------------
 if(HSA_UQ_BUILD_GUI)
-    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg Test)
+    find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets Svg Test OpenGL OpenGLWidgets)
+    find_package(OpenGL REQUIRED)
     qt_standard_project_setup()
 
     set(HSA_GUI_SOURCES
@@ -153,7 +154,7 @@ if(HSA_UQ_BUILD_GUI)
         )
         add_dependencies(hsa-uq-desktop hsa-translations)
     endif()
-    target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg)
+    target_link_libraries(hsa-uq-desktop PRIVATE hsa_core Qt6::Widgets Qt6::Svg Qt6::OpenGLWidgets OpenGL::GL)
     target_include_directories(hsa-uq-desktop PRIVATE ${HSA_INCLUDE_DIR} ${HSA_SRC_DIR})
     target_compile_definitions(hsa-uq-desktop PRIVATE
         HSA_UQ_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
