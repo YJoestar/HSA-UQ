@@ -23,6 +23,7 @@
       <polygon points="0,0 7,3.5 0,7" fill="#0F766E"/>
     </marker>
   </defs>
+  <rect x="0" y="0" width="900" height="340" fill="#FFFFFF"/>
 
   <!-- Background structure plates -->
   <path d="M 60 250 L 300 250 L 300 140 L 60 140 Z" class="struct"/>

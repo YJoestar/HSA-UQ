@@ -75,7 +75,8 @@ def text_attrs(size: float, weight: str = "normal", fill: str = INK,
 class SVG:
     """Minimal SVG builder with measured text boxes."""
 
-    def __init__(self, width: float, height: float, title: str = "", desc: str = ""):
+    def __init__(self, width: float, height: float, title: str = "", desc: str = "",
+                 background: str = "#FFFFFF"):
         self.w = width
         self.h = height
         self.parts: List[str] = []
@@ -89,6 +90,13 @@ class SVG:
         self.parts.append(
             '<defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs>'
         )
+        if background:
+            # Full-page background so the diagram is readable on both light and
+            # dark GitHub themes (text is near-black and would vanish on dark).
+            self.parts.append(
+                f'<rect x="0" y="0" width="{width:.1f}" height="{height:.1f}" '
+                f'fill="{background}"/>'
+            )
 
     def rect(self, x: float, y: float, w: float, h: float, rx: float,
              fill: str, stroke: str, sw: float = 1.4) -> None:

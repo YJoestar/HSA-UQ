@@ -27,6 +27,7 @@
       <polygon points="0,0 7,3.5 0,7" fill="#111827"/>
     </marker>
   </defs>
+  <rect x="0" y="0" width="900" height="470" fill="#FFFFFF"/>
 
   <!-- Plot area -->
   <rect x="90" y="90" w="620" h="300" fill="#FFFFFF" stroke="#111827" stroke-width="1"/>

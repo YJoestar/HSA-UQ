@@ -26,6 +26,7 @@
       <polygon points="0,0 10,5 0,10" fill="#A61B1B"/>
     </marker>
   </defs>
+  <rect x="0" y="0" width="900" height="460" fill="#FFFFFF"/>
 
   <!-- Welded plate joint (conceptual, not to scale) -->
   <!-- Left plate -->
