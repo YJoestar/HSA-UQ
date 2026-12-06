@@ -1,7 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120.0" height="540.0" viewBox="0 0 1120.0 540.0" role="img" aria-labelledby="title desc"><title id="title">Data lifecycle</title><desc id="desc">Bundled/demo route and refined-FEA route converge on the same C++ AssessmentService. Arrows are data handoffs, not timing.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1120.0" height="540.0" fill="#FFFFFF"/><rect x="60.0" y="100.0" width="470.0" height="140.0" rx="8.0" ry="8.0" fill="#EAF2F7" stroke="#245A7A" stroke-width="1.4"/><text x="80.0" y="122.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="15.0" font-weight="bold" fill="#245A7A" text-anchor="start">Route A — bundled / demo</text><text x="80.0" y="146.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">synthetic CSV + versioned
-assessment.json</text><text x="80.0" y="170.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">601 samples, synthetic field</text><line x1="295.0" y1="240.0" x2="295.0" y2="290.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="295.0,290.0 302.0,281.0 288.0,281.0" fill="#245A7A"/><rect x="590.0" y="100.0" width="470.0" height="140.0" rx="8.0" ry="8.0" fill="#FFF4DC" stroke="#9A6700" stroke-width="1.4"/><text x="610.0" y="122.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="15.0" font-weight="bold" fill="#9A6700" text-anchor="start">Route B — refined FEA</text><text x="610.0" y="146.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Gmsh -&gt; CalculiX .frd
--&gt; stress CSV</text><text x="610.0" y="170.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">two geometry variants,
-synthetic load history</text><line x1="825.0" y1="240.0" x2="825.0" y2="290.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="825.0,290.0 832.0,281.0 818.0,281.0" fill="#9A6700"/><rect x="330.0" y="300.0" width="460.0" height="130.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="350.0" y="322.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="15.0" font-weight="bold" fill="#0F766E" text-anchor="start">C++ AssessmentService</text><text x="350.0" y="346.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">validates input, extrapolates,
-rainflow, S-N, Miner, robustness</text><text x="350.0" y="382.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">serializes results + audit</text><rect x="830.0" y="300.0" width="230.0" height="130.0" rx="8.0" ry="8.0" fill="#FFFFFF" stroke="#5B6875" stroke-width="1.4"/><text x="848.0" y="322.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="15.0" font-weight="bold" fill="#5B6875" text-anchor="start">Outputs</text><text x="848.0" y="346.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">results JSON/CSV,
-audit records,
-offline HTML report</text><line x1="560.0" y1="365.0" x2="830.0" y2="365.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="830.0,365.0 821.0,358.0 821.0,372.0" fill="#5B6875"/><text x="695.0" y="379.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">serialized results</text><text x="60.0" y="470.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">Both routes produce identical artifact shapes. Neither route is experimental fatigue validation.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="560" viewBox="0 0 1240 560" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ data lifecycle</title>
+  <desc id="desc">Route A (bundled synthetic or user CSV + JSON) and Route B (Gmsh + CalculiX refined FEA) converge on the same C++ AssessmentService to emit identical auditable outputs.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="560" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Data lifecycle &amp; artifact convergence</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">Both file-based inputs and refined FEA outputs pass through the same C++ AssessmentService</text>
+  <rect x="44" y="120" width="440" height="140" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="62" y="150" class="sans" font-size="16" font-weight="800" fill="#1E567A">Route A · Direct CSV &amp; JSON</text>
+  <text x="62" y="178" class="sans" font-size="13.5" fill="#0F172A">User or bundled synthetic CSV</text>
+  <text x="62" y="200" class="sans" font-size="13.5" fill="#0F172A">Versioned assessment.json (schema 1.0)</text>
+  <text x="62" y="222" class="sans" font-size="13.5" fill="#0F172A">SHA-256 recorded at load</text>
+  <rect x="44" y="320" width="440" height="140" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="62" y="350" class="sans" font-size="16" font-weight="800" fill="#9A6700">Route B · Refined FEA workflow</text>
+  <text x="62" y="378" class="sans" font-size="13.5" fill="#0F172A">Gmsh mesh → CalculiX ccx_i8 .frd</text>
+  <text x="62" y="400" class="sans" font-size="13.5" fill="#0F172A">Stress recovery → 570-sample CSV</text>
+  <text x="62" y="422" class="sans" font-size="13.5" fill="#0F172A">Two geometry variants (not measured load)</text>
+  <rect x="556" y="210" width="316" height="160" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="574" y="240" class="sans" font-size="16" font-weight="800" fill="#0F766E">C++ AssessmentService</text>
+  <text x="574" y="268" class="sans" font-size="13.5" fill="#0F172A">Validates inputs &amp; schema</text>
+  <text x="574" y="290" class="sans" font-size="13.5" fill="#0F172A">Extrapolate → Thickness → Rainflow</text>
+  <text x="574" y="312" class="sans" font-size="13.5" fill="#0F172A">Evaluates S-N, Miner &amp; robustness</text>
+  <text x="574" y="334" class="sans" font-size="13.5" fill="#0F172A">Records deterministic + volatile audit</text>
+  <rect x="944" y="210" width="252" height="160" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="962" y="240" class="sans" font-size="16" font-weight="800" fill="#475569">Auditable outputs</text>
+  <text x="962" y="268" class="sans" font-size="13.5" fill="#0F172A">results.json &amp; cycle CSV</text>
+  <text x="962" y="290" class="sans" font-size="13.5" fill="#0F172A">audit_deterministic.json</text>
+  <text x="962" y="312" class="sans" font-size="13.5" fill="#0F172A">audit_volatile.json</text>
+  <text x="962" y="334" class="sans" font-size="13.5" fill="#0F172A">Offline HTML (Plotly.js)</text>
+  <path d="M 484,190 L 556,260" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="484.0" y="199.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="520.0" y="215.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">inputs</text>
+  <path d="M 484,390 L 556,320" fill="none" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
+  <rect x="484.0" y="355.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#9A6700" stroke-width="1.1"/>
+  <text x="520.0" y="371.0" class="sans" font-size="12" font-weight="700" fill="#9A6700" text-anchor="middle">CSV</text>
+  <path d="M 872,290 L 944,290" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="872.0" y="255.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="908.0" y="271.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">writes</text>
+  <text x="40" y="536" class="sans" font-size="13" fill="#64748B">Both routes produce identical output schemas and SHA-256 provenance metadata. Synthetic data is never presented as experimental validation.</text>
+</svg>

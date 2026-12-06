@@ -1,86 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-  <title id="title">HSA-UQ assessment pipeline</title>
-  <desc id="desc">Seven stages: validate input, extrapolate hot-spot stress, count cycles, evaluate S-N, apply thickness correction, accumulate Miner damage, and write audit report.</desc>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="380" viewBox="0 0 1320 380" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ seven-stage assessment pipeline</title>
+  <desc id="desc">Seven documented stages in C++ runPipeline and AssessmentService: Validate, Extrapolate, Thickness, Rainflow, Evaluate S-N, Accumulate, and Report.</desc>
   <defs>
     <style>
-      .title{font:700 24px "Segoe UI",Arial,sans-serif;fill:#17212F}
-      .eyebrow{font:700 12px "Segoe UI",Arial,sans-serif;fill:#526174;letter-spacing:1.2px}
-      .number{font:700 14px "Segoe UI",Arial,sans-serif;fill:#FFFFFF}
-      .cardTitle{font:700 17px "Segoe UI",Arial,sans-serif;fill:#17212F}
-      .cardText{font:400 13px "Segoe UI",Arial,sans-serif;fill:#526174}
-      .arrow{stroke:#245A7A;stroke-width:3;fill:none}
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
     </style>
-    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
-      <path d="M0,0 L10,5 L0,10 z" fill="#245A7A"/>
+    <marker id="pipeArr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="1200" height="360" fill="#FFFFFF"/>
-  <rect width="1200" height="360" rx="18" fill="#F7F9FB"/>
-  <text x="40" y="48" class="eyebrow">DOCUMENTED NUMERICAL WORKFLOW</text>
-  <text x="40" y="82" class="title">From stress history to auditable fatigue assessment</text>
-
-  <g>
-    <rect x="40" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
-    <circle cx="66" cy="145" r="16" fill="#245A7A"/>
-    <text x="66" y="150" text-anchor="middle" class="number">1</text>
-    <text x="58" y="184" class="cardTitle">Validate</text>
-    <text x="58" y="210" class="cardText">CSV and JSON</text>
-    <text x="58" y="232" class="cardText">Monotonic time</text>
-    <text x="58" y="254" class="cardText">Finite values</text>
-  </g>
-  <path d="M188 205 L218 205" class="arrow" marker-end="url(#arrow)"/>
-
-  <g>
-    <rect x="220" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
-    <circle cx="246" cy="145" r="16" fill="#245A7A"/>
-    <text x="246" y="150" text-anchor="middle" class="number">2</text>
-    <text x="238" y="184" class="cardTitle">Extrapolate</text>
-    <text x="238" y="210" class="cardText">IIW linear or</text>
-    <text x="238" y="232" class="cardText">quadratic</text>
-    <text x="238" y="254" class="cardText">Exact weights</text>
-  </g>
-  <path d="M368 205 L398 205" class="arrow" marker-end="url(#arrow)"/>
-
-  <g>
-    <rect x="400" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
-    <circle cx="426" cy="145" r="16" fill="#245A7A"/>
-    <text x="426" y="150" text-anchor="middle" class="number">3</text>
-    <text x="418" y="184" class="cardTitle">Rainflow</text>
-    <text x="418" y="210" class="cardText">Plateau compression</text>
-    <text x="418" y="232" class="cardText">Cycle pairs</text>
-    <text x="418" y="254" class="cardText">Residual 0.5</text>
-  </g>
-  <path d="M548 205 L578 205" class="arrow" marker-end="url(#arrow)"/>
-
-  <g>
-    <rect x="580" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
-    <circle cx="606" cy="145" r="16" fill="#245A7A"/>
-    <text x="606" y="150" text-anchor="middle" class="number">4</text>
-    <text x="598" y="184" class="cardTitle">Evaluate S-N</text>
-    <text x="598" y="210" class="cardText">FAT curve</text>
-    <text x="598" y="232" class="cardText">Knee and cut-off</text>
-    <text x="598" y="254" class="cardText">Cycle lives</text>
-  </g>
-  <path d="M728 205 L758 205" class="arrow" marker-end="url(#arrow)"/>
-
-  <g>
-    <rect x="760" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
-    <circle cx="786" cy="145" r="16" fill="#245A7A"/>
-    <text x="786" y="150" text-anchor="middle" class="number">5</text>
-    <text x="778" y="184" class="cardTitle">Thickness</text>
-    <text x="778" y="210" class="cardText">IIW correction</text>
-    <text x="778" y="232" class="cardText">Only t &gt; tref</text>
-    <text x="778" y="254" class="cardText">Corrected stress</text>
-  </g>
-  <path d="M908 205 L938 205" class="arrow" marker-end="url(#arrow)"/>
-
-  <g>
-    <rect x="940" y="118" width="220" height="174" rx="12" fill="#E7F3F1" stroke="#0F766E" stroke-width="2"/>
-    <circle cx="966" cy="145" r="16" fill="#0F766E"/>
-    <text x="966" y="150" text-anchor="middle" class="number">6</text>
-    <text x="958" y="184" class="cardTitle">Accumulate &amp; report</text>
-    <text x="958" y="210" class="cardText">Miner damage and criticality</text>
-    <text x="958" y="232" class="cardText">Checksums and audit records</text>
-    <text x="958" y="254" class="cardText">JSON + offline HTML</text>
-  </g>
+  <rect x="0" y="0" width="1320" height="380" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="42" class="sans" font-size="12" font-weight="700" fill="#475569" letter-spacing="1.4">DOCUMENTED NUMERICAL PIPELINE (src/domain/pipeline.cpp)</text>
+  <text x="36" y="74" class="sans" font-size="24" font-weight="800" fill="#0F172A">Seven traceable stages from stress history to auditable fatigue report</text>
+  <rect x="36" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="50" y="118" width="28" height="28" rx="14" fill="#1E567A"/>
+  <text x="64" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="50" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Validate</text>
+  <text x="50" y="202" class="sans" font-size="13" fill="#475569">JSON schema &amp; CSV</text>
+  <text x="50" y="227" class="sans" font-size="13" fill="#475569">Monotonic time</text>
+  <text x="50" y="252" class="sans" font-size="13" fill="#475569">SHA-256 checksums</text>
+  <line x1="195" y1="206" x2="213" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="216" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="230" y="118" width="28" height="28" rx="14" fill="#1E567A"/>
+  <text x="244" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="230" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Extrapolate</text>
+  <text x="230" y="202" class="sans" font-size="13" fill="#475569">IIW linear (5/3, −2/3)</text>
+  <text x="230" y="227" class="sans" font-size="13" fill="#475569">Quadratic (63/25, …)</text>
+  <text x="230" y="252" class="sans" font-size="13" fill="#475569">Exact weights</text>
+  <line x1="375" y1="206" x2="393" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="396" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="410" y="118" width="28" height="28" rx="14" fill="#1E567A"/>
+  <text x="424" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="410" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Thickness</text>
+  <text x="410" y="202" class="sans" font-size="13" fill="#475569">(t_ref / t)^n_t</text>
+  <text x="410" y="227" class="sans" font-size="13" fill="#475569">Applied if t &gt; t_ref</text>
+  <text x="410" y="252" class="sans" font-size="13" fill="#475569">Identity at t = t_ref</text>
+  <line x1="555" y1="206" x2="573" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="576" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="590" y="118" width="28" height="28" rx="14" fill="#0F766E"/>
+  <text x="604" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="590" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Rainflow</text>
+  <text x="590" y="202" class="sans" font-size="13" fill="#475569">thesis_four_point</text>
+  <text x="590" y="227" class="sans" font-size="13" fill="#475569">Full cycle = 1.0</text>
+  <text x="590" y="252" class="sans" font-size="13" fill="#475569">Residual half = 0.5</text>
+  <line x1="735" y1="206" x2="753" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="756" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="770" y="118" width="28" height="28" rx="14" fill="#0F766E"/>
+  <text x="784" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+  <text x="770" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Evaluate S-N</text>
+  <text x="770" y="202" class="sans" font-size="13" fill="#475569">IIW FAT class</text>
+  <text x="770" y="227" class="sans" font-size="13" fill="#475569">m1 / m2 branches</text>
+  <text x="770" y="252" class="sans" font-size="13" fill="#475569">Knee Δσ_D &amp; cut-off</text>
+  <line x1="915" y1="206" x2="933" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="936" y="104" width="156" height="204" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+  <rect x="950" y="118" width="28" height="28" rx="14" fill="#9A6700"/>
+  <text x="964" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+  <text x="950" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Accumulate</text>
+  <text x="950" y="202" class="sans" font-size="13" fill="#475569">Palmgren–Miner D</text>
+  <text x="950" y="227" class="sans" font-size="13" fill="#475569">Per-bin n_k / N_k</text>
+  <text x="950" y="252" class="sans" font-size="13" fill="#475569">Sensitivity sweeps</text>
+  <line x1="1095" y1="206" x2="1113" y2="206" stroke="#1E567A" stroke-width="2.4" marker-end="url(#pipeArr)"/>
+  <rect x="1116" y="104" width="156" height="204" rx="12" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <rect x="1130" y="118" width="28" height="28" rx="14" fill="#0F766E"/>
+  <text x="1144" y="137" class="sans" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+  <text x="1130" y="172" class="sans" font-size="17" font-weight="700" fill="#0F172A">Report</text>
+  <text x="1130" y="202" class="sans" font-size="13" fill="#475569">JSON &amp; CSV exports</text>
+  <text x="1130" y="227" class="sans" font-size="13" fill="#475569">Audit provenance</text>
+  <text x="1130" y="252" class="sans" font-size="13" fill="#475569">Offline HTML report</text>
+  <text x="36" y="348" class="sans" font-size="13" fill="#64748B">Thickness correction scales the extrapolated hot-spot history before thesis_four_point rainflow counting and S-N damage evaluation.</text>
 </svg>

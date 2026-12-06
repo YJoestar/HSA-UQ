@@ -1,56 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340"
-     role="img" aria-labelledby="title desc">
-  <title id="title">HSA-UQ — structural hot-spot fatigue assessment</title>
-  <desc id="desc">Hero illustration for HSA-UQ documentation: a stylized welded structure with stress flow
-  converging at the weld toe, representing structural hot-spot stress fatigue assessment.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ — Hot-Spot Analysis with Uncertainty Quantification</title>
+  <desc id="desc">Hero banner showing the HSA-UQ title, technical scope badges, and a welded joint schematic with hot-spot stress flow converging at the weld toe.</desc>
   <defs>
     <style>
-      * { stroke-linejoin: round; stroke-linecap: round; }
-      .struct { fill: #FFFFFF; stroke: #111827; stroke-width: 1.6; }
-      .weld { fill: #FFF4DC; stroke: #9A6700; stroke-width: 1.8; }
-      .hotspot { fill: none; stroke: #A61B1B; stroke-width: 2.2; stroke-dasharray: 7 5; }
-      .stress { fill: none; stroke: #245A7A; stroke-width: 2; }
-      .flow { fill: none; stroke: #0F766E; stroke-width: 1.6; stroke-dasharray: 4 3; }
-      .amber { fill: #9A6700; }
-      .navy { fill: #245A7A; }
-      .teal { fill: #0F766E; }
-      .ink { fill: #111827; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'sans-serif'; }
-      .label { font-size: 18.2px; }
-      .small { font-size: 15.4px; fill: #5B6875; }
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
     </style>
-    <marker id="flowarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
-      <polygon points="0,0 7,3.5 0,7" fill="#0F766E"/>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <linearGradient id="weldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.35"/>
+    </linearGradient>
+    <radialGradient id="hotspotGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#DC2626" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="flowArr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,1 8,4 0,7" fill="#1E567A"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="900" height="340" fill="#FFFFFF"/>
-
-  <!-- Background structure plates -->
-  <path d="M 60 250 L 300 250 L 300 140 L 60 140 Z" class="struct"/>
-  <path d="M 300 270 L 700 270 L 700 160 L 300 160 Z" class="struct"/>
-
-  <!-- Weld region -->
-  <path d="M 300 140 Q 330 140 330 170 L 300 250 Z" class="weld"/>
-  <path d="M 330 170 Q 360 170 360 270 L 300 270 Z" class="weld"/>
-
-  <!-- Stress flow lines converging at weld toe -->
-  <path d="M 100 160 Q 220 150 330 170" class="stress"/>
-  <path d="M 100 240 Q 220 250 330 250" class="stress"/>
-  <path d="M 500 170 Q 420 170 330 170" class="stress"/>
-  <path d="M 680 250 Q 540 250 360 270" class="stress"/>
-
-  <!-- Hot-spot zone at weld toe -->
-  <ellipse cx="330" cy="170" rx="22" ry="14" class="hotspot"/>
-  <circle cx="330" cy="170" r="5" class="amber"/>
-
-  <!-- Stress arrows -->
-  <line x1="330" y1="170" x2="355" y2="145" class="stress" marker-end="url(#flowarr)"/>
-  <line x1="330" y1="170" x2="355" y2="195" class="stress" marker-end="url(#flowarr)"/>
-
-  <!-- Labels (minimal, outside) -->
-  <text x="330" y="190" class="ink small" text-anchor="middle" font-weight="700" fill="#A61B1B">hot spot</text>
-  <text x="150" y="120" class="label">structure</text>
-  <text x="520" y="130" class="label">load path</text>
-  <text x="120" y="310" class="small">HSA-UQ · numerical sensitivity &amp; uncertainty quantification</text>
-  <text x="600" y="310" class="small">welded-structure hot-spot fatigue assessment</text>
+  <rect x="0" y="0" width="1200" height="360" rx="18" fill="url(#heroBg)" stroke="#CBD5E1" stroke-width="1.5"/>
+  <g transform="translate(44, 42)">
+    <rect x="0" y="0" width="52" height="52" rx="12" fill="#1E567A"/>
+    <path d="M8 34h10l6-16 8 22 6-15h6" fill="none" stroke="#7DD3FC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="24" cy="18" r="4" fill="#FBBF24"/>
+    <text x="68" y="24" class="sans" font-size="13" font-weight="700" fill="#0F766E" letter-spacing="1.4">STRUCTURAL FATIGUE FRAMEWORK</text>
+    <text x="68" y="54" class="sans" font-size="36" font-weight="800" fill="#0F172A">HSA-UQ</text>
+  </g>
+  <text x="44" y="138" class="sans" font-size="19" font-weight="600" fill="#1E567A">Hot-Spot Analysis &amp; Deterministic Sensitivity Quantification</text>
+  <text x="44" y="170" class="sans" font-size="14.5" fill="#475569">Traceable C++20 post-processing for welded structures: IIW linear &amp; quadratic</text>
+  <text x="44" y="192" class="sans" font-size="14.5" fill="#475569">extrapolation, four-point rainflow counting, FAT S-N curves, thickness correction,</text>
+  <text x="44" y="214" class="sans" font-size="14.5" fill="#475569">Palmgren–Miner accumulation, and offline HTML audit reports.</text>
+  <rect x="44" y="248" width="150" height="34" rx="17" fill="#EAF2F7" stroke="#3B82A6" stroke-width="1.2"/>
+  <text x="119" y="270" class="sans" font-size="13" font-weight="700" fill="#1E567A" text-anchor="middle">C++20 · hsa_core</text>
+  <rect x="206" y="248" width="150" height="34" rx="17" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.2"/>
+  <text x="281" y="270" class="sans" font-size="13" font-weight="700" fill="#0F766E" text-anchor="middle">Qt 6 + CLI11</text>
+  <rect x="368" y="248" width="166" height="34" rx="17" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.2"/>
+  <text x="451" y="270" class="sans" font-size="13" font-weight="700" fill="#9A6700" text-anchor="middle">AV1–AV10 Verified</text>
+  <text x="44" y="320" class="sans" font-size="12.5" fill="#64748B">Conceptual schematic · Synthetic demos &amp; external Gmsh/CalculiX FEA orchestration</text>
+  <rect x="640" y="28" width="524" height="304" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="664" y="56" class="sans" font-size="12" font-weight="700" fill="#64748B" letter-spacing="1.0">IIW TYPE-A WELD TOE EXTRAPOLATION</text>
+  <rect x="676" y="210" width="452" height="68" fill="#F1F5F9" stroke="#0F172A" stroke-width="1.8"/>
+  <rect x="740" y="96" width="52" height="114" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.8"/>
+  <path d="M 792 152 Q 804 196 840 210 L 792 210 Z" fill="url(#weldGrad)" stroke="#9A6700" stroke-width="1.8"/>
+  <path d="M 740 152 Q 728 196 696 210 L 740 210 Z" fill="url(#weldGrad)" stroke="#9A6700" stroke-width="1.8"/>
+  <path d="M 776 112 C 776 174 804 202 834 210" fill="none" stroke="#3B82A6" stroke-width="2.0" stroke-dasharray="5 4" marker-end="url(#flowArr)"/>
+  <path d="M 1098 232 C 990 232 900 226 848 214" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#flowArr)"/>
+  <path d="M 1098 256 C 980 256 890 250 812 246" fill="none" stroke="#3B82A6" stroke-width="1.8"/>
+  <circle cx="840" cy="210" r="24" fill="url(#hotspotGlow)"/>
+  <circle cx="840" cy="210" r="5.5" fill="#B91C1C" stroke="#FFFFFF" stroke-width="1.5"/>
+  <line x1="840" y1="204" x2="840" y2="112" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect x="810" y="84" width="114" height="28" rx="6" fill="#FEE2E2" stroke="#B91C1C" stroke-width="1.2"/>
+  <text x="867" y="103" class="sans" font-size="12.5" font-weight="700" fill="#B91C1C" text-anchor="middle">Weld toe (x = 0)</text>
+  <path d="M 1092 172 Q 975 154 840 132" fill="none" stroke="#0F766E" stroke-width="2.6"/>
+  <circle cx="840" cy="132" r="4.5" fill="#B91C1C"/>
+  <text x="952" y="124" class="sans" font-size="12.5" font-weight="700" fill="#0F766E">σ_hs extrapolated</text>
+  <line x1="912" y1="143" x2="912" y2="210" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="912" cy="210" r="4" fill="#1E567A"/>
+  <line x1="1002" y1="158" x2="1002" y2="210" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="1002" cy="210" r="4" fill="#0F766E"/>
+  <line x1="1020" y1="160" x2="1020" y2="210" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="1020" cy="210" r="4" fill="#1E567A"/>
+  <line x1="1092" y1="172" x2="1092" y2="210" stroke="#64748B" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="1092" cy="210" r="4" fill="#0F766E"/>
+  <line x1="840" y1="278" x2="840" y2="290" stroke="#475569" stroke-width="1.2"/>
+  <text x="840" y="306" class="mono" font-size="12" font-weight="700" fill="#B91C1C" text-anchor="middle">0</text>
+  <line x1="912" y1="278" x2="912" y2="290" stroke="#475569" stroke-width="1.2"/>
+  <text x="912" y="306" class="mono" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">0.4t</text>
+  <line x1="1002" y1="278" x2="1002" y2="290" stroke="#475569" stroke-width="1.2"/>
+  <text x="990" y="306" class="mono" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">0.9t</text>
+  <line x1="1020" y1="278" x2="1020" y2="290" stroke="#475569" stroke-width="1.2"/>
+  <text x="1032" y="306" class="mono" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">1.0t</text>
+  <line x1="1092" y1="278" x2="1092" y2="290" stroke="#475569" stroke-width="1.2"/>
+  <text x="1092" y="306" class="mono" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">1.4t</text>
 </svg>

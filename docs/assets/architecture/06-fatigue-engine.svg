@@ -1,1 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120.0" height="560.0" viewBox="0 0 1120.0 560.0" role="img" aria-labelledby="title desc"><title id="title">Fatigue engine</title><desc id="desc">Corrected hot-spot history -&gt; cycle bins -&gt; S-N lives -&gt; Per-bin Miner damage -&gt; total D. thesis_four_point convention.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1120.0" height="560.0" fill="#FFFFFF"/><rect x="60.0" y="130.0" width="181.6" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="76.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">Corrected history</text><text x="76.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Thickness-corrected</text><text x="76.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">hot-spot stress (MPa)</text><rect x="320.0" y="130.0" width="181.6" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="336.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">Rainflow counting</text><text x="336.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">thesis_four_point:</text><text x="336.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">full = 1.0, half = 0.5</text><rect x="580.0" y="130.0" width="177.2" height="105.2" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="596.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">S-N curve</text><text x="596.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">IIW FAT class:</text><text x="596.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">primary + VA secondary</text><text x="596.0" y="214.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">knee + cut-off</text><rect x="840.0" y="130.0" width="170.6" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="856.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">Miner damage</text><text x="856.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">D = Σ n_i / N_i</text><text x="856.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">per-bin contributions</text><line x1="300.0" y1="230.0" x2="320.0" y2="230.0" stroke="#0F766E" stroke-width="1.4"/><polygon points="320.0,230.0 311.0,223.0 311.0,237.0" fill="#0F766E"/><text x="310.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">CycleHistogram / SNLife</text><line x1="560.0" y1="230.0" x2="580.0" y2="230.0" stroke="#0F766E" stroke-width="1.4"/><polygon points="580.0,230.0 571.0,223.0 571.0,237.0" fill="#0F766E"/><text x="570.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">CycleHistogram / SNLife</text><line x1="820.0" y1="230.0" x2="840.0" y2="230.0" stroke="#0F766E" stroke-width="1.4"/><polygon points="840.0,230.0 831.0,223.0 831.0,237.0" fill="#0F766E"/><text x="830.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">CycleHistogram / SNLife</text><text x="60.0" y="470.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">D &gt;= 1 is a codified design criticality index, not a universal physical failure threshold.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="520" viewBox="0 0 1240 520" role="img" aria-labelledby="title desc">
+  <title id="title">Fatigue engine pipeline</title>
+  <desc id="desc">Corrected hot-spot stress history enters RainflowCounter, produces a CycleHistogram, evaluates IIW FAT S-N lives with knee and cut-off, and accumulates Palmgren-Miner damage D.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="520" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Fatigue life &amp; damage engine</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">From thickness-corrected stress history to cycle histogram, S-N lives, and Palmgren–Miner sum</text>
+  <rect x="44" y="148" width="228" height="210" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="62" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">1 · Corrected history</text>
+  <text x="62" y="206" class="sans" font-size="13.5" fill="#0F172A">Thickness-scaled</text>
+  <text x="62" y="228" class="sans" font-size="13.5" fill="#0F172A">hot-spot stress σ_hs(t)</text>
+  <text x="62" y="250" class="sans" font-size="13.5" fill="#0F172A">(MPa at every time step)</text>
+  <path d="M 272,253 L 352,253" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="274.4" y="216.0" width="75.2" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="312.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">σ_hs(t)</text>
+  <rect x="352" y="148" width="228" height="210" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="370" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">2 · RainflowCounter</text>
+  <text x="370" y="206" class="sans" font-size="13.5" fill="#0F172A">thesis_four_point</text>
+  <text x="370" y="228" class="sans" font-size="13.5" fill="#0F172A">Plateau compression,</text>
+  <text x="370" y="250" class="sans" font-size="13.5" fill="#0F172A">4-point pair removal,</text>
+  <text x="370" y="272" class="sans" font-size="13.5" fill="#0F172A">full = 1.0, half = 0.5</text>
+  <path d="M 580,253 L 660,253" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="574.8" y="216.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="620.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">Histogram</text>
+  <rect x="660" y="148" width="228" height="210" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="678" y="178" class="sans" font-size="16" font-weight="800" fill="#1E567A">3 · SNCurve</text>
+  <text x="678" y="206" class="sans" font-size="13.5" fill="#0F172A">IIW FAT class (MPa)</text>
+  <text x="678" y="228" class="sans" font-size="13.5" fill="#0F172A">Primary slope m1</text>
+  <text x="678" y="250" class="sans" font-size="13.5" fill="#0F172A">Secondary VA slope m2</text>
+  <text x="678" y="272" class="sans" font-size="13.5" fill="#0F172A">Knee Δσ_D &amp; cut-off Δσ_L</text>
+  <path d="M 888,253 L 968,253" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="882.8" y="216.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="928.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">N_k lives</text>
+  <rect x="968" y="148" width="228" height="210" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="986" y="178" class="sans" font-size="16" font-weight="800" fill="#9A6700">4 · MinerDamage</text>
+  <text x="986" y="206" class="sans" font-size="13.5" fill="#0F172A">D = Σ (n_k / N_k)</text>
+  <text x="986" y="228" class="sans" font-size="13.5" fill="#0F172A">Ranges &lt; Δσ_L add 0</text>
+  <text x="986" y="250" class="sans" font-size="13.5" fill="#0F172A">Per-bin breakdown +</text>
+  <text x="986" y="272" class="sans" font-size="13.5" fill="#0F172A">criticality flag (D ≥ 1)</text>
+  <text x="40" y="496" class="sans" font-size="13" fill="#64748B">D ≥ 1 is reported as a codified design criticality index, not a universal physical failure threshold.</text>
+</svg>

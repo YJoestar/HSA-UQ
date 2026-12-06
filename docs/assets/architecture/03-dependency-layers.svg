@@ -1,2 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1080.0" height="620.0" viewBox="0 0 1080.0 620.0" role="img" aria-labelledby="title desc"><title id="title">Compile-time dependency layers</title><desc id="desc">hsa_core is one Qt-independent static library linked by both applications.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1080.0" height="620.0" fill="#FFFFFF"/><rect x="60.0" y="90.0" width="480.0" height="70.0" rx="7.0" ry="7.0" fill="#EAF2F7" stroke="#245A7A" stroke-width="1.4"/><text x="78.0" y="116.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#245A7A" text-anchor="start">Presentation</text><text x="78.0" y="155.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">hsa-uq-desktop + hsa-uq-cli</text><rect x="60.0" y="190.0" width="480.0" height="95.0" rx="7.0" ry="7.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="78.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">Application</text><text x="78.0" y="255.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">AssessmentService, repositories,</text><text x="78.0" y="272.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">demo runner, orchestration</text><rect x="60.0" y="315.0" width="480.0" height="120.0" rx="7.0" ry="7.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="78.0" y="341.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">Domain</text><text x="78.0" y="380.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">Extrapolation, rainflow,</text><text x="78.0" y="397.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">S-N curves, thickness,</text><text x="78.0" y="414.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">damage, robustness</text><rect x="60.0" y="465.0" width="480.0" height="110.0" rx="7.0" ry="7.0" fill="#EEF1F4" stroke="#5B6875" stroke-width="1.4"/><text x="78.0" y="491.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#5B6875" text-anchor="start">Infrastructure</text><text x="78.0" y="530.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">JSON/CSV I/O, SHA-256,</text><text x="78.0" y="547.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">audit, serialization,</text><text x="78.0" y="564.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">FEA execution</text><rect x="580.0" y="190.0" width="440.0" height="120.0" rx="7.0" ry="7.0" fill="#FFFFFF" stroke="#245A7A" stroke-width="1.4"/><text x="598.0" y="212.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#245A7A" text-anchor="start">Reporting</text><text x="598.0" y="234.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">Offline HTML report (Plotly.js
-vendored locally)</text><text x="598.0" y="256.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#5B6875" text-anchor="start">src/reporting</text><line x1="300.0" y1="160.0" x2="300.0" y2="190.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="300.0,190.0 307.0,181.0 293.0,181.0" fill="#5B6875"/><line x1="300.0" y1="285.0" x2="300.0" y2="315.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="300.0,315.0 307.0,306.0 293.0,306.0" fill="#5B6875"/><line x1="300.0" y1="435.0" x2="300.0" y2="465.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="300.0,465.0 307.0,456.0 293.0,456.0" fill="#5B6875"/><line x1="800.0" y1="310.0" x2="800.0" y2="465.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="800.0,465.0 807.0,456.0 793.0,456.0" fill="#5B6875"/><text x="300.0" y="168.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">depends on</text><text x="300.0" y="303.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">depends on</text><text x="300.0" y="453.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">depends on</text><text x="800.0" y="320.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">uses</text><text x="60.0" y="600.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">Domain layer imports no Qt headers; GUI and CLI link the same hsa_core archive.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="620" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc">
+  <title id="title">Compile-time dependency layers</title>
+  <desc id="desc">Static C++ organization inside hsa_core: Presentation depends on Application, Application depends on Domain and Infrastructure, Reporting depends on Domain and Infrastructure.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1180" height="620" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Compile-time dependency layers</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">All core layers live inside the Qt-independent hsa_core static library</text>
+  <rect x="44" y="110" width="520" height="86" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="62" y="140" class="sans" font-size="16" font-weight="800" fill="#1E567A">Presentation (executables)</text>
+  <text x="62" y="168" class="sans" font-size="13.5" fill="#0F172A">hsa-uq-desktop (Qt 6 Widgets)  +  hsa-uq-cli (CLI11)</text>
+  <rect x="44" y="246" width="1092" height="326" rx="14" fill="#F8FAFC" stroke="#0F766E" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="64" y="276" class="sans" font-size="17" font-weight="800" fill="#0F766E">hsa_core (single static C++20 library)</text>
+  <text x="624" y="276" class="sans" font-size="13" fill="#475569">Zero Qt headers · Shared by GUI, CLI &amp; unit tests</text>
+  <rect x="74" y="312" width="460" height="104" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="92" y="342" class="sans" font-size="16" font-weight="800" fill="#1E567A">Application (src/application/)</text>
+  <text x="92" y="370" class="sans" font-size="13.5" fill="#0F172A">AssessmentService, DemoRunner, Repositories</text>
+  <rect x="74" y="448" width="460" height="104" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="92" y="478" class="sans" font-size="16" font-weight="800" fill="#0F766E">Domain (src/domain/)</text>
+  <text x="92" y="506" class="sans" font-size="13.5" fill="#0F172A">Extrapolation, Thickness, Rainflow, S-N, Miner, Robustness</text>
+  <rect x="624" y="312" width="480" height="104" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="642" y="342" class="sans" font-size="16" font-weight="800" fill="#1E567A">Reporting (src/reporting/)</text>
+  <text x="642" y="370" class="sans" font-size="13.5" fill="#0F172A">Standalone offline HTML report (vendored Plotly.js)</text>
+  <rect x="624" y="448" width="480" height="104" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="642" y="478" class="sans" font-size="16" font-weight="800" fill="#475569">Infrastructure (src/infrastructure/)</text>
+  <text x="642" y="506" class="sans" font-size="13.5" fill="#0F172A">JSON config, CSV I/O, SHA-256, Audit, FEA execution</text>
+  <path d="M 304,196 L 304,312" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="255.0" y="209.0" width="98.0" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="304.0" y="225.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">depends on</text>
+  <path d="M 304,416 L 304,448" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="268.0" y="419.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="304.0" y="435.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">uses</text>
+  <path d="M 534,364 L 624,364" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="543.0" y="351.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+  <text x="579.0" y="367.0" class="sans" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">calls</text>
+  <path d="M 534,396 L 624,478" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="533.8" y="419.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+  <text x="579.0" y="435.0" class="sans" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">I/O ports</text>
+  <path d="M 864,416 L 864,448" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-slate)"/>
+  <rect x="815.0" y="419.0" width="98.0" height="24" rx="12" fill="#FFFFFF" stroke="#475569" stroke-width="1.1"/>
+  <text x="864.0" y="435.0" class="sans" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">audit/JSON</text>
+  <text x="40" y="596" class="sans" font-size="13" fill="#64748B">Arrow direction means 'depends on'. Layer boundaries are enforced via include/hsa/ headers and CMake target definitions.</text>
+</svg>

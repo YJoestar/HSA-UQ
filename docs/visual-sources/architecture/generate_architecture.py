@@ -1,565 +1,424 @@
 #!/usr/bin/env python3
-"""HSA-UQ readable SVG diagram generator.
+"""HSA-UQ readable architecture SVG generator.
 
-Produces clean, hand-layout SVG diagrams with:
-- White full-page background (readable on light and dark GitHub themes)
-- Measured text layout (no collapsed or overlapping text)
-- Large, legible fonts (min 13px body, 18px+ headings, 20px+ titles)
-- Generous padding and spacing
-- Clear visual hierarchy with consistent color coding
-- Web-safe font stack (Segoe UI, Noto Sans, Arial, sans-serif)
-- Real SVG <text> elements (selectable, scalable, no rasterized text)
-
-This is documentation tooling only - not compiled into the C++ application.
+Generates clean, non-overlapping C4/runtime/pipeline architecture SVGs where
+every connector attaches to exact node boundaries and every edge label sits
+inside a crisp pill background.
 """
 
 from __future__ import annotations
 
-import math
-import xml.etree.ElementTree as ET
-from xml.dom import minidom
-from dataclasses import dataclass, field
+import argparse
+from pathlib import Path
 from typing import List, Tuple
+from xml.sax.saxutils import escape
 
-# ---------------------------------------------------------------------------
-# Design tokens (web-safe palette, mirrors docs/ui/DESIGN_TOKENS.md)
-# ---------------------------------------------------------------------------
-INK = "#111827"        # primary text
-SLATE = "#5B6875"      # secondary text / borders
-BLUE = "#245A7A"       # primary / app nodes
-TEAL = "#0F766E"       # domain nodes
-AMBER = "#9A6700"      # external / hot-spot nodes
-PAPER = "#F5F7F9"      # light group background
-WHITE = "#FFFFFF"      # page background
-GRID = "#D5DDE5"       # grid / hairlines
-RED = "#A61B1B"        # warnings / hot spots
+ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_OUT = ROOT / "docs" / "assets" / "architecture"
 
-FONT_STACK = "Segoe UI, Noto Sans, Arial, sans-serif"
+FONT = "Segoe UI, Roboto, Noto Sans, Arial, sans-serif"
+MONO = "Consolas, Cascadia Code, Liberation Mono, monospace"
 
-# Minimum effective font sizes (px) for readability at GitHub display width
-TITLE_SIZE = 20
-SECTION_SIZE = 17
-LABEL_SIZE = 14
-SMALL_SIZE = 12
-NODE_PAD_X = 22
-NODE_PAD_Y = 18
-LINE_HEIGHT = 1.45
-ARROW_SW = 2.0
-NODE_STROKE_SW = 1.8
-BOX_RADIUS = 10
+INK = "#0F172A"
+SLATE = "#475569"
+MUTED = "#64748B"
+BLUE = "#1E567A"
+BLUE_SOFT = "#EAF2F7"
+TEAL = "#0F766E"
+TEAL_SOFT = "#E6F4F1"
+AMBER = "#9A6700"
+AMBER_SOFT = "#FEF6E6"
+FILE_BG = "#F1F5F9"
+BORDER = "#CBD5E1"
+PAPER = "#F8FAFC"
+WHITE = "#FFFFFF"
 
-
-# ---------------------------------------------------------------------------
-# Text measurement (approximate average char width for mixed-case sans-serif)
-# ---------------------------------------------------------------------------
-def char_width(size: float) -> float:
-    return size * 0.52  # conservative estimate for mixed case
-
-
-def measure_text(text: str, size: float) -> float:
-    return char_width(size) * len(text)
-
-
-def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-
-
-def text_attrs(size: float, weight: str = "normal", fill: str = INK,
-               anchor: str = "start") -> str:
-    return (f"font-family='{FONT_STACK}' font-size=\"{size:.1f}\" "
-            f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}"')
-
-
-class SVG:
-    """Minimal SVG builder with measured text boxes and white background."""
-
-    def __init__(self, width: float, height: float, title: str = "", desc: str = "",
-                 background: str = WHITE):
-        self.w = width
-        self.h = height
-        self.parts: List[str] = []
-        self.parts.append(
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.0f}" '
-            f'height="{height:.0f}" viewBox="0 0 {width:.0f} {height:.0f}" '
-            f'role="img" aria-labelledby="title desc">'
-        )
-        self.parts.append(f'<title id="title">{esc(title)}</title>')
-        self.parts.append(f'<desc id="desc">{esc(desc)}</desc>')
-        self.parts.append(
-            '<defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs>'
-        )
-        if background:
-            self.parts.append(
-                f'<rect x="0" y="0" width="{width:.0f}" height="{height:.0f}" '
-                f'fill="{background}"/>'
-            )
-
-    def rect(self, x: float, y: float, w: float, h: float, rx: float,
-             fill: str, stroke: str, sw: float = NODE_STROKE_SW) -> None:
-        self.parts.append(
-            f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" '
-            f'rx="{rx:.0f}" ry="{rx:.0f}" fill="{fill}" stroke="{stroke}" '
-            f'stroke-width="{sw:.1f}"/>'
-        )
-
-    def text(self, x: float, y: float, s: str, size: float = LABEL_SIZE,
-             weight: str = "normal", fill: str = INK, anchor: str = "start",
-             multiline: bool = False, line_height: float = LINE_HEIGHT) -> None:
-        if multiline:
-            lines = s.split("\n")
-            for i, line in enumerate(lines):
-                yy = y + i * size * line_height
-                self.parts.append(
-                    f'<text x="{x:.0f}" y="{yy:.0f}" {text_attrs(size, weight, fill, anchor)}>'
-                    f'{esc(line)}</text>'
-                )
-        else:
-            self.parts.append(
-                f'<text x="{x:.0f}" y="{y:.0f}" {text_attrs(size, weight, fill, anchor)}>'
-                f'{esc(s)}</text>'
-            )
-
-    def line(self, x1: float, y1: float, x2: float, y2: float,
-             stroke: str = SLATE, sw: float = ARROW_SW, dash: str = "") -> None:
-        d = f' stroke-dasharray="{dash}"' if dash else ""
-        self.parts.append(
-            f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" '
-            f'stroke="{stroke}" stroke-width="{sw:.1f}"{d}/>'
-        )
-
-    def arrow(self, x1: float, y1: float, x2: float, y2: float,
-              stroke: str = SLATE, sw: float = ARROW_SW, dash: str = "") -> None:
-        d = f' stroke-dasharray="{dash}"' if dash else ""
-        self.parts.append(
-            f'<line x1="{x1:.0f}" y1="{y1:.0f}" x2="{x2:.0f}" y2="{y2:.0f}" '
-            f'stroke="{stroke}" stroke-width="{sw:.1f}"{d}/>'
-        )
-        # arrowhead
-        dx = x2 - x1
-        dy = y2 - y1
-        length = math.hypot(dx, dy)
-        if length > 0:
-            ux, uy = dx / length, dy / length
-            px, py = -uy, ux
-            hw = 9.0
-            hl = 12.0
-            tip = (x2, y2)
-            left = (x2 - ux * hl - px * hw, y2 - uy * hl - py * hw)
-            right = (x2 - ux * hl + px * hw, y2 - uy * hl + py * hw)
-            self.parts.append(
-                f'<polygon points="{tip[0]:.0f},{tip[1]:.0f} '
-                f'{left[0]:.0f},{left[1]:.0f} '
-                f'{right[0]:.0f},{right[1]:.0f}" fill="{stroke}"/>'
-            )
-
-    def pill(self, x: float, y: float, w: float, h: float,
-             fill: str = WHITE, stroke: str = SLATE, sw: float = 1.5) -> None:
-        self.parts.append(
-            f'<rect x="{x:.0f}" y="{y:.0f}" width="{w:.0f}" height="{h:.0f}" '
-            f'rx="{h/2:.0f}" ry="{h/2:.0f}" fill="{fill}" stroke="{stroke}" '
-            f'stroke-width="{sw:.1f}"/>'
-        )
-
-    def save(self, path: str) -> None:
-        xml = "".join(self.parts) + "</svg>"
-        dom = minidom.parseString(xml)
-        pretty = dom.toprettyxml(indent="  ")
-        pretty = "\n".join(l for l in pretty.splitlines() if l.strip())
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(pretty)
-
-
-# ---------------------------------------------------------------------------
-# Node sizing from measured text
-# ---------------------------------------------------------------------------
-@dataclass
-class Node:
-    title: str
-    body: List[str] = field(default_factory=list)
-    kind: str = "default"  # app | domain | external | file | default
-    pos: Tuple[float, float] = (0, 0)
-    size: Tuple[float, float] = (0, 0)
-
-
-NODE_STYLES = {
-    "app": {"edge": BLUE, "fill": "#EAF2F7", "text": BLUE},
-    "domain": {"edge": TEAL, "fill": "#E7F3F1", "text": TEAL},
-    "external": {"edge": AMBER, "fill": "#FFF4DC", "text": AMBER},
-    "file": {"edge": SLATE, "fill": "#EEF1F4", "text": SLATE},
-    "default": {"edge": INK, "fill": WHITE, "text": INK},
-    "highlight": {"edge": RED, "fill": "#FBEDE5", "text": RED},
+STYLES = {
+    "app": (BLUE, BLUE_SOFT),
+    "domain": (TEAL, TEAL_SOFT),
+    "external": (AMBER, AMBER_SOFT),
+    "file": (SLATE, FILE_BG),
+    "neutral": (SLATE, WHITE),
 }
 
 
-def layout_node(node: Node, title_size: float = SECTION_SIZE,
-                body_size: float = LABEL_SIZE, pad_x: float = NODE_PAD_X,
-                pad_y: float = NODE_PAD_Y, title_gap: float = 10.0) -> Tuple[float, float]:
-    """Compute node size from measured text. Returns (w, h)."""
-    style = NODE_STYLES[node.kind]
-    tw = measure_text(node.title, title_size)
-    bw = max((measure_text(l, body_size) for l in node.body), default=0.0)
-    content_w = max(tw, bw)
-    th = title_size * LINE_HEIGHT
-    bh = body_size * LINE_HEIGHT * len(node.body) if node.body else 0.0
-    content_h = th + (title_gap + bh if node.body else 0.0)
-    w = content_w + 2 * pad_x
-    h = content_h + 2 * pad_y
-    w = max(w, 200.0)
-    h = max(h, 80.0)
-    node.size = (w, h)
-    return node.size
+class Canvas:
+    def __init__(self, w: int, h: int, title: str, desc: str) -> None:
+        self.w = w
+        self.h = h
+        self.parts: List[str] = [
+            f'<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" '
+            f'viewBox="0 0 {w} {h}" role="img" aria-labelledby="title desc">\n'
+            f'  <title id="title">{escape(title)}</title>\n'
+            f'  <desc id="desc">{escape(desc)}</desc>\n'
+            f'  <defs>\n'
+            f'    <style>\n'
+            f'      .sans {{ font-family: {FONT}; }}\n'
+            f'      .mono {{ font-family: {MONO}; }}\n'
+            f'    </style>\n'
+        ]
+        for name, col in [("blue", BLUE), ("teal", TEAL), ("amber", AMBER), ("slate", SLATE)]:
+            self.parts.append(
+                f'    <marker id="arr-{name}" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">\n'
+                f'      <polygon points="0,1 8,4.5 0,8" fill="{col}"/>\n'
+                f'    </marker>\n'
+            )
+        self.parts.append("  </defs>\n")
+        self.parts.append(
+            f'  <rect x="0" y="0" width="{w}" height="{h}" rx="16" fill="{WHITE}" stroke="{BORDER}" stroke-width="1.5"/>\n'
+        )
+
+    def header(self, title: str, subtitle: str) -> None:
+        self.parts.append(f'  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="{INK}">{escape(title)}</text>\n')
+        self.parts.append(f'  <text x="40" y="70" class="sans" font-size="14" fill="{SLATE}">{escape(subtitle)}</text>\n')
+
+    def footer(self, note: str) -> None:
+        self.parts.append(f'  <text x="40" y="{self.h - 24}" class="sans" font-size="13" fill="{MUTED}">{escape(note)}</text>\n')
+
+    def group(self, x: float, y: float, w: float, h: float, title: str, subtitle: str = "", color: str = BLUE) -> None:
+        self.parts.append(
+            f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="14" fill="{PAPER}" stroke="{color}" stroke-width="2" stroke-dasharray="6 4"/>\n'
+        )
+        self.parts.append(f'  <text x="{x + 20}" y="{y + 30}" class="sans" font-size="17" font-weight="800" fill="{color}">{escape(title)}</text>\n')
+        if subtitle:
+            self.parts.append(f'  <text x="{x + 20}" y="{y + 52}" class="sans" font-size="13" fill="{SLATE}">{escape(subtitle)}</text>\n')
+
+    def box(self, x: float, y: float, w: float, h: float, title: str, lines: List[str], kind: str = "app") -> Tuple[float, float, float, float]:
+        edge, fill = STYLES[kind]
+        self.parts.append(f'  <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="{fill}" stroke="{edge}" stroke-width="1.8"/>\n')
+        self.parts.append(f'  <text x="{x + 18}" y="{y + 30}" class="sans" font-size="16" font-weight="800" fill="{edge}">{escape(title)}</text>\n')
+        for i, line in enumerate(lines):
+            ly = y + 58 + i * 22
+            self.parts.append(f'  <text x="{x + 18}" y="{ly}" class="sans" font-size="13.5" fill="{INK}">{escape(line)}</text>\n')
+        return (x, y, w, h)
+
+    def arrow(self, pts: List[Tuple[float, float]], color_name: str = "blue", dash: str = "", label: str = "", label_pos: Tuple[float, float] | None = None) -> None:
+        col_map = {"blue": BLUE, "teal": TEAL, "amber": AMBER, "slate": SLATE}
+        col = col_map[color_name]
+        d = f' stroke-dasharray="{dash}"' if dash else ""
+        path_d = "M " + " L ".join(f"{px},{py}" for px, py in pts)
+        self.parts.append(
+            f'  <path d="{path_d}" fill="none" stroke="{col}" stroke-width="2.2"{d} marker-end="url(#arr-{color_name})"/>\n'
+        )
+        if label:
+            if label_pos is None:
+                mx = sum(p[0] for p in pts) / len(pts)
+                my = sum(p[1] for p in pts) / len(pts)
+            else:
+                mx, my = label_pos
+            pw = max(72, len(label) * 7.6 + 22)
+            self.parts.append(
+                f'  <rect x="{mx - pw / 2:.1f}" y="{my - 13:.1f}" width="{pw:.1f}" height="24" rx="12" fill="{WHITE}" stroke="{col}" stroke-width="1.1"/>\n'
+            )
+            self.parts.append(
+                f'  <text x="{mx:.1f}" y="{my + 3:.1f}" class="sans" font-size="12" font-weight="700" fill="{col}" text-anchor="middle">{escape(label)}</text>\n'
+            )
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(self.parts) + "</svg>\n", encoding="utf-8")
+        print(f"wrote {path.relative_to(ROOT)}")
 
 
-def draw_node(svg: SVG, node: Node, title_size: float = SECTION_SIZE,
-              body_size: float = LABEL_SIZE, pad_x: float = NODE_PAD_X,
-              pad_y: float = NODE_PAD_Y, title_gap: float = 10.0) -> None:
-    style = NODE_STYLES[node.kind]
-    w, h = node.size
-    x, y = node.pos
-    svg.rect(x, y, w, h, BOX_RADIUS, style["fill"], style["edge"])
-    svg.text(x + pad_x, y + pad_y + title_size * 0.75, node.title,
-             size=title_size, weight="bold", fill=style["text"])
-    ty = y + pad_y + title_size * LINE_HEIGHT + title_gap
-    for line in node.body:
-        svg.text(x + pad_x, ty + body_size * 0.75, line,
-                 size=body_size, weight="normal", fill=INK)
-        ty += body_size * LINE_HEIGHT
+def build_01_system_context(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        660,
+        "HSA-UQ system context",
+        "C4 context diagram: Research engineer and local engineering files on the left, HSA-UQ assessment boundary in the center, and external Gmsh/CalculiX tools plus outputs on the right.",
+    )
+    c.header(
+        "HSA-UQ system context",
+        "C4 context view · Desktop & CLI share one Qt-independent hsa_core library; Gmsh & CalculiX are external",
+    )
+
+    # Left column: Actor + Inputs
+    c.box(40, 128, 220, 134, "Research engineer", ["Selects datasets,", "IIW methods, S-N class,", "and sensitivity bounds"], "neutral")
+    c.box(40, 344, 220, 150, "Local engineering files", ["JSON config (schema 1.0)", "Stress history CSV", "Gmsh / CalculiX decks", "(SHA-256 hashed)"], "file")
+
+    # Center boundary: x=316 to x=910, y=104 to y=580
+    c.group(316, 104, 596, 476, "HSA-UQ assessment boundary", "C++20 static core + Qt 6 GUI + CLI11 + Python FEA orchestrator", BLUE)
+    c.box(344, 180, 250, 134, "hsa-uq-desktop", ["Qt 6 Widgets GUI", "ProjectModel, 3D wireframe,", "results & FEA monitor"], "app")
+    c.box(634, 180, 250, 134, "hsa-uq-cli", ["CLI11 commands:", "info, validate, verify,", "run, fea"], "app")
+    c.box(344, 392, 310, 152, "hsa_core (static library)", ["Domain, application,", "infrastructure, reporting", "Zero Qt dependency"], "domain")
+    c.box(684, 392, 200, 152, "Python FEA glue", ["fea/pipeline.py", "postprocess.py", "connect_to_fatigue.py"], "external")
+
+    # Right column: External FEA + Outputs
+    c.box(970, 128, 230, 134, "Gmsh (external)", ["2D quad mesh &", "C3D20R extrusion", "(refined FEA path)"], "external")
+    c.box(970, 290, 230, 134, "CalculiX / ccx_i8", ["External finite-element", "static stress solver", "(.inp → .frd)"], "external")
+    c.box(970, 452, 230, 134, "Assessment outputs", ["Results JSON & CSV", "Deterministic audit", "Offline HTML report"], "file")
+
+    # Clean non-overlapping arrows
+    c.arrow([(260, 195), (344, 225)], "slate", label="uses", label_pos=(294, 192))
+    c.arrow([(260, 418), (344, 448)], "slate", label="inputs", label_pos=(294, 412))
+    c.arrow([(469, 314), (469, 392)], "blue", label="links", label_pos=(469, 353))
+    c.arrow([(759, 314), (580, 392)], "blue", label="links", label_pos=(698, 354))
+    c.arrow([(594, 275), (684, 392)], "amber", dash="6 4", label="QProcess", label_pos=(618, 306))
+    c.arrow([(884, 420), (938, 420), (938, 195), (970, 195)], "amber", dash="6 4", label="mesh", label_pos=(938, 286))
+    c.arrow([(884, 448), (970, 357)], "amber", dash="6 4", label="solve", label_pos=(938, 394))
+    c.arrow([(654, 518), (970, 518)], "teal", label="writes reports", label_pos=(812, 518))
+
+    c.footer("Evidence: CMakeLists.txt, src/gui/pages.cpp, src/cli/main.cpp, fea/pipeline.py. FEA tools are external dependencies.")
+    c.save(out_dir / "01-system-context.svg")
 
 
-# ---------------------------------------------------------------------------
-# Diagram builders
-# ---------------------------------------------------------------------------
+def build_02_application_containers(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        620,
+        "Applications and process boundaries",
+        "Build targets and runtime process boundaries: desktop and CLI link hsa_core in-process, while the refined FEA path launches Python, Gmsh, CalculiX, and the CLI out-of-process.",
+    )
+    c.header(
+        "Applications and process boundaries",
+        "In-process C++ links (solid) versus out-of-process async execution (dashed)",
+    )
 
-def system_context(out: str) -> None:
-    """C4 system context: HSA-UQ plus people, external tools, data."""
-    svg = SVG(1200, 700, "HSA-UQ system context",
-              "C4 context view. Gmsh and CalculiX are external tools; HSA-UQ is "
-              "the assessment boundary.")
+    c.group(40, 108, 660, 440, "HSA-UQ C++ build targets", "In-process execution inside one native binary", BLUE)
+    c.box(68, 180, 276, 144, "hsa-uq-desktop", ["Qt 6 Widgets GUI", "ProjectModel + FEAPage", "In-process assessment"], "app")
+    c.box(68, 368, 276, 144, "hsa-uq-cli", ["CLI11 entry point", "info, validate, verify,", "run, fea subcommands"], "app")
+    c.box(406, 260, 266, 168, "hsa_core (static library)", ["Domain math & pipeline", "Application services", "JSON/CSV/SHA-256 I/O", "Offline HTML reporting"], "domain")
 
-    # System boundary box
-    bx, by, bw, bh = 50, 90, 1100, 560
-    svg.rect(bx, by, bw, bh, BOX_RADIUS, WHITE, BLUE, sw=2.5)
-    svg.text(bx + 24, by + 34, "HSA-UQ assessment boundary", size=TITLE_SIZE, weight="bold", fill=BLUE)
-    svg.text(bx + 24, by + 62, "C++20 domain core + Qt desktop + CLI (one hsa_core library)",
-             size=LABEL_SIZE, fill=SLATE)
+    c.box(748, 140, 224, 150, "Python FEA process", ["fea/pipeline.py", "Orchestrates mesh/solve", "Generates 570-step CSV"], "external")
+    c.box(1018, 120, 182, 114, "Gmsh", ["2D quad mesh &", "C3D20R extrusion"], "external")
+    c.box(1018, 256, 182, 114, "CalculiX ccx_i8", ["Static FEA solve", "Produces .frd"], "external")
+    c.box(748, 378, 452, 150, "Local filesystem & artifacts", ["Inputs: JSON config, stress CSV, .geo/.inp", "Outputs: results.json, cycle CSV, audit JSON,", "and offline HTML report"], "file")
 
-    # Internal components
-    comps = [
-        ("hsa-uq-desktop", ["Qt 6 Widgets GUI", "Standard assessments", "Refined FEA workflow", "src/gui"],
-         "app", bx + 40, by + 110, 340, 220),
-        ("hsa-uq-cli", ["CLI11 entry point", "validate, verify, run, fea", "src/cli"],
-         "app", bx + 410, by + 110, 300, 220),
-        ("hsa_core (library)", ["Domain, application,", "infrastructure, reporting", "Qt-independent"],
-         "domain", bx + 40, by + 360, 660, 220),
-    ]
-    for title, body, kind, cx, cy, cw, ch in comps:
-        node = Node(title, body, kind, (cx, cy), (cw, ch))
-        draw_node(svg, node)
+    c.arrow([(344, 252), (406, 308)], "blue", label="links", label_pos=(376, 274))
+    c.arrow([(344, 440), (406, 382)], "blue", label="links", label_pos=(376, 418))
+    c.arrow([(344, 214), (748, 214)], "amber", dash="6 4", label="QProcess (async)", label_pos=(546, 214))
+    c.arrow([(972, 180), (1018, 176)], "amber", dash="6 4")
+    c.arrow([(972, 240), (1018, 308)], "amber", dash="6 4")
+    c.arrow([(860, 290), (860, 378)], "slate", label="writes CSV", label_pos=(860, 334))
+    c.arrow([(672, 404), (748, 434)], "teal", label="outputs", label_pos=(710, 414))
 
-    # External entities (outside boundary)
-    ext = [
-        ("Research engineer", ["Chooses inputs,", "methods, weld model"], "file", 50, 440),
-        ("Gmsh", ["External mesher", "(refined FEA path)"], "external", 950, 170),
-        ("CalculiX / ccx_i8", ["External finite-element", "solver"], "external", 950, 300),
-        ("Local files", ["JSON config,", "stress CSV,", "decks, outputs"], "file", 950, 450),
-        ("Assessment outputs", ["Results JSON/CSV,", "audit records,", "offline HTML"], "file", 950, 600),
-    ]
-    for title, body, kind, cx, cy in ext:
-        node = Node(title, body, kind, (cx, cy), (0, 0))
-        layout_node(node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=18, pad_y=14)
-        draw_node(svg, node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=18, pad_y=14)
-
-    # Relationship arrows
-    svg.arrow(210, 330, 210, 360, BLUE)
-    svg.arrow(560, 330, 560, 360, BLUE)
-    svg.arrow(700, 470, 810, 470, AMBER)
-    svg.line(810, 470, 885, 470, AMBER)
-    svg.arrow(885, 470, 935, 510, AMBER)
-    svg.arrow(700, 470, 1000, 550, SLATE, dash="5 4")
-    svg.text(790, 458, "mesh / solve", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-    svg.text(965, 538, "fatigue CSV + config", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.save(out)
-    print("wrote", out)
+    c.footer("Solid arrows = compile-time link / in-process call. Dashed arrows = asynchronous QProcess or external subprocess boundary.")
+    c.save(out_dir / "02-application-containers.svg")
 
 
-def application_containers(out: str) -> None:
-    """Container diagram: build targets and runtime processes."""
-    svg = SVG(1200, 680, "Build targets and runtime processes",
-              "Only the refined FEA path crosses into external Gmsh/CalculiX "
-              "processes; the standard assessment stays in-process.")
+def build_03_dependency_layers(out_dir: Path) -> None:
+    c = Canvas(
+        1180,
+        620,
+        "Compile-time dependency layers",
+        "Static C++ organization inside hsa_core: Presentation depends on Application, Application depends on Domain and Infrastructure, Reporting depends on Domain and Infrastructure.",
+    )
+    c.header(
+        "Compile-time dependency layers",
+        "All core layers live inside the Qt-independent hsa_core static library",
+    )
 
-    # Legend
-    ly = 28
-    svg.pill(50, ly, 160, 30, fill=WHITE, stroke=BLUE)
-    svg.text(58, ly + 22, "Executable / process", size=LABEL_SIZE, weight="bold", fill=BLUE)
-    svg.pill(230, ly, 190, 30, fill="#EAF2F7", stroke=TEAL)
-    svg.text(238, ly + 22, "hsa_core library", size=LABEL_SIZE, weight="bold", fill=TEAL)
-    svg.pill(445, ly, 200, 30, fill="#FFF4DC", stroke=AMBER)
-    svg.text(453, ly + 22, "External process", size=LABEL_SIZE, weight="bold", fill=AMBER)
-    svg.text(670, ly + 22, "solid = link / start   dashed = async QProcess handoff",
-             size=SMALL_SIZE, fill=SLATE)
+    c.box(44, 110, 520, 86, "Presentation (executables)", ["hsa-uq-desktop (Qt 6 Widgets)  +  hsa-uq-cli (CLI11)"], "app")
+    c.group(44, 246, 1092, 326, "hsa_core (single static C++20 library)", "", TEAL)
+    c.parts.append(f'  <text x="624" y="276" class="sans" font-size="13" fill="{SLATE}">Zero Qt headers · Shared by GUI, CLI &amp; unit tests</text>\n')
 
-    # Desktop
-    node = Node("hsa-uq-desktop", ["Qt 6 Widgets GUI", "Standard assessments", "Refined FEA workflow", "src/gui"],
-                "app", (50, 100), (360, 200))
-    draw_node(svg, node)
-    # CLI
-    node = Node("hsa-uq-cli", ["CLI11 entry point", "validate, verify, run, fea", "src/cli"],
-                "app", (440, 100), (320, 200))
-    draw_node(svg, node)
-    # Core
-    node = Node("hsa_core (static library)", ["Domain, application,", "infrastructure, reporting", "No Qt dependency", "src/domain, application,", "infrastructure, reporting"],
-                "domain", (790, 100), (360, 200))
-    draw_node(svg, node)
+    c.box(74, 312, 460, 104, "Application (src/application/)", ["AssessmentService, DemoRunner, Repositories"], "app")
+    c.box(74, 448, 460, 104, "Domain (src/domain/)", ["Extrapolation, Thickness, Rainflow, S-N, Miner, Robustness"], "domain")
+    c.box(624, 312, 480, 104, "Reporting (src/reporting/)", ["Standalone offline HTML report (vendored Plotly.js)"], "app")
+    c.box(624, 448, 480, 104, "Infrastructure (src/infrastructure/)", ["JSON config, CSV I/O, SHA-256, Audit, FEA execution"], "file")
 
-    # Arrows
-    svg.arrow(230, 300, 230, 330, BLUE)
-    svg.arrow(600, 300, 790, 330, BLUE)
-    svg.text(485, 318, "links hsa_core", size=SMALL_SIZE, fill=SLATE, anchor="middle")
+    c.arrow([(304, 196), (304, 312)], "blue", label="depends on", label_pos=(304, 222))
+    c.arrow([(304, 416), (304, 448)], "teal", label="uses", label_pos=(304, 432))
+    c.arrow([(534, 364), (624, 364)], "slate", label="calls", label_pos=(579, 364))
+    c.arrow([(534, 396), (624, 478)], "slate", label="I/O ports", label_pos=(579, 432))
+    c.arrow([(864, 416), (864, 448)], "slate", label="audit/JSON", label_pos=(864, 432))
 
-    # External QProcess
-    svg.rect(50, 400, 360, 140, BOX_RADIUS, "#FFF4DC", AMBER, sw=2.0)
-    svg.text(72, 422, "Python FEA workflow", size=SECTION_SIZE, weight="bold", fill=AMBER)
-    svg.text(72, 448, "fea/pipeline.py +", size=LABEL_SIZE, fill=INK)
-    svg.text(72, 470, "fea/connect_to_fatigue.py", size=LABEL_SIZE, fill=INK)
-    svg.arrow(230, 540, 230, 590, AMBER)
-    svg.text(230, 570, "QProcess, async", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-
-    svg.line(50, 570, 520, 570, AMBER)
-    svg.arrow(520, 570, 550, 582, AMBER)
-    svg.text(285, 588, "runs CLI", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-
-    svg.save(out)
-    print("wrote", out)
+    c.footer("Arrow direction means 'depends on'. Layer boundaries are enforced via include/hsa/ headers and CMake target definitions.")
+    c.save(out_dir / "03-dependency-layers.svg")
 
 
-def dependency_layers(out: str) -> None:
-    """Compile-time dependency layers inside hsa_core."""
-    svg = SVG(1150, 660, "Compile-time dependency layers",
-              "hsa_core is one Qt-independent static library linked by both "
-              "applications.")
-
-    layers = [
-        ("Presentation", "hsa-uq-desktop + hsa-uq-cli", BLUE, "#EAF2F7", 50, 90, 470, 80),
-        ("Application", "AssessmentService, repositories,\ndemo runner, orchestration", TEAL, "#E7F3F1", 50, 200, 470, 110),
-        ("Domain", "Extrapolation, rainflow,\nS-N curves, thickness,\ndamage, robustness", TEAL, "#E7F3F1", 50, 340, 470, 130),
-        ("Infrastructure", "JSON/CSV I/O, SHA-256,\naudit, serialization,\nFEA execution", SLATE, "#EEF1F4", 50, 500, 470, 120),
-    ]
-    for title, body, edge, fill, x, y, w, h in layers:
-        svg.rect(x, y, w, h, BOX_RADIUS, fill, edge)
-        svg.text(x + 20, y + 26, title, size=SECTION_SIZE, weight="bold", fill=edge)
-        ty = y + 56
-        for line in body.split("\n"):
-            svg.text(x + 20, ty + LABEL_SIZE * 0.75, line, size=LABEL_SIZE, fill=INK)
-            ty += LABEL_SIZE * LINE_HEIGHT
-
-    svg.rect(550, 200, 550, 140, BOX_RADIUS, WHITE, BLUE)
-    svg.text(570, 222, "Reporting", size=SECTION_SIZE, weight="bold", fill=BLUE)
-    svg.text(570, 248, "Offline HTML report (Plotly.js", size=LABEL_SIZE, fill=INK)
-    svg.text(570, 274, "vendored locally)", size=LABEL_SIZE, fill=INK)
-    svg.text(570, 300, "src/reporting", size=LABEL_SIZE, fill=SLATE)
-
-    for y1, y2 in [(170, 200), (310, 340), (460, 500)]:
-        svg.arrow(285, y1, 285, y2, SLATE)
-    svg.arrow(825, 320, 825, 500, SLATE)
-
-    svg.text(285, 182, "depends on", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-    svg.text(285, 322, "depends on", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-    svg.text(285, 482, "depends on", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-    svg.text(825, 332, "uses", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.text(50, 640, "Domain layer imports no Qt headers; GUI and CLI link the same hsa_core archive.",
-             size=SMALL_SIZE, fill=SLATE)
-
-    svg.save(out)
-    print("wrote", out)
-
-
-def stress_processing(out: str) -> None:
-    """Stress-history processing pipeline."""
-    svg = SVG(1200, 600, "Stress-history processing pipeline",
-              "Inside runPipeline(): sample reference positions -> weighted "
-              "extrapolation -> thickness correction. Each stage returns Result<T, Error>.")
-
-    stages = [
-        ("1 · Sample", ["Read configured reference", "positions (0.4t / 1.0t / …)"], "domain", 60),
-        ("2 · Extrapolate", ["Apply exact IIW weights", "(linear 5/3, -2/3;", "quadratic 63/25, -56/25, 18/25)"], "domain", 370),
-        ("3 · Thickness", ["Factor (tref/t)^nt", "when t > tref"], "domain", 680),
-        ("4 · Rainflow", ["Count cycles; full = 1.0,", "residual half = 0.5"], "domain", 940),
-    ]
-    for title, body, kind, x in stages:
-        node = Node(title, body, kind, (x, 140), (0, 0))
-        layout_node(node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=20, pad_y=16)
-        draw_node(svg, node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=20, pad_y=16)
-
-    for i in range(len(stages) - 1):
-        x1 = stages[i][3] + 290
-        x2 = stages[i + 1][3]
-        svg.arrow(x1, 250, x2, 250, BLUE)
-        svg.text((x1 + x2) / 2, 236, "Result<T, Error>", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.text(60, 490, "Stress is extrapolated at every time sample, then rainflow runs on the "
-              "corrected history — not per reference point.", size=LABEL_SIZE, fill=INK, multiline=True)
-    svg.save(out)
-    print("wrote", out)
-
-
-def fatigue_engine(out: str) -> None:
-    """Fatigue chain from corrected history to Miner damage."""
-    svg = SVG(1200, 600, "Fatigue engine",
-              "Corrected hot-spot history -> cycle bins -> S-N lives -> "
-              "Per-bin Miner damage -> total D. thesis_four_point convention.")
+def build_05_stress_processing(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        520,
+        "Stress-history processing pipeline",
+        "Inside runPipeline(): validate CSV samples, extrapolate at every time step using exact IIW weights, apply thickness correction if t > t_ref, and feed the corrected history to rainflow counting.",
+    )
+    c.header(
+        "Stress-history processing (src/domain/pipeline.cpp)",
+        "Extrapolation and thickness scaling run on the full time history before rainflow cycle counting",
+    )
 
     stages = [
-        ("Corrected history", ["Thickness-corrected", "hot-spot stress (MPa)"], "domain", 60),
-        ("Rainflow counting", ["thesis_four_point:", "full = 1.0, half = 0.5"], "domain", 320),
-        ("S-N curve", ["IIW FAT class:", "primary + VA secondary", "knee + cut-off"], "domain", 600),
-        ("Miner damage", ["D = Σ n_i / N_i", "per-bin contributions"], "domain", 880),
+        ("1 · Sample CSV", ["Load time_s & reference", "columns (0.4t, 0.9t,", "1.0t, 1.4t); verify finite", "and strictly monotonic"], "file"),
+        ("2 · Extrapolate", ["Exact IIW type-a weights", "Linear: 5/3, −2/3", "Quad: 63/25, −56/25, 18/25", "Evaluated per sample"], "domain"),
+        ("3 · Thickness", ["Factor = (t_ref / t)^n_t", "Applied only if t > t_ref", "Identity (1.0) otherwise", "Scales hot-spot series"], "domain"),
+        ("4 · Rainflow input", ["Pass corrected history", "to RainflowCounter", "thesis_four_point", "(full 1.0, residual 0.5)"], "app"),
     ]
-    for title, body, kind, x in stages:
-        node = Node(title, body, kind, (x, 140), (0, 0))
-        layout_node(node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=20, pad_y=16)
-        draw_node(svg, node, title_size=SECTION_SIZE, body_size=LABEL_SIZE, pad_x=20, pad_y=16)
+    bw, bh = 228, 210
+    gap = 80
+    x0 = 44
+    y0 = 148
+    for i, (title, lines, kind) in enumerate(stages):
+        x = x0 + i * (bw + gap)
+        c.box(x, y0, bw, bh, title, lines, kind)
+        if i < len(stages) - 1:
+            c.arrow([(x + bw, y0 + bh // 2), (x + bw + gap, y0 + bh // 2)], "blue", label="Result<T>", label_pos=(x + bw + gap / 2, y0 + bh // 2 - 24))
 
-    for i in range(len(stages) - 1):
-        x1 = stages[i][3] + 250
-        x2 = stages[i + 1][3]
-        svg.arrow(x1, 250, x2, 250, TEAL)
-        svg.text((x1 + x2) / 2, 236, "CycleHistogram / SNLife", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.text(60, 490, "D ≥ 1 is a codified design criticality index, not a universal "
-              "physical failure threshold.", size=LABEL_SIZE, fill=INK, multiline=True)
-    svg.save(out)
-    print("wrote", out)
+    c.footer("Every stage returns Result<T, Error> with explicit validation; rainflow never runs on unextrapolated reference points.")
+    c.save(out_dir / "05-stress-processing.svg")
 
 
-def fea_integration(out: str) -> None:
-    """Refined FEA-to-fatigue integration."""
-    svg = SVG(1200, 640, "Refined FEA-to-fatigue integration",
-              "FEAPage launches Python via QProcess; Python drives Gmsh/CalculiX, "
-              "generates the fatigue CSV/config, then invokes the CLI.")
+def build_06_fatigue_engine(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        520,
+        "Fatigue engine pipeline",
+        "Corrected hot-spot stress history enters RainflowCounter, produces a CycleHistogram, evaluates IIW FAT S-N lives with knee and cut-off, and accumulates Palmgren-Miner damage D.",
+    )
+    c.header(
+        "Fatigue life & damage engine",
+        "From thickness-corrected stress history to cycle histogram, S-N lives, and Palmgren–Miner sum",
+    )
 
-    boxes = [
-        ("FEAPage (Qt GUI)", ["Starts Python via", "QProcess (async)"], "app", 50, 120, 290, 130),
-        ("fea/pipeline.py", ["Gmsh mesh -> C3D20R", "extrusion"], "external", 380, 120, 290, 130),
-        ("CalculiX ccx_i8", ["Static solve, C3D20R", "elements"], "external", 710, 120, 270, 130),
-        ("Post-processing", ["Stress recovery ->", "570-sample CSV"], "external", 50, 290, 290, 130),
-        ("hsa-uq-cli run", ["AssessmentService", "evaluates fatigue CSV"], "app", 380, 290, 310, 130),
-        ("Results + report", ["JSON, CSV, audit,", "offline HTML"], "file", 730, 290, 270, 130),
+    stages = [
+        ("1 · Corrected history", ["Thickness-scaled", "hot-spot stress σ_hs(t)", "(MPa at every time step)"], "domain"),
+        ("2 · RainflowCounter", ["thesis_four_point", "Plateau compression,", "4-point pair removal,", "full = 1.0, half = 0.5"], "domain"),
+        ("3 · SNCurve", ["IIW FAT class (MPa)", "Primary slope m1", "Secondary VA slope m2", "Knee Δσ_D & cut-off Δσ_L"], "app"),
+        ("4 · MinerDamage", ["D = Σ (n_k / N_k)", "Ranges < Δσ_L add 0", "Per-bin breakdown +", "criticality flag (D ≥ 1)"], "external"),
     ]
-    for title, body, kind, x, y, w, h in boxes:
-        node = Node(title, body, kind, (x, y), (w, h))
-        draw_node(svg, node)
+    bw, bh = 228, 210
+    gap = 80
+    x0 = 44
+    y0 = 148
+    for i, (title, lines, kind) in enumerate(stages):
+        x = x0 + i * (bw + gap)
+        c.box(x, y0, bw, bh, title, lines, kind)
+        if i < len(stages) - 1:
+            lbl = ["σ_hs(t)", "Histogram", "N_k lives"][i]
+            c.arrow([(x + bw, y0 + bh // 2), (x + bw + gap, y0 + bh // 2)], "teal", label=lbl, label_pos=(x + bw + gap / 2, y0 + bh // 2 - 24))
 
-    svg.arrow(195, 230, 380, 230, AMBER)
-    svg.text(285, 218, "QProcess", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-    svg.arrow(530, 230, 710, 230, AMBER)
-    svg.text(600, 218, "solve", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-    svg.arrow(820, 230, 250, 290, AMBER)
-    svg.line(820, 230, 820, 290, AMBER)
-    svg.arrow(820, 290, 250, 290, AMBER)
-    svg.text(535, 306, "CSV + config", size=SMALL_SIZE, fill=AMBER, anchor="middle")
-    svg.arrow(530, 420, 700, 365, BLUE)
-    svg.line(530, 420, 700, 420, BLUE)
-    svg.arrow(700, 420, 700, 365, BLUE)
-    svg.text(615, 436, "CLI run", size=SMALL_SIZE, fill=BLUE, anchor="middle")
-    svg.arrow(820, 420, 990, 420, SLATE)
-    svg.text(905, 436, "report", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.text(50, 570, "The 570-sample histories are synthetic proportional scalings of one static "
-              "FEA solution — not measured loading.", size=SMALL_SIZE, fill=SLATE, multiline=True)
-    svg.save(out)
-    print("wrote", out)
+    c.footer("D ≥ 1 is reported as a codified design criticality index, not a universal physical failure threshold.")
+    c.save(out_dir / "06-fatigue-engine.svg")
 
 
-def runtime_sequences(out: str) -> None:
-    """Observed runtime paths."""
-    svg = SVG(1200, 600, "Observed runtime paths",
-              "CLI and desktop assessments share the C++ core in-process; only "
-              "the refined FEA path is asynchronous and crosses process boundaries.")
+def build_12_fea_integration(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        580,
+        "Refined FEA-to-fatigue integration",
+        "Qt FEAPage launches Python via QProcess, Python drives Gmsh and CalculiX ccx_i8, post-processes stress recovery into a 570-sample synthetic CSV, and invokes hsa-uq-cli run.",
+    )
+    c.header(
+        "Refined FEA-to-fatigue integration",
+        "Asynchronous QProcess orchestration of Gmsh, CalculiX ccx_i8, and hsa-uq-cli",
+    )
 
-    cols = [
-        ("hsa-uq-cli", ["CLI11 dispatch", "AssessmentService", "in-process"], BLUE, 50),
-        ("hsa-uq-desktop", ["ProjectModel::run", "AssessmentService", "in-process, sync"], BLUE, 410),
-        ("Refined FEA", ["QProcess -> Python", "Gmsh -> CalculiX", "-> CLI"], AMBER, 810),
+    # Top row (left to right)
+    c.box(44, 128, 320, 146, "1 · FEAPage (Qt 6 GUI)", ["Streams stdout/stderr", "via async QProcess", "(never blocks UI loop)"], "app")
+    c.box(460, 128, 320, 146, "2 · fea/pipeline.py", ["Generates Gmsh .msh", "Extrudes C3D20R mesh", "Builds CalculiX .inp"], "external")
+    c.box(876, 128, 320, 146, "3 · CalculiX ccx_i8", ["External static solve", "Outputs nodal/element", "stresses in .frd"], "external")
+
+    # Bottom row (right to left flow or left to right aligned cleanly!)
+    # Let's go right-to-left or straight down from CalculiX -> Postprocess -> CLI -> Report, or cleaner:
+    # Bottom row left-to-right: 4 Postprocess (left), 5 CLI (center), 6 Report (right), with clean elbow from box 3 to box 4!
+    c.box(44, 356, 320, 146, "4 · Post-process & scale", ["Recovers stresses at x/t", "Applies 570-sample", "proportional load scaling"], "external")
+    c.box(460, 356, 320, 146, "5 · hsa-uq-cli run", ["Runs AssessmentService", "Extrapolate → Thickness →", "Rainflow → Miner damage"], "app")
+    c.box(876, 356, 320, 146, "6 · Results & report", ["results.json, cycle CSV,", "SHA-256 audit records,", "offline report.html"], "file")
+
+    c.arrow([(364, 201), (460, 201)], "amber", dash="6 4", label="QProcess", label_pos=(412, 178))
+    c.arrow([(780, 201), (876, 201)], "amber", label="ccx_i8", label_pos=(828, 178))
+    c.arrow([(1036, 274), (1036, 314), (204, 314), (204, 356)], "amber", label=".frd stress recovery", label_pos=(620, 314))
+    c.arrow([(364, 429), (460, 429)], "blue", label="CSV + JSON", label_pos=(412, 406))
+    c.arrow([(780, 429), (876, 429)], "teal", label="artifacts", label_pos=(828, 406))
+
+    c.footer("Note: Generated 570-sample histories are synthetic proportional scalings of one static FEA solution, not measured loading.")
+    c.save(out_dir / "12-fea-integration-architecture.svg")
+
+
+def build_17_runtime_sequences(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        650,
+        "Observed runtime execution paths",
+        "Three runtime paths: CLI and Desktop standard assessments execute AssessmentService synchronously in-process; the Refined FEA path runs asynchronously via QProcess and external tools before invoking the CLI.",
+    )
+    c.header(
+        "Observed runtime execution paths",
+        "CLI and Desktop run AssessmentService in-process (solid); Refined FEA crosses process boundaries via QProcess (dashed)",
+    )
+
+    # Three crisp horizontal swimlanes
+    lanes = [
+        (110, "Lane 1 · CLI Assessment (in-process)", BLUE, BLUE_SOFT, [
+            ("hsa-uq-cli", ["CLI11 parses run", "<config.json>"], "app", 70),
+            ("AssessmentService", ["Validates JSON/CSV", "Computes SHA-256"], "domain", 350),
+            ("hsa_core::runPipeline", ["Extrapolate → Thickness", "→ Rainflow → Miner"], "domain", 640),
+            ("Audit & HTML Report", ["Writes results.json,", "audit & report.html"], "file", 930),
+        ], False),
+        (280, "Lane 2 · Desktop Assessment (in-process, sync)", TEAL, TEAL_SOFT, [
+            ("hsa-uq-desktop", ["Qt 6 UI triggers", "ProjectModel::run()"], "app", 70),
+            ("AssessmentService", ["Shared C++ core", "(zero Qt dependency)"], "domain", 350),
+            ("hsa_core::runPipeline", ["Extrapolate → Thickness", "→ Rainflow → Miner"], "domain", 640),
+            ("UI Charts & HTML", ["Updates Qt plots &", "exports offline report"], "file", 930),
+        ], False),
+        (450, "Lane 3 · Refined FEA Workflow (async QProcess)", AMBER, AMBER_SOFT, [
+            ("FEAPage (Qt 6 UI)", ["Starts async QProcess", "(UI stays responsive)"], "app", 70),
+            ("fea/pipeline.py", ["Drives Gmsh (.msh) &", "CalculiX ccx_i8 (.frd)"], "external", 350),
+            ("Stress Recovery", ["Extracts x/t series &", "570-sample CSV"], "external", 640),
+            ("hsa-uq-cli run", ["Subprocess runs", "AssessmentService"], "domain", 930),
+        ], True),
     ]
-    for title, body, color, x in cols:
-        svg.rect(x, 100, 290, 280, BOX_RADIUS, WHITE, color, sw=2.2)
-        svg.text(x + 18, 126, title, size=SECTION_SIZE, weight="bold", fill=color)
-        ty = 156
-        for line in body:
-            svg.text(x + 18, ty + LABEL_SIZE * 0.75, line, size=LABEL_SIZE, fill=INK)
-            ty += LABEL_SIZE * LINE_HEIGHT * 1.5
 
-    svg.arrow(195, 380, 605, 440, BLUE)
-    svg.arrow(555, 380, 605, 440, BLUE)
-    svg.arrow(955, 380, 605, 440, AMBER)
-    svg.rect(525, 450, 150, 80, BOX_RADIUS, "#E7F3F1", TEAL)
-    svg.text(543, 470, "AssessmentService", size=LABEL_SIZE, weight="bold", fill=TEAL)
-    svg.text(543, 494, "results + report", size=SMALL_SIZE, fill=INK)
+    for ly, ltitle, lcol, lbg, boxes, is_async in lanes:
+        c.parts.append(f'  <rect x="40" y="{ly}" width="1160" height="150" rx="12" fill="{PAPER}" stroke="{BORDER}" stroke-width="1.4"/>\n')
+        c.parts.append(f'  <text x="64" y="{ly + 26}" class="sans" font-size="14" font-weight="800" fill="{lcol}">{escape(ltitle)}</text>\n')
+        bw, bh = 224, 96
+        by = ly + 38
+        for i, (btitle, blines, bkind, bx) in enumerate(boxes):
+            c.box(bx, by, bw, bh, btitle, blines, bkind)
+            if i < len(boxes) - 1:
+                nx = boxes[i + 1][3]
+                dash = "6 4" if is_async else ""
+                cname = "amber" if is_async else ("teal" if lcol == TEAL else "blue")
+                c.arrow([(bx + bw, by + bh // 2), (nx, by + bh // 2)], cname, dash=dash)
 
-    svg.text(50, 560, "Solid = in-process call. Dashed path (refined FEA) = async QProcess handoff "
-              "that never blocks the Qt event loop.", size=SMALL_SIZE, fill=SLATE, multiline=True)
-    svg.save(out)
-    print("wrote", out)
+    c.footer("Solid connectors = synchronous in-process C++ calls. Dashed connectors = asynchronous QProcess / external subprocess boundaries.")
+    c.save(out_dir / "17-runtime-sequences.svg")
 
 
-def data_lifecycle(out: str) -> None:
-    """Data lifecycle diagram."""
-    svg = SVG(1200, 580, "Data lifecycle",
-              "Bundled/demo route and refined-FEA route converge on the same "
-              "C++ AssessmentService.")
+def build_20_data_lifecycle(out_dir: Path) -> None:
+    c = Canvas(
+        1240,
+        560,
+        "HSA-UQ data lifecycle",
+        "Route A (bundled synthetic or user CSV + JSON) and Route B (Gmsh + CalculiX refined FEA) converge on the same C++ AssessmentService to emit identical auditable outputs.",
+    )
+    c.header(
+        "Data lifecycle & artifact convergence",
+        "Both file-based inputs and refined FEA outputs pass through the same C++ AssessmentService",
+    )
 
-    svg.rect(50, 100, 500, 150, BOX_RADIUS, "#EAF2F7", BLUE)
-    svg.text(72, 124, "Route A — bundled / demo", size=SECTION_SIZE, weight="bold", fill=BLUE)
-    svg.text(72, 152, "synthetic CSV + versioned", size=LABEL_SIZE, fill=INK)
-    svg.text(72, 178, "assessment.json", size=LABEL_SIZE, fill=INK)
-    svg.text(72, 204, "601 samples, synthetic field", size=SMALL_SIZE, fill=SLATE)
-    svg.arrow(300, 250, 300, 310, BLUE)
+    c.box(44, 120, 440, 140, "Route A · Direct CSV & JSON", ["User or bundled synthetic CSV", "Versioned assessment.json (schema 1.0)", "SHA-256 recorded at load"], "app")
+    c.box(44, 320, 440, 140, "Route B · Refined FEA workflow", ["Gmsh mesh → CalculiX ccx_i8 .frd", "Stress recovery → 570-sample CSV", "Two geometry variants (not measured load)"], "external")
 
-    svg.rect(650, 100, 500, 150, BOX_RADIUS, "#FFF4DC", AMBER)
-    svg.text(672, 124, "Route B — refined FEA", size=SECTION_SIZE, weight="bold", fill=AMBER)
-    svg.text(672, 152, "Gmsh -> CalculiX .frd", size=LABEL_SIZE, fill=INK)
-    svg.text(672, 178, "-> stress CSV", size=LABEL_SIZE, fill=INK)
-    svg.text(672, 204, "two geometry variants,", size=SMALL_SIZE, fill=SLATE)
-    svg.text(672, 220, "synthetic load history", size=SMALL_SIZE, fill=SLATE)
-    svg.arrow(900, 250, 900, 310, AMBER)
+    c.box(556, 210, 316, 160, "C++ AssessmentService", ["Validates inputs & schema", "Extrapolate → Thickness → Rainflow", "Evaluates S-N, Miner & robustness", "Records deterministic + volatile audit"], "domain")
+    c.box(944, 210, 252, 160, "Auditable outputs", ["results.json & cycle CSV", "audit_deterministic.json", "audit_volatile.json", "Offline HTML (Plotly.js)"], "file")
 
-    svg.rect(340, 320, 520, 140, BOX_RADIUS, "#E7F3F1", TEAL)
-    svg.text(362, 344, "C++ AssessmentService", size=SECTION_SIZE, weight="bold", fill=TEAL)
-    svg.text(362, 372, "validates input, extrapolates,", size=LABEL_SIZE, fill=INK)
-    svg.text(362, 398, "rainflow, S-N, Miner, robustness", size=LABEL_SIZE, fill=INK)
-    svg.text(362, 424, "serializes results + audit", size=LABEL_SIZE, fill=SLATE)
+    c.arrow([(484, 190), (556, 260)], "blue", label="inputs", label_pos=(520, 212))
+    c.arrow([(484, 390), (556, 320)], "amber", dash="6 4", label="CSV", label_pos=(520, 368))
+    c.arrow([(872, 290), (944, 290)], "teal", label="writes", label_pos=(908, 268))
 
-    svg.rect(850, 320, 300, 140, BOX_RADIUS, WHITE, SLATE)
-    svg.text(868, 344, "Outputs", size=SECTION_SIZE, weight="bold", fill=SLATE)
-    svg.text(868, 372, "results JSON/CSV,", size=LABEL_SIZE, fill=INK)
-    svg.text(868, 398, "audit records,", size=LABEL_SIZE, fill=INK)
-    svg.text(868, 424, "offline HTML report", size=LABEL_SIZE, fill=INK)
-
-    svg.arrow(600, 390, 850, 390, SLATE)
-    svg.text(720, 406, "serialized results", size=SMALL_SIZE, fill=SLATE, anchor="middle")
-
-    svg.text(50, 510, "Both routes produce identical artifact shapes. Neither route is experimental "
-              "fatigue validation.", size=SMALL_SIZE, fill=SLATE, multiline=True)
-    svg.save(out)
-    print("wrote", out)
+    c.footer("Both routes produce identical output schemas and SHA-256 provenance metadata. Synthetic data is never presented as experimental validation.")
+    c.save(out_dir / "20-data-lifecycle.svg")
 
 
-DIAGRAMS = {
-    "system-context": system_context,
-    "application-containers": application_containers,
-    "dependency-layers": dependency_layers,
-    "stress-processing": stress_processing,
-    "fatigue-engine": fatigue_engine,
-    "fea-integration": fea_integration,
-    "runtime-sequences": runtime_sequences,
-    "data-lifecycle": data_lifecycle,
-}
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args()
+    out_dir: Path = args.out_dir
+
+    build_01_system_context(out_dir)
+    build_02_application_containers(out_dir)
+    build_03_dependency_layers(out_dir)
+    build_05_stress_processing(out_dir)
+    build_06_fatigue_engine(out_dir)
+    build_12_fea_integration(out_dir)
+    build_17_runtime_sequences(out_dir)
+    build_20_data_lifecycle(out_dir)
+
 
 if __name__ == "__main__":
-    import sys, os
-    out_dir = sys.argv[1] if len(sys.argv) > 1 else "."
-    for name, fn in DIAGRAMS.items():
-        fn(os.path.join(out_dir, f"{name}.svg"))
+    main()

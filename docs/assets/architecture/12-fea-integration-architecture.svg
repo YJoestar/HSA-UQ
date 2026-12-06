@@ -1,1 +1,72 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140.0" height="600.0" viewBox="0 0 1140.0 600.0" role="img" aria-labelledby="title desc"><title id="title">Refined FEA-to-fatigue integration</title><desc id="desc">FEAPage launches Python via QProcess; Python drives Gmsh/CalculiX, generates the fatigue CSV/config, then invokes the CLI.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1140.0" height="600.0" fill="#FFFFFF"/><rect x="60.0" y="110.0" width="260.0" height="110.0" rx="8.0" ry="8.0" fill="#EAF2F7" stroke="#245A7A" stroke-width="1.4"/><text x="76.0" y="136.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#245A7A" text-anchor="start">FEAPage (Qt GUI)</text><text x="76.0" y="163.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">Starts Python via</text><text x="76.0" y="181.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">QProcess (async)</text><rect x="360.0" y="110.0" width="260.0" height="110.0" rx="8.0" ry="8.0" fill="#FFF4DC" stroke="#9A6700" stroke-width="1.4"/><text x="376.0" y="136.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#9A6700" text-anchor="start">fea/pipeline.py</text><text x="376.0" y="163.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">Gmsh mesh -&gt; C3D20R</text><text x="376.0" y="181.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">extrusion</text><rect x="660.0" y="110.0" width="250.0" height="110.0" rx="8.0" ry="8.0" fill="#FFF4DC" stroke="#9A6700" stroke-width="1.4"/><text x="676.0" y="136.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#9A6700" text-anchor="start">CalculiX ccx_i8</text><text x="676.0" y="163.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">Static solve, C3D20R</text><text x="676.0" y="181.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">elements</text><rect x="60.0" y="270.0" width="260.0" height="110.0" rx="8.0" ry="8.0" fill="#FFF4DC" stroke="#9A6700" stroke-width="1.4"/><text x="76.0" y="296.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#9A6700" text-anchor="start">Post-processing</text><text x="76.0" y="323.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">Stress recovery -&gt;</text><text x="76.0" y="341.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">570-sample CSV</text><rect x="360.0" y="270.0" width="280.0" height="110.0" rx="8.0" ry="8.0" fill="#EAF2F7" stroke="#245A7A" stroke-width="1.4"/><text x="376.0" y="296.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#245A7A" text-anchor="start">hsa-uq-cli run</text><text x="376.0" y="323.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">AssessmentService</text><text x="376.0" y="341.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">evaluates fatigue CSV</text><rect x="680.0" y="270.0" width="250.0" height="110.0" rx="8.0" ry="8.0" fill="#EEF1F4" stroke="#5B6875" stroke-width="1.4"/><text x="696.0" y="296.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="17.0" font-weight="bold" fill="#5B6875" text-anchor="start">Results + report</text><text x="696.0" y="323.7" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">JSON, CSV, audit,</text><text x="696.0" y="341.2" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="normal" fill="#111827" text-anchor="start">offline HTML</text><line x1="190.0" y1="220.0" x2="360.0" y2="220.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="360.0,220.0 351.0,213.0 351.0,227.0" fill="#9A6700"/><text x="275.0" y="208.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#9A6700" text-anchor="middle">QProcess</text><line x1="490.0" y1="220.0" x2="660.0" y2="220.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="660.0,220.0 651.0,213.0 651.0,227.0" fill="#9A6700"/><text x="575.0" y="208.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#9A6700" text-anchor="middle">solve</text><line x1="785.0" y1="220.0" x2="190.0" y2="270.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="190.0,270.0 199.6,276.2 198.4,262.3" fill="#9A6700"/><line x1="785.0" y1="220.0" x2="785.0" y2="270.0" stroke="#9A6700" stroke-width="1.4"/><line x1="785.0" y1="270.0" x2="190.0" y2="270.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="190.0,270.0 199.0,277.0 199.0,263.0" fill="#9A6700"/><text x="500.0" y="282.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#9A6700" text-anchor="middle">CSV + config</text><line x1="490.0" y1="380.0" x2="490.0" y2="380.0" stroke="#245A7A" stroke-width="1.4"/><line x1="490.0" y1="380.0" x2="640.0" y2="325.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="640.0,325.0 629.1,321.5 634.0,334.7" fill="#245A7A"/><line x1="490.0" y1="380.0" x2="640.0" y2="380.0" stroke="#245A7A" stroke-width="1.4"/><line x1="640.0" y1="380.0" x2="640.0" y2="325.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="640.0,325.0 633.0,334.0 647.0,334.0" fill="#245A7A"/><text x="565.0" y="394.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#245A7A" text-anchor="middle">CLI run</text><line x1="930.0" y1="380.0" x2="930.0" y2="380.0" stroke="#5B6875" stroke-width="1.4"/><line x1="760.0" y1="380.0" x2="930.0" y2="380.0" stroke="#5B6875" stroke-width="1.4"/><polygon points="930.0,380.0 921.0,373.0 921.0,387.0" fill="#5B6875"/><text x="845.0" y="394.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="10.5" font-weight="normal" fill="#5B6875" text-anchor="middle">report</text><text x="60.0" y="530.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">The 570-sample histories are synthetic proportional scalings of one static FEA solution — not measured loading.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="580" viewBox="0 0 1240 580" role="img" aria-labelledby="title desc">
+  <title id="title">Refined FEA-to-fatigue integration</title>
+  <desc id="desc">Qt FEAPage launches Python via QProcess, Python drives Gmsh and CalculiX ccx_i8, post-processes stress recovery into a 570-sample synthetic CSV, and invokes hsa-uq-cli run.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="580" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Refined FEA-to-fatigue integration</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">Asynchronous QProcess orchestration of Gmsh, CalculiX ccx_i8, and hsa-uq-cli</text>
+  <rect x="44" y="128" width="320" height="146" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="62" y="158" class="sans" font-size="16" font-weight="800" fill="#1E567A">1 · FEAPage (Qt 6 GUI)</text>
+  <text x="62" y="186" class="sans" font-size="13.5" fill="#0F172A">Streams stdout/stderr</text>
+  <text x="62" y="208" class="sans" font-size="13.5" fill="#0F172A">via async QProcess</text>
+  <text x="62" y="230" class="sans" font-size="13.5" fill="#0F172A">(never blocks UI loop)</text>
+  <rect x="460" y="128" width="320" height="146" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="478" y="158" class="sans" font-size="16" font-weight="800" fill="#9A6700">2 · fea/pipeline.py</text>
+  <text x="478" y="186" class="sans" font-size="13.5" fill="#0F172A">Generates Gmsh .msh</text>
+  <text x="478" y="208" class="sans" font-size="13.5" fill="#0F172A">Extrudes C3D20R mesh</text>
+  <text x="478" y="230" class="sans" font-size="13.5" fill="#0F172A">Builds CalculiX .inp</text>
+  <rect x="876" y="128" width="320" height="146" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="894" y="158" class="sans" font-size="16" font-weight="800" fill="#9A6700">3 · CalculiX ccx_i8</text>
+  <text x="894" y="186" class="sans" font-size="13.5" fill="#0F172A">External static solve</text>
+  <text x="894" y="208" class="sans" font-size="13.5" fill="#0F172A">Outputs nodal/element</text>
+  <text x="894" y="230" class="sans" font-size="13.5" fill="#0F172A">stresses in .frd</text>
+  <rect x="44" y="356" width="320" height="146" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="62" y="386" class="sans" font-size="16" font-weight="800" fill="#9A6700">4 · Post-process &amp; scale</text>
+  <text x="62" y="414" class="sans" font-size="13.5" fill="#0F172A">Recovers stresses at x/t</text>
+  <text x="62" y="436" class="sans" font-size="13.5" fill="#0F172A">Applies 570-sample</text>
+  <text x="62" y="458" class="sans" font-size="13.5" fill="#0F172A">proportional load scaling</text>
+  <rect x="460" y="356" width="320" height="146" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="478" y="386" class="sans" font-size="16" font-weight="800" fill="#1E567A">5 · hsa-uq-cli run</text>
+  <text x="478" y="414" class="sans" font-size="13.5" fill="#0F172A">Runs AssessmentService</text>
+  <text x="478" y="436" class="sans" font-size="13.5" fill="#0F172A">Extrapolate → Thickness →</text>
+  <text x="478" y="458" class="sans" font-size="13.5" fill="#0F172A">Rainflow → Miner damage</text>
+  <rect x="876" y="356" width="320" height="146" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="894" y="386" class="sans" font-size="16" font-weight="800" fill="#475569">6 · Results &amp; report</text>
+  <text x="894" y="414" class="sans" font-size="13.5" fill="#0F172A">results.json, cycle CSV,</text>
+  <text x="894" y="436" class="sans" font-size="13.5" fill="#0F172A">SHA-256 audit records,</text>
+  <text x="894" y="458" class="sans" font-size="13.5" fill="#0F172A">offline report.html</text>
+  <path d="M 364,201 L 460,201" fill="none" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
+  <rect x="370.6" y="165.0" width="82.8" height="24" rx="12" fill="#FFFFFF" stroke="#9A6700" stroke-width="1.1"/>
+  <text x="412.0" y="181.0" class="sans" font-size="12" font-weight="700" fill="#9A6700" text-anchor="middle">QProcess</text>
+  <path d="M 780,201 L 876,201" fill="none" stroke="#9A6700" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <rect x="792.0" y="165.0" width="72.0" height="24" rx="12" fill="#FFFFFF" stroke="#9A6700" stroke-width="1.1"/>
+  <text x="828.0" y="181.0" class="sans" font-size="12" font-weight="700" fill="#9A6700" text-anchor="middle">ccx_i8</text>
+  <path d="M 1036,274 L 1036,314 L 204,314 L 204,356" fill="none" stroke="#9A6700" stroke-width="2.2" marker-end="url(#arr-amber)"/>
+  <rect x="533.0" y="301.0" width="174.0" height="24" rx="12" fill="#FFFFFF" stroke="#9A6700" stroke-width="1.1"/>
+  <text x="620.0" y="317.0" class="sans" font-size="12" font-weight="700" fill="#9A6700" text-anchor="middle">.frd stress recovery</text>
+  <path d="M 364,429 L 460,429" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="363.0" y="393.0" width="98.0" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="412.0" y="409.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">CSV + JSON</text>
+  <path d="M 780,429 L 876,429" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="782.8" y="393.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.1"/>
+  <text x="828.0" y="409.0" class="sans" font-size="12" font-weight="700" fill="#0F766E" text-anchor="middle">artifacts</text>
+  <text x="40" y="556" class="sans" font-size="13" fill="#64748B">Note: Generated 570-sample histories are synthetic proportional scalings of one static FEA solution, not measured loading.</text>
+</svg>

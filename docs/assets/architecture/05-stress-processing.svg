@@ -1,1 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120.0" height="560.0" viewBox="0 0 1120.0 560.0" role="img" aria-labelledby="title desc"><title id="title">Stress-history processing pipeline</title><desc id="desc">Inside runPipeline(): sample reference positions -&gt; weighted extrapolation -&gt; thickness correction. Each stage returns Result&lt;T, Error&gt;.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1120.0" height="560.0" fill="#FFFFFF"/><rect x="60.0" y="130.0" width="210.2" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="76.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">1 · Sample</text><text x="76.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Read configured reference</text><text x="76.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">positions (0.4t / 1.0t / …)</text><rect x="360.0" y="130.0" width="236.6" height="105.2" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="376.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">2 · Extrapolate</text><text x="376.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Apply exact IIW weights</text><text x="376.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">(linear 5/3, -2/3;</text><text x="376.0" y="214.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">quadratic 63/25, -56/25, 18/25)</text><rect x="660.0" y="130.0" width="150.8" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="676.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">3 · Thickness</text><text x="676.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Factor (tref/t)^nt</text><text x="676.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">when t &gt; tref</text><rect x="960.0" y="130.0" width="197.0" height="89.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="976.0" y="156.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#0F766E" text-anchor="start">4 · Rainflow</text><text x="976.0" y="181.6" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">Count cycles; full = 1.0,</text><text x="976.0" y="197.8" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#111827" text-anchor="start">residual half = 0.5</text><line x1="340.0" y1="230.0" x2="360.0" y2="230.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="360.0,230.0 351.0,223.0 351.0,237.0" fill="#245A7A"/><text x="350.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">Result&lt;T, Error&gt;</text><line x1="640.0" y1="230.0" x2="660.0" y2="230.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="660.0,230.0 651.0,223.0 651.0,237.0" fill="#245A7A"/><text x="650.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">Result&lt;T, Error&gt;</text><line x1="940.0" y1="230.0" x2="960.0" y2="230.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="960.0,230.0 951.0,223.0 951.0,237.0" fill="#245A7A"/><text x="950.0" y="216.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.0" font-weight="normal" fill="#5B6875" text-anchor="middle">Result&lt;T, Error&gt;</text><text x="60.0" y="470.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">Stress is extrapolated at every time sample, then rainflow runs on the corrected history — not per reference point.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="520" viewBox="0 0 1240 520" role="img" aria-labelledby="title desc">
+  <title id="title">Stress-history processing pipeline</title>
+  <desc id="desc">Inside runPipeline(): validate CSV samples, extrapolate at every time step using exact IIW weights, apply thickness correction if t &gt; t_ref, and feed the corrected history to rainflow counting.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="520" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Stress-history processing (src/domain/pipeline.cpp)</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">Extrapolation and thickness scaling run on the full time history before rainflow cycle counting</text>
+  <rect x="44" y="148" width="228" height="210" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="62" y="178" class="sans" font-size="16" font-weight="800" fill="#475569">1 · Sample CSV</text>
+  <text x="62" y="206" class="sans" font-size="13.5" fill="#0F172A">Load time_s &amp; reference</text>
+  <text x="62" y="228" class="sans" font-size="13.5" fill="#0F172A">columns (0.4t, 0.9t,</text>
+  <text x="62" y="250" class="sans" font-size="13.5" fill="#0F172A">1.0t, 1.4t); verify finite</text>
+  <text x="62" y="272" class="sans" font-size="13.5" fill="#0F172A">and strictly monotonic</text>
+  <path d="M 272,253 L 352,253" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="266.8" y="216.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="312.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">Result&lt;T&gt;</text>
+  <rect x="352" y="148" width="228" height="210" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="370" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">2 · Extrapolate</text>
+  <text x="370" y="206" class="sans" font-size="13.5" fill="#0F172A">Exact IIW type-a weights</text>
+  <text x="370" y="228" class="sans" font-size="13.5" fill="#0F172A">Linear: 5/3, −2/3</text>
+  <text x="370" y="250" class="sans" font-size="13.5" fill="#0F172A">Quad: 63/25, −56/25, 18/25</text>
+  <text x="370" y="272" class="sans" font-size="13.5" fill="#0F172A">Evaluated per sample</text>
+  <path d="M 580,253 L 660,253" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="574.8" y="216.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="620.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">Result&lt;T&gt;</text>
+  <rect x="660" y="148" width="228" height="210" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="678" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">3 · Thickness</text>
+  <text x="678" y="206" class="sans" font-size="13.5" fill="#0F172A">Factor = (t_ref / t)^n_t</text>
+  <text x="678" y="228" class="sans" font-size="13.5" fill="#0F172A">Applied only if t &gt; t_ref</text>
+  <text x="678" y="250" class="sans" font-size="13.5" fill="#0F172A">Identity (1.0) otherwise</text>
+  <text x="678" y="272" class="sans" font-size="13.5" fill="#0F172A">Scales hot-spot series</text>
+  <path d="M 888,253 L 968,253" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="882.8" y="216.0" width="90.4" height="24" rx="12" fill="#FFFFFF" stroke="#1E567A" stroke-width="1.1"/>
+  <text x="928.0" y="232.0" class="sans" font-size="12" font-weight="700" fill="#1E567A" text-anchor="middle">Result&lt;T&gt;</text>
+  <rect x="968" y="148" width="228" height="210" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="986" y="178" class="sans" font-size="16" font-weight="800" fill="#1E567A">4 · Rainflow input</text>
+  <text x="986" y="206" class="sans" font-size="13.5" fill="#0F172A">Pass corrected history</text>
+  <text x="986" y="228" class="sans" font-size="13.5" fill="#0F172A">to RainflowCounter</text>
+  <text x="986" y="250" class="sans" font-size="13.5" fill="#0F172A">thesis_four_point</text>
+  <text x="986" y="272" class="sans" font-size="13.5" fill="#0F172A">(full 1.0, residual 0.5)</text>
+  <text x="40" y="496" class="sans" font-size="13" fill="#64748B">Every stage returns Result&lt;T, Error&gt; with explicit validation; rainflow never runs on unextrapolated reference points.</text>
+</svg>

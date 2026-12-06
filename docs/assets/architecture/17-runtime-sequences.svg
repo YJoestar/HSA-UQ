@@ -1,1 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1140.0" height="560.0" viewBox="0 0 1140.0 560.0" role="img" aria-labelledby="title desc"><title id="title">Observed runtime paths</title><desc id="desc">CLI and desktop assessments share the C++ core in-process; only the refined FEA path is asynchronous and crosses process boundaries.</desc><defs><style>*{stroke-linejoin:round;stroke-linecap:round;}</style></defs><rect x="0" y="0" width="1140.0" height="560.0" fill="#FFFFFF"/><rect x="60.0" y="90.0" width="270.0" height="260.0" rx="8.0" ry="8.0" fill="#FFFFFF" stroke="#245A7A" stroke-width="1.8"/><text x="76.0" y="114.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#245A7A" text-anchor="start">hsa-uq-cli</text><text x="76.0" y="153.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">CLI11 dispatch</text><text x="76.0" y="175.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">AssessmentService</text><text x="76.0" y="197.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">in-process</text><rect x="390.0" y="90.0" width="270.0" height="260.0" rx="8.0" ry="8.0" fill="#FFFFFF" stroke="#245A7A" stroke-width="1.8"/><text x="406.0" y="114.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#245A7A" text-anchor="start">hsa-uq-desktop</text><text x="406.0" y="153.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">ProjectModel::run</text><text x="406.0" y="175.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">AssessmentService</text><text x="406.0" y="197.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">in-process, sync</text><rect x="760.0" y="90.0" width="270.0" height="260.0" rx="8.0" ry="8.0" fill="#FFFFFF" stroke="#9A6700" stroke-width="1.8"/><text x="776.0" y="114.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="16.0" font-weight="bold" fill="#9A6700" text-anchor="start">Refined FEA</text><text x="776.0" y="153.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">QProcess -&gt; Python</text><text x="776.0" y="175.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">Gmsh -&gt; CalculiX</text><text x="776.0" y="197.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.5" font-weight="normal" fill="#111827" text-anchor="start">-&gt; CLI</text><line x1="195.0" y1="350.0" x2="570.0" y2="410.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="570.0,410.0 562.2,401.7 560.0,415.5" fill="#245A7A"/><line x1="525.0" y1="350.0" x2="570.0" y2="410.0" stroke="#245A7A" stroke-width="1.4"/><polygon points="570.0,410.0 570.2,398.6 559.0,407.0" fill="#245A7A"/><line x1="895.0" y1="350.0" x2="570.0" y2="410.0" stroke="#9A6700" stroke-width="1.4"/><polygon points="570.0,410.0 580.1,415.2 577.6,401.5" fill="#9A6700"/><rect x="490.0" y="420.0" width="160.0" height="70.0" rx="8.0" ry="8.0" fill="#E7F3F1" stroke="#0F766E" stroke-width="1.4"/><text x="508.0" y="440.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="13.0" font-weight="bold" fill="#0F766E" text-anchor="start">AssessmentService</text><text x="508.0" y="460.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="11.5" font-weight="normal" fill="#111827" text-anchor="start">results + report</text><text x="60.0" y="510.0" font-family='Segoe UI, Noto Sans, Arial, sans-serif' font-size="12.0" font-weight="normal" fill="#5B6875" text-anchor="start">Solid = in-process call.  Dashed path (refined FEA) = async QProcess handoff that never blocks the Qt event loop.</text></svg>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="650" viewBox="0 0 1240 650" role="img" aria-labelledby="title desc">
+  <title id="title">Observed runtime execution paths</title>
+  <desc id="desc">Three runtime paths: CLI and Desktop standard assessments execute AssessmentService synchronously in-process; the Refined FEA path runs asynchronously via QProcess and external tools before invoking the CLI.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+    <marker id="arr-blue" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#1E567A"/>
+    </marker>
+    <marker id="arr-teal" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-amber" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#9A6700"/>
+    </marker>
+    <marker id="arr-slate" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <polygon points="0,1 8,4.5 0,8" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="650" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="40" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Observed runtime execution paths</text>
+  <text x="40" y="70" class="sans" font-size="14" fill="#475569">CLI and Desktop run AssessmentService in-process (solid); Refined FEA crosses process boundaries via QProcess (dashed)</text>
+  <rect x="40" y="110" width="1160" height="150" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="64" y="136" class="sans" font-size="14" font-weight="800" fill="#1E567A">Lane 1 · CLI Assessment (in-process)</text>
+  <rect x="70" y="148" width="224" height="96" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="88" y="178" class="sans" font-size="16" font-weight="800" fill="#1E567A">hsa-uq-cli</text>
+  <text x="88" y="206" class="sans" font-size="13.5" fill="#0F172A">CLI11 parses run</text>
+  <text x="88" y="228" class="sans" font-size="13.5" fill="#0F172A">&lt;config.json&gt;</text>
+  <path d="M 294,196 L 350,196" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="350" y="148" width="224" height="96" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="368" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">AssessmentService</text>
+  <text x="368" y="206" class="sans" font-size="13.5" fill="#0F172A">Validates JSON/CSV</text>
+  <text x="368" y="228" class="sans" font-size="13.5" fill="#0F172A">Computes SHA-256</text>
+  <path d="M 574,196 L 640,196" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="640" y="148" width="224" height="96" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="658" y="178" class="sans" font-size="16" font-weight="800" fill="#0F766E">hsa_core::runPipeline</text>
+  <text x="658" y="206" class="sans" font-size="13.5" fill="#0F172A">Extrapolate → Thickness</text>
+  <text x="658" y="228" class="sans" font-size="13.5" fill="#0F172A">→ Rainflow → Miner</text>
+  <path d="M 864,196 L 930,196" fill="none" stroke="#1E567A" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <rect x="930" y="148" width="224" height="96" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="948" y="178" class="sans" font-size="16" font-weight="800" fill="#475569">Audit &amp; HTML Report</text>
+  <text x="948" y="206" class="sans" font-size="13.5" fill="#0F172A">Writes results.json,</text>
+  <text x="948" y="228" class="sans" font-size="13.5" fill="#0F172A">audit &amp; report.html</text>
+  <rect x="40" y="280" width="1160" height="150" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="64" y="306" class="sans" font-size="14" font-weight="800" fill="#0F766E">Lane 2 · Desktop Assessment (in-process, sync)</text>
+  <rect x="70" y="318" width="224" height="96" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="88" y="348" class="sans" font-size="16" font-weight="800" fill="#1E567A">hsa-uq-desktop</text>
+  <text x="88" y="376" class="sans" font-size="13.5" fill="#0F172A">Qt 6 UI triggers</text>
+  <text x="88" y="398" class="sans" font-size="13.5" fill="#0F172A">ProjectModel::run()</text>
+  <path d="M 294,366 L 350,366" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="350" y="318" width="224" height="96" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="368" y="348" class="sans" font-size="16" font-weight="800" fill="#0F766E">AssessmentService</text>
+  <text x="368" y="376" class="sans" font-size="13.5" fill="#0F172A">Shared C++ core</text>
+  <text x="368" y="398" class="sans" font-size="13.5" fill="#0F172A">(zero Qt dependency)</text>
+  <path d="M 574,366 L 640,366" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="640" y="318" width="224" height="96" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="658" y="348" class="sans" font-size="16" font-weight="800" fill="#0F766E">hsa_core::runPipeline</text>
+  <text x="658" y="376" class="sans" font-size="13.5" fill="#0F172A">Extrapolate → Thickness</text>
+  <text x="658" y="398" class="sans" font-size="13.5" fill="#0F172A">→ Rainflow → Miner</text>
+  <path d="M 864,366 L 930,366" fill="none" stroke="#0F766E" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+  <rect x="930" y="318" width="224" height="96" rx="10" fill="#F1F5F9" stroke="#475569" stroke-width="1.8"/>
+  <text x="948" y="348" class="sans" font-size="16" font-weight="800" fill="#475569">UI Charts &amp; HTML</text>
+  <text x="948" y="376" class="sans" font-size="13.5" fill="#0F172A">Updates Qt plots &amp;</text>
+  <text x="948" y="398" class="sans" font-size="13.5" fill="#0F172A">exports offline report</text>
+  <rect x="40" y="450" width="1160" height="150" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+  <text x="64" y="476" class="sans" font-size="14" font-weight="800" fill="#9A6700">Lane 3 · Refined FEA Workflow (async QProcess)</text>
+  <rect x="70" y="488" width="224" height="96" rx="10" fill="#EAF2F7" stroke="#1E567A" stroke-width="1.8"/>
+  <text x="88" y="518" class="sans" font-size="16" font-weight="800" fill="#1E567A">FEAPage (Qt 6 UI)</text>
+  <text x="88" y="546" class="sans" font-size="13.5" fill="#0F172A">Starts async QProcess</text>
+  <text x="88" y="568" class="sans" font-size="13.5" fill="#0F172A">(UI stays responsive)</text>
+  <path d="M 294,536 L 350,536" fill="none" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
+  <rect x="350" y="488" width="224" height="96" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="368" y="518" class="sans" font-size="16" font-weight="800" fill="#9A6700">fea/pipeline.py</text>
+  <text x="368" y="546" class="sans" font-size="13.5" fill="#0F172A">Drives Gmsh (.msh) &amp;</text>
+  <text x="368" y="568" class="sans" font-size="13.5" fill="#0F172A">CalculiX ccx_i8 (.frd)</text>
+  <path d="M 574,536 L 640,536" fill="none" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
+  <rect x="640" y="488" width="224" height="96" rx="10" fill="#FEF6E6" stroke="#9A6700" stroke-width="1.8"/>
+  <text x="658" y="518" class="sans" font-size="16" font-weight="800" fill="#9A6700">Stress Recovery</text>
+  <text x="658" y="546" class="sans" font-size="13.5" fill="#0F172A">Extracts x/t series &amp;</text>
+  <text x="658" y="568" class="sans" font-size="13.5" fill="#0F172A">570-sample CSV</text>
+  <path d="M 864,536 L 930,536" fill="none" stroke="#9A6700" stroke-width="2.2" stroke-dasharray="6 4" marker-end="url(#arr-amber)"/>
+  <rect x="930" y="488" width="224" height="96" rx="10" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8"/>
+  <text x="948" y="518" class="sans" font-size="16" font-weight="800" fill="#0F766E">hsa-uq-cli run</text>
+  <text x="948" y="546" class="sans" font-size="13.5" fill="#0F172A">Subprocess runs</text>
+  <text x="948" y="568" class="sans" font-size="13.5" fill="#0F172A">AssessmentService</text>
+  <text x="40" y="626" class="sans" font-size="13" fill="#64748B">Solid connectors = synchronous in-process C++ calls. Dashed connectors = asynchronous QProcess / external subprocess boundaries.</text>
+</svg>

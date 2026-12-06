@@ -1,428 +1,63 @@
-<?xml version="1.0" encoding="utf-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
-  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1339pt" height="689pt" viewBox="0 0 1339 689" xmlns="http://www.w3.org/2000/svg" version="1.1">
- <metadata>
-  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
-   <cc:Work>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-06T21:16:22.052641</dc:date>
-    <dc:format>image/svg+xml</dc:format>
-    <dc:creator>
-     <cc:Agent>
-      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
-     </cc:Agent>
-    </dc:creator>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
- </defs>
-  <rect x="0" y="0" width="1339pt" height="689pt" fill="#FFFFFF"/>
-  <g transform="scale(1.5 1.5)">
-  <rect x="0" y="0" width="317.045455" height="343.728" fill="#FFFFFF"/>
- <g id="figure_1">
-  <g id="patch_1">
-   <path d="M 0 459.247072 
-L 892.870703 459.247072 
-L 892.870703 0 
-L 0 0 
-z
-" style="fill: #f5f7f9"/>
-  </g>
-  <g id="axes_1">
-   <g id="patch_2">
-    <path d="M 120.96 401.328 
-L 438.005455 401.328 
-L 438.005455 57.6 
-L 120.96 57.6 
-z
-" style="fill: #ffffff"/>
-   </g>
-   <g id="patch_3">
-    <path d="M 135.371157 401.328 
-L 245.678779 401.328 
-L 245.678779 73.968 
-L 135.371157 73.968 
-z
-" clip-path="url(#pd67de78e0b)" style="fill: #245a7a"/>
-   </g>
-   <g id="patch_4">
-    <path d="M 313.286676 401.328 
-L 423.594298 401.328 
-L 423.594298 93.624374 
-L 313.286676 93.624374 
-z
-" clip-path="url(#pd67de78e0b)" style="fill: #0f766e"/>
-   </g>
-   <g id="matplotlib.axis_1">
-    <g id="xtick_1">
-     <g id="line2d_1">
-      <defs>
-       <path id="m6e905f1d1e" d="M 0 0 
-L 0 3.5 
-" style="stroke: #000000; stroke-width: 0.8"/>
-      </defs>
-      <g>
-       <use xlink:href="#m6e905f1d1e" x="190.524968" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_1">
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(160.510554 420.402419)">Refined, fillet</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(132.788093 431.764567)">14,190 C3D20R elements</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(162.992819 443.126716)">114.5 cycles</text>
-     </g>
-    </g>
-    <g id="xtick_2">
-     <g id="line2d_2">
-      <g>
-       <use xlink:href="#m6e905f1d1e" x="368.440487" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_2">
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(330.940721 420.402419)">Refined, no fillet</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(310.703612 431.764567)">13,380 C3D20R elements</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(340.908338 443.126716)">114.5 cycles</text>
-     </g>
-    </g>
-   </g>
-   <g id="matplotlib.axis_2">
-    <g id="ytick_1">
-     <g id="line2d_3">
-      <path d="M 120.96 401.328 
-L 438.005455 401.328 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_4">
-      <defs>
-       <path id="m768bd15d51" d="M 0 0 
-L -3.5 0 
-" style="stroke: #000000; stroke-width: 0.8"/>
-      </defs>
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_3">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="405.33215" transform="rotate(-0 113.96 405.33215)">0</text>
-     </g>
-    </g>
-    <g id="ytick_2">
-     <g id="line2d_5">
-      <path d="M 120.96 335.015422 
-L 438.005455 335.015422 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_6">
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="335.015422" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_4">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="339.019572" transform="rotate(-0 113.96 339.019572)">50</text>
-     </g>
-    </g>
-    <g id="ytick_3">
-     <g id="line2d_7">
-      <path d="M 120.96 268.702844 
-L 438.005455 268.702844 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_8">
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="268.702844" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_5">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="272.706994" transform="rotate(-0 113.96 272.706994)">100</text>
-     </g>
-    </g>
-    <g id="ytick_4">
-     <g id="line2d_9">
-      <path d="M 120.96 202.390265 
-L 438.005455 202.390265 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_10">
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="202.390265" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_6">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="206.394416" transform="rotate(-0 113.96 206.394416)">150</text>
-     </g>
-    </g>
-    <g id="ytick_5">
-     <g id="line2d_11">
-      <path d="M 120.96 136.077687 
-L 438.005455 136.077687 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_12">
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="136.077687" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_7">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="140.081837" transform="rotate(-0 113.96 140.081837)">200</text>
-     </g>
-    </g>
-    <g id="ytick_6">
-     <g id="line2d_13">
-      <path d="M 120.96 69.765109 
-L 438.005455 69.765109 
-" clip-path="url(#pd67de78e0b)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_14">
-      <g>
-       <use xlink:href="#m768bd15d51" x="120.96" y="69.765109" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_8">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="113.96" y="73.769259" transform="rotate(-0 113.96 73.769259)">250</text>
-     </g>
-    </g>
-    <g id="text_9">
-     <text style="font-size: 25.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="89.229531" y="229.464" transform="rotate(-90 89.229531 229.464)">Stress range (MPa)</text>
-    </g>
-   </g>
-   <g id="patch_5">
-    <path d="M 120.96 401.328 
-L 120.96 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_6">
-    <path d="M 438.005455 401.328 
-L 438.005455 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_7">
-    <path d="M 120.96 401.328 
-L 438.005455 401.328 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_8">
-    <path d="M 120.96 57.6 
-L 438.005455 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="text_10">
-    <text style="font-size: 23.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="190.524968" y="68.662994" transform="rotate(-0 190.524968 68.662994)">246.8 MPa</text>
-   </g>
-   <g id="text_11">
-    <text style="font-size: 23.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="368.440487" y="88.319368" transform="rotate(-0 368.440487 88.319368)">232.0 MPa</text>
-   </g>
-   <g id="text_12">
-    <text style="font-weight: 700; font-size: 28.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #111827" x="120.96" y="51.6" transform="rotate(-0 120.96 51.6)">Hot-spot stress range</text>
-   </g>
-  </g>
-  <g id="axes_2">
-   <g id="patch_9">
-    <path d="M 501.414545 401.328 
-L 818.46 401.328 
-L 818.46 57.6 
-L 501.414545 57.6 
-z
-" style="fill: #ffffff"/>
-   </g>
-   <g id="patch_10">
-    <path d="M 515.825702 401.328 
-L 626.133324 401.328 
-L 626.133324 73.968 
-L 515.825702 73.968 
-z
-" clip-path="url(#p3d10368fee)" style="fill: #245a7a"/>
-   </g>
-   <g id="patch_11">
-    <path d="M 693.741221 401.328 
-L 804.048843 401.328 
-L 804.048843 129.468133 
-L 693.741221 129.468133 
-z
-" clip-path="url(#p3d10368fee)" style="fill: #0f766e"/>
-   </g>
-   <g id="matplotlib.axis_3">
-    <g id="xtick_3">
-     <g id="line2d_15">
-      <g>
-       <use xlink:href="#m6e905f1d1e" x="570.979513" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_13">
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(540.965099 420.402419)">Refined, fillet</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(513.242638 431.764567)">14,190 C3D20R elements</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(543.447365 443.126716)">114.5 cycles</text>
-     </g>
-    </g>
-    <g id="xtick_4">
-     <g id="line2d_16">
-      <g>
-       <use xlink:href="#m6e905f1d1e" x="748.895032" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_14">
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(711.395267 420.402419)">Refined, no fillet</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(691.158157 431.764567)">13,380 C3D20R elements</text>
-      <text style="font-size: 21.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif" transform="translate(721.362884 443.126716)">114.5 cycles</text>
-     </g>
-    </g>
-   </g>
-   <g id="matplotlib.axis_4">
-    <g id="ytick_7">
-     <g id="line2d_17">
-      <path d="M 501.414545 401.328 
-L 818.46 401.328 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_18">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="401.328" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_15">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="405.33215" transform="rotate(-0 494.414545 405.33215)">0.0</text>
-     </g>
-    </g>
-    <g id="ytick_8">
-     <g id="line2d_19">
-      <path d="M 501.414545 345.632935 
-L 818.46 345.632935 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_20">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="345.632935" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_16">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="349.637085" transform="rotate(-0 494.414545 349.637085)">0.5</text>
-     </g>
-    </g>
-    <g id="ytick_9">
-     <g id="line2d_21">
-      <path d="M 501.414545 289.937869 
-L 818.46 289.937869 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_22">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="289.937869" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_17">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="293.94202" transform="rotate(-0 494.414545 293.94202)">1.0</text>
-     </g>
-    </g>
-    <g id="ytick_10">
-     <g id="line2d_23">
-      <path d="M 501.414545 234.242804 
-L 818.46 234.242804 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_24">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="234.242804" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_18">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="238.246954" transform="rotate(-0 494.414545 238.246954)">1.5</text>
-     </g>
-    </g>
-    <g id="ytick_11">
-     <g id="line2d_25">
-      <path d="M 501.414545 178.547738 
-L 818.46 178.547738 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_26">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="178.547738" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_19">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="182.551889" transform="rotate(-0 494.414545 182.551889)">2.0</text>
-     </g>
-    </g>
-    <g id="ytick_12">
-     <g id="line2d_27">
-      <path d="M 501.414545 122.852673 
-L 818.46 122.852673 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_28">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="122.852673" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_20">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="126.856823" transform="rotate(-0 494.414545 126.856823)">2.5</text>
-     </g>
-    </g>
-    <g id="ytick_13">
-     <g id="line2d_29">
-      <path d="M 501.414545 67.157607 
-L 818.46 67.157607 
-" clip-path="url(#p3d10368fee)" style="fill: none; stroke: #d5dde5; stroke-opacity: 0.7; stroke-width: 0.6; stroke-linecap: square"/>
-     </g>
-     <g id="line2d_30">
-      <g>
-       <use xlink:href="#m768bd15d51" x="501.414545" y="67.157607" style="stroke: #000000; stroke-width: 0.8"/>
-      </g>
-     </g>
-     <g id="text_21">
-      <text style="font-size: 22.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: end" x="494.414545" y="71.161758" transform="rotate(-0 494.414545 71.161758)">3.0</text>
-     </g>
-    </g>
-    <g id="text_22">
-     <text style="font-size: 25.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="473.228139" y="229.464" transform="rotate(-90 473.228139 229.464)">Damage (×10⁻⁴)</text>
-    </g>
-   </g>
-   <g id="patch_12">
-    <path d="M 501.414545 401.328 
-L 501.414545 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_13">
-    <path d="M 818.46 401.328 
-L 818.46 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_14">
-    <path d="M 501.414545 401.328 
-L 818.46 401.328 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="patch_15">
-    <path d="M 501.414545 57.6 
-L 818.46 57.6 
-" style="fill: none; stroke: #5b6875; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="text_23">
-    <text style="font-size: 23.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="570.979513" y="73.878888" transform="rotate(-0 570.979513 73.878888)">2.939e-04</text>
-   </g>
-   <g id="text_24">
-    <text style="font-size: 23.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #111827" x="748.895032" y="129.379021" transform="rotate(-0 748.895032 129.379021)">2.441e-04</text>
-   </g>
-   <g id="text_25">
-    <text style="font-weight: 700; font-size: 28.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #111827" x="501.414545" y="51.6" transform="rotate(-0 501.414545 51.6)">Miner damage</text>
-   </g>
-  </g>
-  <g id="text_26">
-   <text style="font-weight: 700; font-size: 34.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #111827" x="17.46" y="25.744531" transform="rotate(-0 17.46 25.744531)">Two locally completed refined FEA cases</text>
-  </g>
-  <g id="text_27">
-   <text style="font-size: 19.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #5b6875" transform="translate(12.96 64.93976)">Gmsh → CalculiX ccx_i8 → generated 570-sample CSV → CLI AssessmentService. Synthetic proportional scaling of one static FEA solution; not measured loading or experimental validation. These are geometry</text>
-   <text style="font-size: 19.0px; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'Liberation Sans', 'DejaVu Sans', sans-serif; fill: #5b6875" transform="translate(12.96 75.456)">variants, not a mesh-convergence study.</text>
-  </g>
- </g>
- <defs>
-  <clipPath id="pd67de78e0b">
-   <rect x="120.96" y="57.6" width="317.045455" height="343.728"/>
-  </clipPath>
-  <clipPath id="p3d10368fee">
-   <rect x="501.414545" y="57.6" width="317.045455" height="343.728"/>
-  </clipPath>
- </defs>
-  </g>
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="590" viewBox="0 0 1180 590" role="img" aria-labelledby="title desc">
+  <title id="title">Refined finite-element case results</title>
+  <desc id="desc">Comparison of two locally completed Gmsh/CalculiX geometry variants (fillet vs no fillet) for hot-spot stress range and Miner damage.</desc>
+  <defs>
+    <style>
+      .sans { font-family: Segoe UI, Roboto, Noto Sans, Arial, sans-serif; }
+      .mono { font-family: Consolas, Cascadia Code, Liberation Mono, monospace; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1180" height="590" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="44" y="44" class="sans" font-size="24" font-weight="800" fill="#0F172A">Two locally completed refined FEA geometry variants</text>
+  <text x="44" y="70" class="sans" font-size="14" fill="#475569">Gmsh 4.15.2 → CalculiX ccx_i8 2.23 (C3D20R) → 570-sample proportional scaling → CLI AssessmentService</text>
+  <text x="110" y="124" class="sans" font-size="16" font-weight="700" fill="#0F172A">Hot-spot stress range</text>
+  <rect x="110" y="136" width="436" height="316" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="110" y1="452.0" x2="546" y2="452.0" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="456.5" class="sans" font-size="13" fill="#475569" text-anchor="end">0</text>
+  <line x1="110" y1="399.3" x2="546" y2="399.3" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="403.8" class="sans" font-size="13" fill="#475569" text-anchor="end">50</text>
+  <line x1="110" y1="346.7" x2="546" y2="346.7" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="351.2" class="sans" font-size="13" fill="#475569" text-anchor="end">100</text>
+  <line x1="110" y1="294.0" x2="546" y2="294.0" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="298.5" class="sans" font-size="13" fill="#475569" text-anchor="end">150</text>
+  <line x1="110" y1="241.3" x2="546" y2="241.3" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="245.8" class="sans" font-size="13" fill="#475569" text-anchor="end">200</text>
+  <line x1="110" y1="188.7" x2="546" y2="188.7" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="193.2" class="sans" font-size="13" fill="#475569" text-anchor="end">250</text>
+  <line x1="110" y1="136.0" x2="546" y2="136.0" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="100" y="140.5" class="sans" font-size="13" fill="#475569" text-anchor="end">300</text>
+  <line x1="110" y1="136" x2="110" y2="452" stroke="#0F172A" stroke-width="1.6"/>
+  <line x1="110" y1="452" x2="546" y2="452" stroke="#0F172A" stroke-width="1.6"/>
+  <text x="48" y="294.0" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle" transform="rotate(-90 48 294.0)">Hot-spot stress range (MPa)</text>
+  <text x="686" y="124" class="sans" font-size="16" font-weight="700" fill="#0F172A">Miner damage</text>
+  <rect x="686" y="136" width="436" height="316" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <line x1="686" y1="452.0" x2="1122" y2="452.0" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="676" y="456.5" class="sans" font-size="13" fill="#475569" text-anchor="end">0.0</text>
+  <line x1="686" y1="364.2" x2="1122" y2="364.2" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="676" y="368.7" class="sans" font-size="13" fill="#475569" text-anchor="end">1.0</text>
+  <line x1="686" y1="276.4" x2="1122" y2="276.4" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="676" y="280.9" class="sans" font-size="13" fill="#475569" text-anchor="end">2.0</text>
+  <line x1="686" y1="188.7" x2="1122" y2="188.7" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="676" y="193.2" class="sans" font-size="13" fill="#475569" text-anchor="end">3.0</text>
+  <line x1="686" y1="136" x2="686" y2="452" stroke="#0F172A" stroke-width="1.6"/>
+  <line x1="686" y1="452" x2="1122" y2="452" stroke="#0F172A" stroke-width="1.6"/>
+  <text x="624" y="294.0" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle" transform="rotate(-90 624 294.0)">Miner damage (×10⁻⁴)</text>
+  <rect x="184.8" y="192.0" width="112" height="260.0" rx="4" fill="#1E567A"/>
+  <text x="240.8" y="182.0" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">246.8 MPa</text>
+  <text x="240.8" y="474" class="sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Refined, fillet</text>
+  <text x="240.8" y="492" class="sans" font-size="12" fill="#475569" text-anchor="middle">14,190 C3D20R</text>
+  <rect x="760.8" y="194.0" width="112" height="258.0" rx="4" fill="#1E567A"/>
+  <text x="816.8" y="184.0" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">2.939e-04</text>
+  <text x="816.8" y="474" class="sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Refined, fillet</text>
+  <text x="816.8" y="492" class="sans" font-size="12" fill="#475569" text-anchor="middle">114.5 cycles</text>
+  <rect x="359.2" y="207.6" width="112" height="244.4" rx="4" fill="#0F766E"/>
+  <text x="415.2" y="197.6" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">232.0 MPa</text>
+  <text x="415.2" y="474" class="sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Refined, no fillet</text>
+  <text x="415.2" y="492" class="sans" font-size="12" fill="#475569" text-anchor="middle">13,380 C3D20R</text>
+  <rect x="935.2" y="237.8" width="112" height="214.2" rx="4" fill="#0F766E"/>
+  <text x="991.2" y="227.8" class="sans" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">2.441e-04</text>
+  <text x="991.2" y="474" class="sans" font-size="13.5" font-weight="700" fill="#0F172A" text-anchor="middle">Refined, no fillet</text>
+  <text x="991.2" y="492" class="sans" font-size="12" fill="#475569" text-anchor="middle">114.5 cycles</text>
+  <text x="44" y="568" class="sans" font-size="12.5" fill="#64748B">Source: docs/visualization/source/refined_fea_assessment.json. Geometry variants (not a mesh-convergence study); synthetic proportional loading.</text>
 </svg>
