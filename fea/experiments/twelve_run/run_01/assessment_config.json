@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "HSA-UQ FEA Demo",
+    "assessment_id": "fea_fillet_c3d20r"
+  },
+  "provenance": {
+    "data_origin": "calculix_fea",
+    "solver": "CalculiX ccx_i8",
+    "solver_version": "2.23",
+    "stress_recovery": "element_stress_nearest_centroid",
+    "git_sha": "beae8fc009e1ae4e8cdd79f6b8f050c3271dd150",
+    "source_description": "Welded plate FEA - CalculiX C3D20R - proportional load scaling",
+    "created_utc": "2026-12-06T00:23:23.974660+00:00"
+  },
+  "geometry": {
+    "plate_thickness_mm": 10.0,
+    "hot_spot_type": "a",
+    "joint_family": "welded_plate"
+  },
+  "material": {
+    "youngs_modulus_GPa": 210.0,
+    "poisson_ratio": 0.3,
+    "description": "S355 steel (EA=210000 MPa, nu=0.3)"
+  },
+  "stress_history": {
+    "file": "fatigue_stress_history.csv",
+    "time_column": "time_s",
+    "time_unit": "s",
+    "stress_unit": "MPa",
+    "representation": "sampled",
+    "columns": {
+      "0.4": "Sxx_r1",
+      "0.9": "Sxx_r2",
+      "1.0": "Sxx_r3",
+      "1.4": "Sxx_r4"
+    }
+  },
+  "extrapolation": {
+    "method": "linear_iiw",
+    "reference_distances_ratio": [
+      0.4,
+      1.0
+    ],
+    "rainflow_convention": "thesis_four_point"
+  },
+  "s_n": {
+    "fatigue_class_mpa": 90.0,
+    "m1": 3.0,
+    "m2": 5.0,
+    "N_C": 2000000.0,
+    "N_knee": 10000000.0,
+    "N_cut": 100000000.0,
+    "convention": "VA"
+  },
+  "thickness_correction": {
+    "t_ref_mm": 25.0,
+    "n_t": 0.2
+  },
+  "robustness": {
+    "enabled": false,
+    "samples_per_axis": 3,
+    "intervals": [],
+    "notes": "Robustness disabled for FEA demonstration"
+  }
+}

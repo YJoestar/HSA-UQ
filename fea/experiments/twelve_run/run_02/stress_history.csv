@@ -1,0 +1,10 @@
+# HSA-UQ FEA-derived stress history
+# Reference points: x = weld_toe + {0.4, 0.9, 1.0, 1.4} * t
+# weld_toe=30mm, t=10mm, y=H=50mm, z=t/2=5mm
+# Source: CalculiX C3D20R FEA (ccx_i8 2.23)
+# Stress component: Sxx from element stress output
+# stress_component, x_mm, y_mm, z_mm, sigma_MPa
+Sxx, 34.0, 50.0, 5.0, 7.441860
+Sxx, 39.0, 50.0, 5.0, 10.426300
+Sxx, 40.0, 50.0, 5.0, 11.265800
+Sxx, 44.0, 50.0, 5.0, 9.057440
