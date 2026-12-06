@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340"
+     role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ — structural hot-spot fatigue assessment</title>
+  <desc id="desc">Hero illustration for HSA-UQ documentation: a stylized welded structure with stress flow
+  converging at the weld toe, representing structural hot-spot stress fatigue assessment.</desc>
+  <defs>
+    <style>
+      * { stroke-linejoin: round; stroke-linecap: round; }
+      .struct { fill: #FFFFFF; stroke: #111827; stroke-width: 1.6; }
+      .weld { fill: #FFF4DC; stroke: #9A6700; stroke-width: 1.8; }
+      .hotspot { fill: none; stroke: #A61B1B; stroke-width: 2.2; stroke-dasharray: 7 5; }
+      .stress { fill: none; stroke: #245A7A; stroke-width: 2; }
+      .flow { fill: none; stroke: #0F766E; stroke-width: 1.6; stroke-dasharray: 4 3; }
+      .amber { fill: #9A6700; }
+      .navy { fill: #245A7A; }
+      .teal { fill: #0F766E; }
+      .ink { fill: #111827; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'sans-serif'; }
+      .label { font-size: 13px; }
+      .small { font-size: 11px; fill: #5B6875; }
+    </style>
+    <marker id="flowarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <polygon points="0,0 7,3.5 0,7" fill="#0F766E"/>
+    </marker>
+  </defs>
+
+  <!-- Background structure plates -->
+  <path d="M 60 250 L 300 250 L 300 140 L 60 140 Z" class="struct"/>
+  <path d="M 300 270 L 700 270 L 700 160 L 300 160 Z" class="struct"/>
+
+  <!-- Weld region -->
+  <path d="M 300 140 Q 330 140 330 170 L 300 250 Z" class="weld"/>
+  <path d="M 330 170 Q 360 170 360 270 L 300 270 Z" class="weld"/>
+
+  <!-- Stress flow lines converging at weld toe -->
+  <path d="M 100 160 Q 220 150 330 170" class="stress"/>
+  <path d="M 100 240 Q 220 250 330 250" class="stress"/>
+  <path d="M 500 170 Q 420 170 330 170" class="stress"/>
+  <path d="M 680 250 Q 540 250 360 270" class="stress"/>
+
+  <!-- Hot-spot zone at weld toe -->
+  <ellipse cx="330" cy="170" rx="22" ry="14" class="hotspot"/>
+  <circle cx="330" cy="170" r="5" class="amber"/>
+
+  <!-- Stress arrows -->
+  <line x1="330" y1="170" x2="355" y2="145" class="stress" marker-end="url(#flowarr)"/>
+  <line x1="330" y1="170" x2="355" y2="195" class="stress" marker-end="url(#flowarr)"/>
+
+  <!-- Labels (minimal, outside) -->
+  <text x="330" y="190" class="ink small" text-anchor="middle" font-weight="700" fill="#A61B1B">hot spot</text>
+  <text x="150" y="120" class="label">structure</text>
+  <text x="520" y="130" class="label">load path</text>
+  <text x="120" y="310" class="small">HSA-UQ · numerical sensitivity &amp; uncertainty quantification</text>
+  <text x="600" y="310" class="small">welded-structure hot-spot fatigue assessment</text>
+</svg>

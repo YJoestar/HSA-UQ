@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460"
+     role="img" aria-labelledby="title desc">
+  <title id="title">Welded joint — IIW type-a hot-spot reference distances</title>
+  <desc id="desc">Conceptual schematic of a welded plate joint showing the weld toe, plate thickness t,
+  and the IIW type-a reference sampling positions used for linear and quadratic extrapolation.</desc>
+  <defs>
+    <style>
+      * { stroke-linejoin: round; stroke-linecap: round; }
+      .ink { fill: #111827; font-family: 'Segoe UI', 'Noto Sans', 'Arial', 'sans-serif'; }
+      .title { font-size: 17px; font-weight: 700; }
+      .label { font-size: 12.5px; }
+      .small { font-size: 11px; fill: #5B6875; }
+      .weld { fill: #E7F3F1; stroke: #0F766E; stroke-width: 1.6; }
+      .plate { fill: #FFFFFF; stroke: #111827; stroke-width: 1.4; }
+      .ref { stroke: #9A6700; stroke-width: 1.5; fill: none; }
+      .refdot { fill: #9A6700; }
+      .toe { fill: #A61B1B; }
+      .dim { stroke: #5B6875; stroke-width: 1.1; fill: none; marker-end: url(#dimarr); }
+      .axis { stroke: #111827; stroke-width: 1.4; }
+    </style>
+    <marker id="dimarr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <polygon points="0,0 8,4 0,8" fill="#5B6875"/>
+    </marker>
+    <marker id="toearr" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <polygon points="0,0 10,5 0,10" fill="#A61B1B"/>
+    </marker>
+  </defs>
+
+  <!-- Welded plate joint (conceptual, not to scale) -->
+  <!-- Left plate -->
+  <path d="M 60 290 L 300 290 L 300 200 L 60 200 Z" class="plate"/>
+  <!-- Right plate (welded, offset down) -->
+  <path d="M 300 310 L 560 310 L 560 220 L 300 220 Z" class="plate"/>
+  <!-- Weld fillet between plates -->
+  <path d="M 300 200 Q 320 200 320 220 L 300 290 Z" class="weld"/>
+  <path d="M 320 220 Q 340 220 340 310 L 300 310 Z" class="weld"/>
+
+  <!-- Weld toe marker (top toe) -->
+  <circle cx="320" cy="220" r="5" class="toe"/>
+  <text x="326" y="218" class="ink label" text-anchor="start">weld toe</text>
+
+  <!-- Plate thickness dimension t (right plate) -->
+  <line x1="572" y1="220" x2="572" y2="310" class="dim" marker-end="url(#dimarr)"/>
+  <line x1="580" y1="220" x2="580" y2="310" class="dim"/>
+  <text x="590" y="265" class="ink small" text-anchor="start">plate thickness t</text>
+
+  <!-- Reference sampling positions (horizontal line from weld toe into plate) -->
+  <!-- y = 240 line into the right plate interior -->
+  <line x1="320" y1="240" x2="560" y2="240" class="axis"/>
+
+  <!-- Reference dots at normalized distances -->
+  <!-- 0.4t, 1.0t (linear) ; 0.9t, 1.4t (quadratic) -->
+  <g class="ref">
+    <line x1="320" y1="236" x2="320" y2="244"/>
+    <line x1="418" y1="236" x2="418" y2="244"/>
+    <line x1="470" y1="236" x2="470" y2="244"/>
+    <line x1="524" y1="236" x2="524" y2="244"/>
+    <line x1="576" y1="236" x2="576" y2="244"/>
+  </g>
+  <circle cx="320" cy="240" r="4" class="refdot"/>
+  <circle cx="418" cy="240" r="4" class="refdot"/>
+  <circle cx="470" cy="240" r="4" class="refdot"/>
+  <circle cx="524" cy="240" r="4" class="refdot"/>
+  <circle cx="576" cy="240" r="4" class="refdot"/>
+
+  <!-- Labels for reference positions -->
+  <text x="320" y="260" class="ink small" text-anchor="middle">toe (x = 0)</text>
+  <text x="418" y="260" class="ink small" text-anchor="middle">0.4t</text>
+  <text x="470" y="260" class="ink small" text-anchor="middle">0.9t</text>
+  <text x="524" y="260" class="ink small" text-anchor="middle">1.0t</text>
+  <text x="576" y="260" class="ink small" text-anchor="middle">1.4t</text>
+
+  <!-- IIW type-a note -->
+  <text x="60" y="360" class="ink label" font-weight="700">IIW type-a reference positions (normalized to plate thickness t):</text>
+  <text x="60" y="380" class="label">Linear extrapolation: 0.4t and 1.0t → weights 5/3 and −2/3</text>
+  <text x="60" y="398" class="label">Quadratic extrapolation: 0.4t, 0.9t and 1.4t → weights 63/25, −56/25, 18/25</text>
+  <text x="60" y="416" class="small">Structural hot-spot stress is extrapolated back to the weld toe (x = 0). Conceptual schematic — not an FEA result.</text>
+
+  <text x="60" y="34" class="title">Welded joint — IIW type-a hot-spot reference distances</text>
+  <text x="60" y="56" class="small">Conceptual engineering illustration · text is real SVG (selectable, scalable)</text>
+</svg>
