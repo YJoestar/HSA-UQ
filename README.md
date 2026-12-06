@@ -317,18 +317,19 @@ python tools/validate_diagrams.py
 | | [Reproducibility](docs/REPRODUCIBILITY.md) | Deterministic execution and checksum tracking |
 | | [Research References](docs/RESEARCH_REFERENCES.md) | IIW recommendations and literature basis |
 
-<details>
-<summary><strong>French academic dossier (docs/projet/)</strong></summary>
+### French academic dossier (`docs/projet/`)
 
-- [Étape 1 — Étude des besoins](docs/projet/01-etude-des-besoins.md)
-- [Étape 2 — Analyse fonctionnelle](docs/projet/02-analyse-fonctionnelle.md)
-- [Étape 3 — Conception orientée objet](docs/projet/03-conception-orientee-objet.md)
-- [Étape 4 — Implémentation en C++](docs/projet/04-implementation-cpp.md)
-- [Étape 5 — Tests et validation](docs/projet/05-tests-et-validation.md)
-- [Étape 6 — Documentation et présentation](docs/projet/06-documentation-et-presentation.md)
-- [Guide de démonstration](docs/projet/guide-demonstration.md)
+Complete 6-stage French engineering and software-design dossier accompanying the academic project, plus a reproducible demonstration guide:
 
-</details>
+| Document | Details | Read more |
+|---|---|---|
+| **Étape 1 — Étude des besoins** | Contexte du point chaud soudé, acteurs concernés (ingénieur structures, fatigue, chercheur, mainteneur), objectifs vérifiables (`F-001` à `F-011`) et contraintes techniques, scientifiques et de fiabilité. | [Read more →](docs/projet/01-etude-des-besoins.md) |
+| **Étape 2 — Analyse fonctionnelle** | Identification des acteurs externes (Gmsh, CalculiX, système de fichiers), cas d'utilisation (`UC-01` à `UC-07`), scénarios nominaux/d'erreur (`Result<T, Error>`) et menu terminal `--interactive`. | [Read more →](docs/projet/02-analyse-fonctionnelle.md) |
+| **Étape 3 — Conception orientée objet** | Modèle objet (`ExtrapolationStrategy`, `StressDataset`, `RainflowCounter`, `SNCurve`, `MinerDamageCalculator`, `AssessmentService`, `FEAExecutionService`), invariants, relations de composition et polymorphisme. | [Read more →](docs/projet/03-conception-orientee-objet.md) |
+| **Étape 4 — Implémentation en C++** | Architecture du noyau statique `hsa_core` (sans Qt), encapsulation, gestion mémoire RAII (`std::unique_ptr`, `QProcess`), surcharges de `AssessmentService::run`, `std::span` et qualité C++20. | [Read more →](docs/projet/04-implementation-cpp.md) |
+| **Étape 5 — Tests et validation** | Stratégie GoogleTest & CTest, couverture des cas nominaux et d'erreur (`NaN`, temps dupliqués, distances invalides), vérifications analytiques `AV1–AV4`, distinction vérification logicielle vs validation physique et suivi des anomalies. | [Read more →](docs/projet/05-tests-et-validation.md) |
+| **Étape 6 — Documentation et présentation** | Synthèse du système (`hsa_core`, GUI Qt 6, CLI11), récapitulatif des relations UML (héritage, composition, dépendance) et déroulé structuré de la soutenance/démonstration. | [Read more →](docs/projet/06-documentation-et-presentation.md) |
+| **Guide de démonstration** | Procédure pas à pas pour la soutenance : compilation Release, commandes CLI (`validate`, `run`, `verify`, `--interactive`), lecture du rapport HTML hors ligne, prise en main de la GUI et tests d'erreurs attendues. | [Read more →](docs/projet/guide-demonstration.md) |
 
 ---
 
