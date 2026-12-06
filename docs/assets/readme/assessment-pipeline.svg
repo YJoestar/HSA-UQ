@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ assessment pipeline</title>
+  <desc id="desc">Seven stages: validate input, extrapolate hot-spot stress, count cycles, evaluate S-N, apply thickness correction, accumulate Miner damage, and write audit report.</desc>
+  <defs>
+    <style>
+      .title{font:700 24px "Segoe UI",Arial,sans-serif;fill:#17212F}
+      .eyebrow{font:700 12px "Segoe UI",Arial,sans-serif;fill:#526174;letter-spacing:1.2px}
+      .number{font:700 14px "Segoe UI",Arial,sans-serif;fill:#FFFFFF}
+      .cardTitle{font:700 17px "Segoe UI",Arial,sans-serif;fill:#17212F}
+      .cardText{font:400 13px "Segoe UI",Arial,sans-serif;fill:#526174}
+      .arrow{stroke:#245A7A;stroke-width:3;fill:none}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#245A7A"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="360" rx="18" fill="#F7F9FB"/>
+  <text x="40" y="48" class="eyebrow">DOCUMENTED NUMERICAL WORKFLOW</text>
+  <text x="40" y="82" class="title">From stress history to auditable fatigue assessment</text>
+
+  <g>
+    <rect x="40" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <circle cx="66" cy="145" r="16" fill="#245A7A"/>
+    <text x="66" y="150" text-anchor="middle" class="number">1</text>
+    <text x="58" y="184" class="cardTitle">Validate</text>
+    <text x="58" y="210" class="cardText">CSV and JSON</text>
+    <text x="58" y="232" class="cardText">Monotonic time</text>
+    <text x="58" y="254" class="cardText">Finite values</text>
+  </g>
+  <path d="M188 205 L218 205" class="arrow" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="220" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <circle cx="246" cy="145" r="16" fill="#245A7A"/>
+    <text x="246" y="150" text-anchor="middle" class="number">2</text>
+    <text x="238" y="184" class="cardTitle">Extrapolate</text>
+    <text x="238" y="210" class="cardText">IIW linear or</text>
+    <text x="238" y="232" class="cardText">quadratic</text>
+    <text x="238" y="254" class="cardText">Exact weights</text>
+  </g>
+  <path d="M368 205 L398 205" class="arrow" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="400" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <circle cx="426" cy="145" r="16" fill="#245A7A"/>
+    <text x="426" y="150" text-anchor="middle" class="number">3</text>
+    <text x="418" y="184" class="cardTitle">Rainflow</text>
+    <text x="418" y="210" class="cardText">Plateau compression</text>
+    <text x="418" y="232" class="cardText">Cycle pairs</text>
+    <text x="418" y="254" class="cardText">Residual 0.5</text>
+  </g>
+  <path d="M548 205 L578 205" class="arrow" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="580" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <circle cx="606" cy="145" r="16" fill="#245A7A"/>
+    <text x="606" y="150" text-anchor="middle" class="number">4</text>
+    <text x="598" y="184" class="cardTitle">Evaluate S-N</text>
+    <text x="598" y="210" class="cardText">FAT curve</text>
+    <text x="598" y="232" class="cardText">Knee and cut-off</text>
+    <text x="598" y="254" class="cardText">Cycle lives</text>
+  </g>
+  <path d="M728 205 L758 205" class="arrow" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="760" y="118" width="146" height="174" rx="12" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <circle cx="786" cy="145" r="16" fill="#245A7A"/>
+    <text x="786" y="150" text-anchor="middle" class="number">5</text>
+    <text x="778" y="184" class="cardTitle">Thickness</text>
+    <text x="778" y="210" class="cardText">IIW correction</text>
+    <text x="778" y="232" class="cardText">Only t &gt; tref</text>
+    <text x="778" y="254" class="cardText">Corrected stress</text>
+  </g>
+  <path d="M908 205 L938 205" class="arrow" marker-end="url(#arrow)"/>
+
+  <g>
+    <rect x="940" y="118" width="220" height="174" rx="12" fill="#E7F3F1" stroke="#0F766E" stroke-width="2"/>
+    <circle cx="966" cy="145" r="16" fill="#0F766E"/>
+    <text x="966" y="150" text-anchor="middle" class="number">6</text>
+    <text x="958" y="184" class="cardTitle">Accumulate &amp; report</text>
+    <text x="958" y="210" class="cardText">Miner damage and criticality</text>
+    <text x="958" y="232" class="cardText">Checksums and audit records</text>
+    <text x="958" y="254" class="cardText">JSON + offline HTML</text>
+  </g>
+</svg>

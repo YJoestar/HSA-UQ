@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
+  <title id="title">HSA-UQ desktop interface preview</title>
+  <desc id="desc">Stylized preview of the HSA-UQ desktop application with navigation, assessment cards, and results chart.</desc>
+  <defs>
+    <style>
+      .window{font-family:"Segoe UI",Arial,sans-serif}
+      .title{font-size:28px;font-weight:700;fill:#17212F}
+      .section{font-size:15px;font-weight:700;fill:#17212F}
+      .label{font-size:12px;font-weight:600;fill:#526174}
+      .metric{font-size:24px;font-weight:700;fill:#17212F}
+      .nav{font-size:13px;fill:#526174}
+      .navActive{font-size:13px;font-weight:700;fill:#173A52}
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1200" height="700" rx="20" fill="#E9EEF3"/>
+  <rect x="20" y="20" width="1160" height="660" rx="14" fill="#FFFFFF" stroke="#CBD5DF" stroke-width="2"/>
+  <rect x="20" y="20" width="1160" height="48" rx="14" fill="#F8FAFC"/>
+  <path d="M20 68 H1180" stroke="#D9E1E8" stroke-width="2"/>
+  <circle cx="48" cy="44" r="7" fill="#245A7A"/>
+  <text x="64" y="50" class="window title" font-size="16px">HSA-UQ</text>
+  <rect x="1070" y="34" width="82" height="24" rx="12" fill="#E7F3F1"/>
+  <text x="1111" y="50" text-anchor="middle" class="window label" fill="#0A5B55">VERIFIED</text>
+
+  <rect x="20" y="68" width="238" height="612" fill="#F7F9FB"/>
+  <path d="M258 68 V680" stroke="#DDE5EC" stroke-width="2"/>
+  <text x="48" y="112" class="window label">ASSESSMENT</text>
+  <rect x="36" y="130" width="206" height="44" rx="6" fill="#E3EEF6"/>
+  <text x="58" y="157" class="window navActive">Overview</text>
+  <text x="58" y="205" class="window nav">New assessment</text>
+  <text x="58" y="249" class="window nav">Import dataset</text>
+  <text x="58" y="293" class="window nav">Configuration</text>
+  <text x="58" y="337" class="window nav">Run assessment</text>
+  <text x="58" y="381" class="window nav">Results</text>
+  <text x="58" y="425" class="window nav">Sensitivity</text>
+  <text x="48" y="482" class="window label">TOOLS</text>
+  <text x="58" y="518" class="window nav">Refined FEA</text>
+  <text x="58" y="562" class="window nav">History</text>
+  <text x="58" y="606" class="window nav">Settings</text>
+
+  <text x="294" y="120" class="window title">Assessment overview</text>
+  <text x="294" y="148" class="window label">Synthetic demonstration project</text>
+
+  <g>
+    <rect x="294" y="176" width="260" height="124" rx="10" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <text x="316" y="210" class="window label">HOT-SPOT STRESS</text>
+    <text x="316" y="256" class="window metric">186.4 MPa</text>
+    <text x="316" y="280" class="window label" fill="#0F766E">Linear extrapolation</text>
+  </g>
+  <g>
+    <rect x="570" y="176" width="260" height="124" rx="10" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <text x="592" y="210" class="window label">MINER DAMAGE</text>
+    <text x="592" y="256" class="window metric">0.84</text>
+    <text x="592" y="280" class="window label" fill="#526174">Below unity</text>
+  </g>
+  <g>
+    <rect x="846" y="176" width="300" height="124" rx="10" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+    <text x="868" y="210" class="window label">ASSESSMENT STATUS</text>
+    <rect x="868" y="228" width="118" height="34" rx="17" fill="#E7F3F1"/>
+    <text x="927" y="250" text-anchor="middle" class="window label" fill="#0A5B55">COMPLETED</text>
+    <text x="868" y="282" class="window label">601 samples processed</text>
+  </g>
+
+  <rect x="294" y="328" width="852" height="300" rx="10" fill="#FFFFFF" stroke="#D9E1E8" stroke-width="2"/>
+  <text x="316" y="360" class="window section">Extrapolated stress history</text>
+  <line x1="330" y1="584" x2="1108" y2="584" stroke="#E4EBF1" stroke-width="2"/>
+  <line x1="330" y1="550" x2="1108" y2="550" stroke="#E4EBF1" stroke-width="1"/>
+  <line x1="330" y1="516" x2="1108" y2="516" stroke="#E4EBF1" stroke-width="1"/>
+  <line x1="330" y1="482" x2="1108" y2="482" stroke="#E4EBF1" stroke-width="1"/>
+  <line x1="330" y1="448" x2="1108" y2="448" stroke="#E4EBF1" stroke-width="1"/>
+  <line x1="330" y1="414" x2="1108" y2="414" stroke="#E4EBF1" stroke-width="1"/>
+  <polyline points="330,556 365,520 400,536 435,492 470,518 505,474 540,510 575,458 610,490 645,444 680,472 715,432 750,464 785,420 820,452 855,416 890,456 925,434 960,470 995,440 1030,492 1065,462 1100,476"
+    fill="none" stroke="#245A7A" stroke-width="5" stroke-linejoin="round"/>
+  <polyline points="330,568 365,548 400,552 435,530 470,548 505,516 540,538 575,504 610,524 645,496 680,516 715,488 750,508 785,478 820,500 855,470 890,496 925,482 960,512 995,490 1030,526 1065,500 1100,514"
+    fill="none" stroke="#0F766E" stroke-width="4" stroke-dasharray="8 7" stroke-linejoin="round"/>
+  <text x="330" y="605" class="window label">0</text>
+  <text x="720" y="605" text-anchor="middle" class="window label">Time / sample</text>
+  <text x="1108" y="605" text-anchor="end" class="window label">601</text>
+  <rect x="844" y="368" width="12" height="12" rx="2" fill="#245A7A"/>
+  <text x="864" y="379" class="window label">Linear</text>
+  <rect x="930" y="368" width="12" height="12" rx="2" fill="#0F766E"/>
+  <text x="950" y="379" class="window label">Quadratic</text>
+</svg>
