@@ -152,7 +152,13 @@ std::string section(const std::string& id, const std::string& title, const std::
 Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
                                               const StressDataset& dataset,
                                               const ReportOptions& options) {
-    std::filesystem::create_directories(options.outputDirectory);
+    std::error_code ec;
+    std::filesystem::create_directories(options.outputDirectory, ec);
+    if (ec) {
+        return fail<ReportPaths>(ErrorCode::InternalError,
+                                 "Could not create report output directory: " + ec.message(),
+                                 options.outputDirectory.string());
+    }
     const auto& config = result.configuration;
     const auto* primary = result.primary();
     if (primary == nullptr) {
@@ -202,9 +208,16 @@ Result<ReportPaths> ReportGenerator::generate(const AssessmentResult& result,
     }
 
     const auto plotlyLicenseSource = options.plotlyScriptPath.parent_path() / "PLOTLY_LICENSE.txt";
-    if (std::filesystem::exists(plotlyLicenseSource)) {
+    std::error_code licenseEc;
+    if (std::filesystem::exists(plotlyLicenseSource, licenseEc) && !licenseEc) {
         std::filesystem::copy_file(plotlyLicenseSource, paths.plotlyLicense,
-                                   std::filesystem::copy_options::overwrite_existing);
+                                   std::filesystem::copy_options::overwrite_existing, licenseEc);
+        if (licenseEc) {
+            return fail<ReportPaths>(ErrorCode::InternalError,
+                                     "Could not copy Plotly license into report output: " +
+                                         licenseEc.message(),
+                                     paths.plotlyLicense.string());
+        }
     }
 
     json charts = json::array();

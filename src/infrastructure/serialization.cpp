@@ -257,7 +257,13 @@ Result<void> writeJsonFile(const std::filesystem::path& path,
 
 Result<void> writeResultCsvFiles(const AssessmentResult& result,
                                  const std::filesystem::path& directory) {
-    std::filesystem::create_directories(directory);
+    std::error_code ec;
+    std::filesystem::create_directories(directory, ec);
+    if (ec) {
+        return fail<void>(ErrorCode::InternalError,
+                          "Could not create output directory for CSV export: " + ec.message(),
+                          directory.string());
+    }
     for (const auto& method : result.methods) {
         {
             std::ofstream stream(directory / ("cycle_histogram_" + method.method + ".csv"),
@@ -292,7 +298,13 @@ Result<void> writeResultCsvFiles(const AssessmentResult& result,
 Result<void> writeHotSpotHistoryCsv(const StressDataset& dataset,
                                     const AssessmentResult& result,
                                     const std::filesystem::path& directory) {
-    std::filesystem::create_directories(directory);
+    std::error_code ec;
+    std::filesystem::create_directories(directory, ec);
+    if (ec) {
+        return fail<void>(ErrorCode::InternalError,
+                          "Could not create output directory for history export: " + ec.message(),
+                          directory.string());
+    }
     for (const auto& method : result.methods) {
         std::ofstream stream(directory / ("hot_spot_history_" + method.method + ".csv"),
                              std::ios::binary);

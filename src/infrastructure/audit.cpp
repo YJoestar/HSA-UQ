@@ -96,7 +96,14 @@ nlohmann::ordered_json AuditLogger::volatileRecord(const AssessmentResult& resul
 
 Result<AuditPaths> AuditLogger::write(const AssessmentResult& result,
                                       const std::filesystem::path& directory) {
-    std::filesystem::create_directories(directory);
+    std::error_code ec;
+    std::filesystem::create_directories(directory, ec);
+    if (ec) {
+        return fail<AuditPaths>(ErrorCode::InternalError,
+                                "Could not create output directory for audit records: " +
+                                    ec.message(),
+                                directory.string());
+    }
     const auto deterministic = directory / "audit_deterministic.json";
     const auto volatilePath = directory / "audit_volatile.json";
     auto first = writeJsonFile(deterministic, deterministicRecord(result));
