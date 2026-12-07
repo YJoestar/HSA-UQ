@@ -15,7 +15,7 @@ C++20 core · Qt 6 desktop application · CLI · standalone offline reports
 [![Tests](https://img.shields.io/badge/Unit%20tests-52%2F52%20passing-0F766E?style=flat-square)](docs/VALIDATION_REPORT.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 
-[Engineering highlights](#engineering-highlights) · [Screenshots](#application) · [Method](#method) · [Quick start](#quick-start) · [Evidence](#evidence-and-verification) · [Scope](#scope-boundaries) · [Documentation](#documentation) · [Citation](#citation)
+[Engineering highlights](#engineering-highlights) · [Screenshots](#application) · [Method](#method) · [Quick start](#quick-start) · [Evidence](#evidence-and-verification) · [Scope](#scope-boundaries) · [Methodology](#academic-methodology-six-stages) · [Documentation](#documentation) · [Citation](#citation)
 
 </div>
 
@@ -42,6 +42,7 @@ The reference implementation follows the IIW 2024 hot-spot procedure as specifie
 - **One Qt-independent C++20 core (`hsa_core`)** shared by a full Qt 6 desktop UI and a CLI, so the domain mathematics is exercised by both front-ends with a single implementation.
 - **Cross-implementation verification** against `py_fatigue` 3.1.0 — a divergence was caught and documented rather than silently absorbed.
 - **Optional Gmsh/CalculiX orchestration** for refined FEA handoff, exercised end-to-end with two cases and streamed asynchronously to the UI.
+- **Full six-stage academic dossier** — needs study, functional analysis, OO design, C++ implementation, testing/validation, documentation — tracked in `docs/projet/` and summarised below.
 
 ### Design scope
 
@@ -489,6 +490,54 @@ A mature engineering project states its boundaries explicitly. Every item below 
 | No proprietary FEA import or universal code support | Inputs must follow the documented schema and CSV contract |
 
 Deferred items, tracked openly, include general-purpose FEA solving, weld-root assessment, effective notch stress, multiaxial critical-plane fatigue, proprietary solver result import, and probabilistic propagation through rainflow.
+
+## Academic methodology (six stages)
+
+The project follows the six-stage academic methodology required by the Cycle Préparatoire Intégré programme. Each stage maps to concrete, inspectable artefacts in this repository; the full French dossier is tracked in [`docs/projet/`](docs/projet/).
+
+### Étape 1 — Étude des besoins
+
+- **Contexte et problème.** Welded-plate fatigue screening under variable-amplitude loading requires a reproducible IIW type-a hot-spot procedure that a reader can audit from raw stress history to final damage index. Manual spreadsheets and closed FEA tools make that traceability difficult to defend.
+- **Utilisateurs concernés.** Fatigue and structural engineers performing IIW hot-spot screening; researchers and students reproducing thesis results; reviewers who need to audit a numerical pipeline.
+- **Objectifs de l'application.** Deterministic hot-spot extrapolation, thickness correction, rainflow counting, S-N evaluation, Palmgren–Miner accumulation, and a self-contained offline report — with byte-identical audit artefacts for identical inputs, paths, and toolchain.
+- **Fonctionnalités nécessaires.** Config/CSV validation, linear/quadratic/comparison extrapolation, per-sample processing, CA/VA S-N evaluation, deterministic reference-distance sensitivity, optional refined FEA handoff, CLI + Qt 6 desktop front-ends.
+- **Contraintes du système.** C++20, CMake 3.21+, Qt 6 Widgets/Svg, offline operation (no CDN), declared units (no silent conversion), and determinism in the compute path (parallelism deliberately avoided to preserve audit identity).
+
+### Étape 2 — Analyse fonctionnelle
+
+- **Acteurs.** Engineer (GUI), automation/CI (CLI), reviewer (offline HTML report), and the optional external solver pair Gmsh/CalculiX invoked through the `fea` path.
+- **Fonctionnalités.** `info`, `validate`, `verify`, `run`, `fea status` on the CLI; overview, dataset import, assessment configuration, results, sensitivity, mesh study, FEA monitor, history, and settings in the GUI.
+- **Interactions utilisateur → système.** GUI and CLI both call the same `hsa_core` assessment service in-process; only the refined FEA workflow crosses the process boundary asynchronously (`QProcess`) and streams external solver output back to the UI.
+
+### Étape 3 — Conception orientée objet
+
+- **Classes.** A Qt-independent `hsa_core` static library groups the domain mathematics, application orchestration, infrastructure, and report generation. The assessment is driven by the domain pipeline in `src/domain/pipeline.cpp` and orchestrated through the CLI `AssessmentService`.
+- **Attributs et méthodes.** Domain entities carry configuration, dataset, hot-spot history, cycle bins, damage contributions, and audit metadata; the service exposes `validate`, `run`, `verify`, and `fea` verbs.
+- **Relations entre les classes.** The GUI and the CLI are two clients of the same core; the core owns the pipeline, the audit writer, and the report generator.
+- **Héritage et polymorphisme.** Extrapolation strategies (linear IIW, quadratic IIW, comparison) are selected by configuration and applied uniformly at every time sample; the FEA path is an isolated, asynchronous orchestration layer.
+- **Diagramme de classes UML.** Source-linked class views are part of the 20-diagram Architecture Atlas — see [`docs/architecture/README.md`](docs/architecture/README.md) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+### Étape 4 — Implémentation en C++
+
+- **Classes et objets.** C++20 throughout; the core is a static library linked by both front-ends.
+- **Encapsulation.** The Qt-independent `hsa_core` hides the mathematics behind a stable service interface so that the GUI and CLI share a single implementation.
+- **Constructeurs et destructeurs.** Resource ownership is concentrated in the core; the refined FEA workflow manages external process lifetimes in the orchestration layer.
+- **Héritage et polymorphisme.** Configuration-driven selection of extrapolation and S-N conventions with uniform per-sample application.
+- **Surcharge.** Operator and method overloads are used where they make the domain code read like the equations (see [`docs/MATHEMATICAL_MODEL.md`](docs/MATHEMATICAL_MODEL.md)).
+- **Menu interactif.** Two interactive front-ends: the Qt 6 desktop application (10 pages) and the CLI verb menu (`info`, `validate`, `verify`, `run`, `fea`).
+
+### Étape 5 — Tests et validation
+
+- **Tests des fonctionnalités.** 52 GoogleTest cases across 12 suites; 18/18 UI acceptance checks; 12 analytical verification cases (`AV1–AV10`, `X1–X2`).
+- **Cas normaux et erreurs.** 210,022 generated QA scenarios, 16,852,640 assertions, 0 failures; dedicated fault-injection and combinatorial test entries.
+- **Vérification des résultats.** Byte-identical `results.json` and `audit_deterministic.json` on the documented toolchain; SHA-256 provenance for configuration and dataset; cross-implementation check against `py_fatigue` 3.1.0.
+- **Correction des anomalies.** The `py_fatigue` divergence was surfaced and documented rather than masked; the FEA `ccx.exe` PaStiX backend incompatibility is recorded in the known limitations.
+
+### Étape 6 — Documentation et présentation
+
+- **Présentation générale du projet.** This README, plus [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md), [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md), and the thesis preview.
+- **Présentation des classes et relations.** The 20-diagram Architecture Atlas and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+- **Démonstration de l'application.** Bundled synthetic demo (`examples/demo/assessment.json`) with recorded output, SHA-256 digests, and reproducible verification steps in this README.
 
 ## Documentation
 
