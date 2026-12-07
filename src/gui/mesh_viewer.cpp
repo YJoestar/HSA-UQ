@@ -203,7 +203,7 @@ bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
     std::vector<int> currentConnectivity;
 
     auto flushElement = [&]() {
-        int expectedNodes = (elementType == 4) ? 20 : 8;
+        int expectedNodes = (elementType == 4) ? 20 : (elementType == 1) ? 4 : 8;
         if (currentElementId >= 0 &&
             static_cast<int>(currentConnectivity.size()) >= expectedNodes) {
             FEAElement elem;
@@ -232,7 +232,8 @@ bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
             section = Section::Elements;
             elementType =
                 (qline.contains("C3D20R", Qt::CaseInsensitive) ||
-                 qline.contains("C3D20", Qt::CaseInsensitive)) ? 4 : 0;
+                 qline.contains("C3D20", Qt::CaseInsensitive)) ? 4 :
+                (qline.contains("C3D4", Qt::CaseInsensitive)) ? 1 : 0;
             continue;
         }
         if (qline.startsWith("*")) {
@@ -283,7 +284,7 @@ bool FeaViewport::loadInp(const QString& inpPath, QString* error) {
                 }
             }
 
-            int expectedNodes = (elementType == 4) ? 20 : 8;
+            int expectedNodes = (elementType == 4) ? 20 : (elementType == 1) ? 4 : 8;
             if (static_cast<int>(currentConnectivity.size()) >= expectedNodes) {
                 flushElement();
             }
