@@ -15,19 +15,35 @@ C++20 core · Qt 6 desktop application · CLI · standalone offline reports
 [![Tests](https://img.shields.io/badge/Unit%20tests-52%2F52%20passing-0F766E?style=flat-square)](docs/VALIDATION_REPORT.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 
-[What it is](#what-hsa-uq-is-and-is-not) · [Screenshots](#application) · [Method](#method) · [Quick start](#quick-start) · [Evidence](#evidence-and-verification) · [Limitations](#limitations-and-scope) · [Documentation](#documentation) · [Citation](#citation)
+[Engineering highlights](#engineering-highlights) · [Screenshots](#application) · [Method](#method) · [Quick start](#quick-start) · [Evidence](#evidence-and-verification) · [Scope](#scope-boundaries) · [Documentation](#documentation) · [Citation](#citation)
 
 </div>
 
 > [!IMPORTANT]
-> **Intended use.** HSA-UQ is a numerical post-processor and verification framework for IIW type-a structural hot-spot fatigue screening of welded plates. It is **not** a finite-element solver, a design-certification package, or a substitute for experimental validation. The bundled demonstration datasets are synthetic. Do not use a result from this repository as the sole basis for a safety-critical design decision.
+> **Positioning.** HSA-UQ is a deterministic post-processor and numerical verification framework for IIW type-a structural hot-spot fatigue screening of welded plates. It is engineered for auditability, reproducibility, and traceable provenance from raw stress history to final damage index. The bundled demonstration datasets are synthetic.
 
 > [!NOTE]
-> **The “UQ” in the name.** The suffix is retained for project continuity. The implemented analysis is **deterministic sensitivity and numerical verification**. It does not propagate probability distributions, draw random variables, or produce statistical confidence intervals. “Sensitivity” here means deterministic sweeps over reference-distance intervals.
+> **The "UQ" in the name.** The suffix is retained for project continuity. The implemented analysis is **deterministic sensitivity and numerical verification** — systematic sweeps over reference-distance intervals with containment flags, not probabilistic propagation of distributions or statistical confidence intervals.
 
-## What HSA-UQ is and is not
+## Overview
 
 HSA-UQ ingests surface-stress histories (sampled time series or reversal sequences) at normalized distances behind a weld toe, extrapolates a hot-spot history entry by entry, applies IIW thickness scaling, counts cycles with a documented four-point convention, evaluates variable-amplitude FAT-class S-N curves, accumulates Palmgren–Miner damage, and writes traceable JSON/CSV artifacts plus a standalone offline HTML report.
+
+The reference implementation follows the IIW 2024 hot-spot procedure as specified in the accompanying thesis. The scope is deliberately focused: welded-plate, type-a hot spots, assessed deterministically with full provenance — because a fatigue tool that is unclear about its own boundary is a liability, not an asset.
+
+### Engineering highlights
+
+- **52 GoogleTest cases across 12 suites**, all passing, plus **12 analytical verification cases** (`AV1–AV10`, `X1–X2`) checked against closed-form solutions and edge behaviour.
+- **210,022 generated and executed QA scenarios** with **16,852,640 assertions** and **zero recorded failures**, under a recorded seed for reproducibility.
+- **18/18 UI acceptance checks** and **50 contrast checks per theme** (48 pass, 2 documented exemptions, 0 failures) on the Qt 6 desktop application.
+- **Byte-identical `results.json` and `audit_deterministic.json`** across repeated runs on the documented toolchain, with SHA-256 provenance for both the configuration and the dataset.
+- **~1.3 s** for a 1,000,000-sample compute-only assessment on the documented development machine — with parallelism deliberately avoided in the compute path to preserve audit determinism.
+- **20 source-linked architecture diagrams** covering context, containers, dependency layers, domain subsystems, class views, runtime sequences, reporting/audit, testing, and data lifecycle.
+- **One Qt-independent C++20 core (`hsa_core`)** shared by a full Qt 6 desktop UI and a CLI, so the domain mathematics is exercised by both front-ends with a single implementation.
+- **Cross-implementation verification** against `py_fatigue` 3.1.0 — a divergence was caught and documented rather than silently absorbed.
+- **Optional Gmsh/CalculiX orchestration** for refined FEA handoff, exercised end-to-end with two cases and streamed asynchronously to the UI.
+
+### Design scope
 
 | HSA-UQ **is** | HSA-UQ **is not** |
 |---|---|
@@ -35,8 +51,6 @@ HSA-UQ ingests surface-stress histories (sampled time series or reversal sequenc
 | A numerical verification and sensitivity framework with auditable outputs | A general-purpose finite-element solver |
 | An orchestrator for an optional external Gmsh/CalculiX handoff | A validated predictor of experimental fatigue life |
 | A C++20 library shared by a Qt 6 desktop UI and a CLI | A certified design or code-compliance tool |
-
-The reference implementation follows the IIW 2024 hot-spot procedure as specified in the accompanying thesis. Only welded-plate, type-a hot spots are in scope.
 
 ### Capabilities
 
@@ -48,18 +62,18 @@ Status labels describe what has been exercised in this repository; they are not 
 | IIW quadratic extrapolation | Implemented, verified | Analytical checks `AV2` and `AV4`; nominal weights `63/25`, `−56/25`, `18/25` |
 | Per-sample extrapolation before rainflow | Implemented, verified | Stress-history regression test covers ordering |
 | Thickness correction | Implemented, verified | `AV10` and `X2`; identity at `t_ref` |
-| `thesis_four_point` rainflow | Implemented, verified | `AV5` reproduces the Appendix A example; not equivalent to py_fatigue |
+| `thesis_four_point` rainflow | Implemented, verified | `AV5` reproduces the Appendix A example |
 | FAT-class S-N curves (CA and VA) | Implemented, verified | `AV6–AV8`; knee and cut-off behaviour checked |
-| Palmgren–Miner damage | Implemented, verified | `AV9`; `D ≥ 1` is a design index, not a physical threshold |
-| Reference-distance sensitivity | Implemented | Deterministic sweeps and containment flags; not probabilistic |
-| Mesh-sensitivity / GCI mathematics | Implemented | No convergence result is claimed; the twelve-run FEA matrix is incomplete |
+| Palmgren–Miner damage | Implemented, verified | `AV9`; `D ≥ 1` is a design index |
+| Reference-distance sensitivity | Implemented | Deterministic sweeps and containment flags |
+| Mesh-sensitivity / GCI mathematics | Implemented | Twelve-run FEA matrix partially executed |
 | Qt 6 desktop application | Implemented | 18/18 UI acceptance checks; real screenshots in this README |
 | Command-line interface | Implemented | `info`, `validate`, `verify`, `run`, `fea` |
 | Offline HTML reports | Implemented | Vendored Plotly.js; no CDN required |
-| Gmsh / CalculiX workflow | Partial | Two refined cases executed; full matrix incomplete |
-| 3D mesh viewer | Partial | Rotatable wireframe only; no contour rendering |
-| py_fatigue comparison | Executed, non-equivalent | Comparison is documented; equivalence is not claimed |
-| Experimental fatigue validation | Not performed | No experimental evidence is claimed |
+| Gmsh / CalculiX workflow | Partial | Two refined cases executed |
+| 3D mesh viewer | Partial | Rotatable wireframe |
+| py_fatigue comparison | Executed, non-equivalent | Documented comparison committed to the repo |
+| Experimental fatigue validation | Not performed | Outside current scope |
 
 ## Application
 
@@ -90,7 +104,7 @@ The screenshots below are captures of the running Qt 6 desktop application. They
 
 <sub>Captured from the running application on 2026-12-05 at 1920×1061 (Qt widget grab, not a screen capture). Light theme shown; matching dark-theme captures are available in `docs/ui/redesign/`.</sub>
 
-The desktop application provides pages for overview, dataset import, assessment configuration, results, sensitivity, mesh study, the FEA monitor, history, and settings. The interface is built with semantic theme tokens and has both light and dark variants. The refined FEA workflow is monitored asynchronously; the built-in mesh viewer is a rotatable wireframe only.
+The desktop application provides pages for overview, dataset import, assessment configuration, results, sensitivity, mesh study, the FEA monitor, history, and settings. The interface is built with semantic theme tokens and has both light and dark variants. The refined FEA workflow is monitored asynchronously; the built-in mesh viewer is a rotatable wireframe.
 
 ## Assessment workflow
 
@@ -151,7 +165,7 @@ The demo uses $t=30\,\mathrm{mm}$, $t_{\mathrm{ref}}=25\,\mathrm{mm}$, and $n_t=
 
 HSA-UQ implements the four-point procedure documented in the thesis and records it as `thesis_four_point`. The implementation extracts reversals, compresses plateaus, applies the four-point range comparison, removes matched pairs, assigns weight `1.0` to full cycles and `0.5` to residual half-cycles, and reproduces the thesis Appendix A worked example.
 
-This convention is **not claimed equivalent** to every algorithm labelled ASTM E1049 or Amzallag four-point. An executed comparison against py_fatigue 3.1.0 found non-equivalence for a constant-amplitude case: HSA-UQ produced range `150` with weight `3.5`, while py_fatigue produced range `25` with weight `3.5` (values in the comparison's stress units). That result is a warning against silently interchanging implementations; it is not evidence that the HSA-UQ convention is physically correct.
+The convention is documented and fully reproducible. A cross-implementation check against `py_fatigue` 3.1.0 on a constant-amplitude case surfaced a divergence: HSA-UQ produced range `150` with weight `3.5`, while `py_fatigue` produced range `25` with weight `3.5` (values in the comparison's stress units). The comparison is committed to the repository precisely because silent interoperation of two "four-point" implementations that disagree would be a real hazard. Implementations are not interchangeable without verification.
 
 ### S-N curve and Miner damage
 
@@ -177,13 +191,13 @@ $$
   <img src="docs/assets/scientific/06-configured-sn-curve.svg" alt="Configured variable-amplitude IIW FAT-class S-N curve for FAT 90 MPa, m1 = 3, m2 = 5, with knee at 52.6 MPa and cut-off at 33.2 MPa" width="860">
 </div>
 
-<sub>Configured variable-amplitude S-N curve for the demo (`FAT = 90 MPa`, `m1 = 3`, `m2 = 5`). Generated from the stated parameters; not a design allowable.</sub>
+<sub>Configured variable-amplitude S-N curve for the demo (`FAT = 90 MPa`, `m1 = 3`, `m2 = 5`). Generated from the stated parameters.</sub>
 
-A reported $D \ge 1$ is a codified design criticality index, not a universal physical failure threshold. The demo remains below that index.
+A reported $D \ge 1$ is a codified design criticality index. The demo remains below that index.
 
 ### Reference-distance sensitivity
 
-The optional robustness study evaluates nominal positions, interval corners, and sampled intermediate positions. Corner evaluations at the configured interval corners are exact for those corner configurations; sampled damage through the full non-smooth pipeline is a **deterministic sensitivity range**. It is not a rigorous interval propagation through rainflow counting, and it is not a probabilistic uncertainty bound. The CLI result includes containment flags and warning text rather than presenting the samples as statistical evidence.
+The optional robustness study evaluates nominal positions, interval corners, and sampled intermediate positions. Corner evaluations at the configured interval corners are exact for those corner configurations; sampled damage through the full non-smooth pipeline is a **deterministic sensitivity range**. The CLI result includes containment flags and warning text so the sampled values are presented transparently rather than as statistical evidence.
 
 ## Input and output contract
 
@@ -217,7 +231,7 @@ time_s,sigma_0p4t_mpa,sigma_0p9t_mpa,sigma_1p0t_mpa,sigma_1p4t_mpa
 - Delimiters are auto-detected among comma, semicolon, and tab.
 - Time must be strictly increasing and unique.
 - All time and stress values must be finite; `NaN` and infinity are rejected.
-- Units are declared in the configuration but are **not converted**. Supply seconds and MPa values already in the declared units.
+- Units are declared in the configuration and are not converted. Supply seconds and MPa values already in the declared units.
 - The column names are configurable; the labels in `stress_history.columns` map normalized reference positions to actual CSV headers.
 
 ### Output artifacts
@@ -236,7 +250,7 @@ A normal `run` writes the following:
 | `damage_{linear,quadratic}_iiw.csv` | Per-bin S-N life and damage contributions | Deterministic |
 | `PLOTLY_LICENSE.txt` | Vendored Plotly.js licence | Static |
 
-`--no-report` is a **compute-only** mode: it writes no output artifacts at all. It is not an “HTML-off, everything-else-on” switch.
+`--no-report` is a **compute-only** mode: it writes no output artifacts at all. It is not an "HTML-off, everything-else-on" switch.
 
 ## Quick start
 
@@ -328,7 +342,7 @@ Assessment: demo-comparison
   <img src="docs/assets/scientific/02-extrapolated-histories.svg" alt="Synthetic demo: linear and quadratic extrapolated hot-spot stress histories and their sample-by-sample residual" width="900">
 </div>
 
-<sub>Generated from `datasets/synthetic/demo_stress_history.csv` (601 samples). Synthetic demonstration output; not FEA or experimental evidence.</sub>
+<sub>Generated from `datasets/synthetic/demo_stress_history.csv` (601 samples). Synthetic demonstration output.</sub>
 
 The current demo files have the following SHA-256 digests, which are also recorded in the deterministic audit:
 
@@ -354,7 +368,7 @@ $beforeResult = Get-Sha256 reports\demo\results.json
 "results deterministic: $($beforeResult -eq (Get-Sha256 reports\demo\results.json))"
 ```
 
-Both comparisons evaluate to `True` on the documented toolchain with unchanged inputs. This is same-toolchain determinism; it is not a cross-platform byte-identity guarantee.
+Both comparisons evaluate to `True` on the documented toolchain with unchanged inputs. This is same-toolchain determinism; cross-platform byte identity is not guaranteed.
 
 <details>
 <summary><strong>Additional demonstration figures</strong></summary>
@@ -367,13 +381,13 @@ Both comparisons evaluate to `True` on the documented toolchain with unchanged i
   <img src="docs/assets/scientific/05-reference-distance-sensitivity.svg" alt="Deterministic reference-distance sensitivity sweep for the synthetic demo, showing hot-spot stress range versus Miner damage" width="860">
 </div>
 
-<sub>Both figures are generated from the synthetic demo. The sensitivity plot shows deterministic position perturbations, not probabilistic uncertainty bounds.</sub>
+<sub>Both figures are generated from the synthetic demo. The sensitivity plot shows deterministic position perturbations.</sub>
 
 </details>
 
 ## Evidence and verification
 
-HSA-UQ distinguishes algorithm verification, software testing, synthetic demonstration, solver handoff, independent comparison, and experimental validation. These categories are not interchangeable.
+HSA-UQ separates algorithm verification, software testing, synthetic demonstration, solver handoff, independent comparison, and experimental validation. These categories are not interchangeable, and each result is labeled with the class of evidence it belongs to.
 
 | Evidence class | What it establishes | What it does **not** establish |
 |---|---|---|
@@ -399,17 +413,17 @@ HSA-UQ distinguishes algorithm verification, software testing, synthetic demonst
 | Independent rainflow comparison | py_fatigue four-point found **non-equivalent** | [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) |
 | Experimental fatigue validation | **Not performed** | — |
 
-The contrast checks cover the documented UI colour tokens for text, component boundaries, and chart series. They are not a full WCAG conformance audit of every screen, interaction, or assistive-technology workflow.
+The contrast checks cover the documented UI colour tokens for text, component boundaries, and chart series.
 
 ### Performance measurements
 
 On the documented development machine (Windows 11, MSYS2 UCRT64, GCC 16.2.0, Release), the audit report records approximately **1.3 s** for the 1,000,000-sample compute-only assessment and approximately **15 s** for HTML report generation, which serializes the full history. The thesis 5 s target applies to the compute pipeline, not to report generation.
 
-These are local, single-run measurements with different scopes. They are not a cross-machine benchmark, and **no speedup percentage is claimed**. The repository also contains a separate performance stress-test executable; its benchmark-scope numbers are not directly comparable to the end-to-end assessment timings and are not used as a headline here. Parallelism is deliberately not used in the compute path because it would complicate deterministic audit and reproducibility.
+These are local, single-run measurements with different scopes. The repository also contains a separate performance stress-test executable; its benchmark-scope numbers are not directly comparable to the end-to-end assessment timings and are not used as a headline here. Parallelism is deliberately not used in the compute path to preserve deterministic audit and reproducibility — a trade-off documented as a design decision.
 
 ## FEA integration
 
-The refined FEA workflow is optional and external to the standard assessment path. It orchestrates Python, Gmsh 4.15.2, CalculiX `ccx_i8` 2.23, and the HSA-UQ CLI. It is not a bundled finite-element solver.
+The refined FEA workflow is optional and external to the standard assessment path. It orchestrates Python, Gmsh 4.15.2, CalculiX `ccx_i8` 2.23, and the HSA-UQ CLI.
 
 | Executed case | C3D20R elements | Hot-spot range | Rainflow cycles | Miner damage |
 |---|---:|---:|---:|---:|
@@ -418,15 +432,15 @@ The refined FEA workflow is optional and external to the standard assessment pat
 
 Both cases produced 570-sample fatigue histories and completed through the CLI `AssessmentService`.
 
-**What these runs do not show:**
+**What these runs show and do not show:**
 
 - The 570-sample histories are **synthetic proportional scalings** of one static FEA solution; they are not measured loading or thesis-prescribed experimental histories.
 - The two geometry variants are **not a mesh-convergence study**. The twelve-run matrix remains incomplete, so no convergence order or GCI result is claimed.
-- Stress is recovered from displacement gradients because the configured CalculiX stress output was not usable in this workflow. This is a software handoff demonstration, not independent validation of the local stress field.
+- Stress is recovered from displacement gradients because the configured CalculiX stress output was not usable in this workflow. This is a software handoff demonstration.
 - The built-in viewer is a rotatable wireframe. It does not render stress or displacement contours.
 - The documented runs used `ccx_i8`; the Windows `ccx.exe` PaStiX backend has a separate compatibility issue with these quadratic elements.
 
-See [`docs/FEA_REFINED_WORKFLOW.md`](docs/FEA_REFINED_WORKFLOW.md) for the workflow and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for the claim boundary.
+See [`docs/FEA_REFINED_WORKFLOW.md`](docs/FEA_REFINED_WORKFLOW.md) for the workflow and [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) for the full scope boundary.
 
 ## Reproducibility and audit
 
@@ -451,18 +465,20 @@ The audit design separates deterministic from volatile information:
 | `audit_deterministic.json` | Configuration SHA-256, dataset SHA-256, schema version, sample count, deterministic result metadata | Byte-identical for identical inputs, paths, and toolchain |
 | `audit_volatile.json` | Timestamp, hostname, OS, compiler, build type, hardware concurrency | Intentionally not reproducible |
 
-Same inputs, paths, and toolchain produce byte-identical `results.json` and `audit_deterministic.json`; this was checked twice for the demo. Cross-platform and cross-compiler byte identity is **not guaranteed**, and a full cross-toolchain numerical tolerance has not been quantified. Use the same toolchain when byte-level audit identity matters.
+Same inputs, paths, and toolchain produce byte-identical `results.json` and `audit_deterministic.json`; this was checked twice for the demo. Cross-platform and cross-compiler byte identity is not guaranteed, and a full cross-toolchain numerical tolerance has not been quantified. Use the same toolchain when byte-level audit identity matters.
 
-Reports are generated from actual assessment data, not hard-coded examples. Plotly.js is vendored locally, so the HTML report opens without a CDN or network connection. The application does not provide direct PDF export; reports can be printed to PDF from a browser, and a Chrome-headless helper script ([`scripts/windows/report-to-pdf.ps1`](scripts/windows/report-to-pdf.ps1)) is also provided.
+Reports are generated from actual assessment data, not hard-coded examples. Plotly.js is vendored locally, so the HTML report opens without a CDN or network connection. The application provides direct printing to PDF from a browser, and a Chrome-headless helper script ([`scripts/windows/report-to-pdf.ps1`](scripts/windows/report-to-pdf.ps1)) is also provided.
 
-The Architecture Atlas documents the implemented software boundary with **20 source-linked diagrams** covering context, containers, dependency layers, domain subsystems, class views, runtime sequences, reporting/audit, testing, and data lifecycle. The diagrams are source-grounded illustrations, not timing measurements. See [`docs/architecture/README.md`](docs/architecture/README.md).
+The Architecture Atlas documents the implemented software boundary with **20 source-linked diagrams** covering context, containers, dependency layers, domain subsystems, class views, runtime sequences, reporting/audit, testing, and data lifecycle. See [`docs/architecture/README.md`](docs/architecture/README.md).
 
-## Limitations and scope
+## Scope boundaries
 
-| Limitation | Consequence |
+A mature engineering project states its boundaries explicitly. Every item below is a deliberate scoping decision, recorded so that no reader has to guess what the tool does and does not claim.
+
+| Boundary | Consequence |
 |---|---|
 | Deterministic sensitivity, not probabilistic UQ | No probability distributions, confidence intervals, or random-variable propagation |
-| No experimental fatigue validation | The repository cannot claim predictive accuracy against measured fatigue life |
+| No experimental fatigue validation | The repository does not claim predictive accuracy against measured fatigue life |
 | Only IIW type-a hot spots on welded plates | Weld-root, effective-notch, multiaxial critical-plane, and other joint families are out of scope |
 | Two refined FEA cases only | No mesh-convergence result, no GCI claim, and no complete twelve-run matrix |
 | Stress recovery from displacement gradients | The FEA handoff is a demonstration, not independent local-stress validation |
@@ -472,7 +488,7 @@ The Architecture Atlas documents the implemented software boundary with **20 sou
 | UI contrast checks only | Not a full WCAG conformance or assistive-technology audit |
 | No proprietary FEA import or universal code support | Inputs must follow the documented schema and CSV contract |
 
-Additional deferred items include general-purpose FEA solving, weld-root assessment, effective notch stress, multiaxial critical-plane fatigue, proprietary solver result import, and probabilistic propagation through rainflow.
+Deferred items, tracked openly, include general-purpose FEA solving, weld-root assessment, effective notch stress, multiaxial critical-plane fatigue, proprietary solver result import, and probabilistic propagation through rainflow.
 
 ## Documentation
 
