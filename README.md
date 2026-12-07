@@ -16,6 +16,12 @@ C++20 core · Qt 6 desktop application · CLI · standalone offline reports
 [![License: MIT](https://img.shields.io/badge/License-MIT-475569?style=flat-square)](LICENSE)
 [![Architecture](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=badge)
 
+<div align="center">
+
+[![Architecture diagram of yjoestar/hsa-uq](https://gitdiagram.com/yjoestar/hsa-uq/diagram.png)](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=picture)
+
+</div>
+
 [What it is](#what-hsa-uq-is-and-is-not) · [Architecture](#architecture) · [Screenshots](#application) · [Method](#method) · [Quick start](#quick-start) · [Evidence](#evidence-and-verification) · [Limitations](#limitations-and-scope) · [Documentation](#documentation) · [Citation](#citation)
 
 </div>
@@ -81,11 +87,7 @@ Status labels describe what has been exercised in this repository; they are not 
 
 HSA-UQ follows a clean, dependency-inverted layered architecture. The `hsa_core` static library is Qt-independent and shared by both the CLI and the desktop GUI. All computation flows through the same `AssessmentService` in-process — only the optional refined FEA workflow crosses process boundaries asynchronously.
 
-[![Architecture diagram of yjoestar/hsa-uq](https://gitdiagram.com/yjoestar/hsa-uq/diagram.png)](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=picture)
-
-[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=badge)
-
-> Interactive version: [gitdiagram.com/yjoestar/hsa-uq](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=badge)
+> Interactive architecture diagram: [gitdiagram.com/yjoestar/hsa-uq](https://gitdiagram.com/yjoestar/hsa-uq?utm_source=readme&utm_medium=badge)
 
 See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and the [20-diagram Architecture Atlas](docs/architecture/README.md) for detailed, source-linked diagrams covering context, containers, dependency layers, domain subsystems, class views, runtime sequences, reporting/audit, testing, and data lifecycle.
 
